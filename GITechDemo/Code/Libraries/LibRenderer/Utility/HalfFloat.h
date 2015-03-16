@@ -16,39 +16,21 @@
 // You should have received a copy of the GNU General Public License    //
 // along with this program. If not, see <http://www.gnu.org/licenses/>. //
 //////////////////////////////////////////////////////////////////////////
-#ifndef TEXTURELOADER_H
-#define TEXTURELOADER_H
+#ifndef HALFFLOAT_H
+#define HALFFLOAT_H
 
 namespace LibRendererDll
 {
-	class Texture;
-
-	class TextureLoader
+	class HalfFloat
 	{
+		unsigned short m_hValue;
+
 	public:
-		struct ImageDesc
-		{
-			unsigned int width;
-			unsigned int height;
-			unsigned int depth;
-			unsigned int bpp;
-			PixelFormat format;
-			TexType type;
-			unsigned int mipmaps;
-		};
-
-	private:
-		TextureLoader() {}
-		~TextureLoader() {}
-		static bool bIsInitialized;
-
-		static ImageDesc LoadImageFile(const char* const path, const bool convertToARGB = false);
-		static void CopyImageData(Texture* outTex);
-		static void UnloadImageFile();
-
-		friend class ResourceManager;
-		friend class RendererDX9;
+		HalfFloat() { m_hValue = 0; }
+		~HalfFloat() { m_hValue = 0; }
+		HalfFloat(const float value);
+		operator float() const;
 	};
 }
 
-#endif // TEXTURELOADER_H
+#endif // HALFFLOAT_H
