@@ -44,6 +44,7 @@ IDXGIAdapter1* RendererD3D9On12::CreateD3D12Adapter()
 
         if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
         {
+            adapter->Release();
             adapterIndex++;
             continue;
         }
@@ -54,12 +55,15 @@ IDXGIAdapter1* RendererD3D9On12::CreateD3D12Adapter()
             S3D_DBGPRINT("Adapter description: %s\n", desc.Description);
             S3D_DBGPRINT("Adapter LUID: %llx\n", desc.AdapterLuid);
 
+            dxgiFactory->Release();
             return adapter;
         }
 
+        adapter->Release();
         adapterIndex++;
     }
 
+    dxgiFactory->Release();
     return NULL;
 }
 
@@ -95,6 +99,10 @@ IDirect3D9* RendererD3D9On12::CreateDriver()
         S3D_DBGPRINT("D3D12 memory address: %08X\n", d3d12Device);
         S3D_DBGPRINT("D3D12 device LUID: %llx\n", adapter_LUID);
         S3D_DBGPRINT("D3D9 memory address: %08X\n", d3d);
+
+        // The Direct3D 9 object holds its own reference to the device
+        d3d12Device->Release();
+        adapter->Release();
 
         return d3d;
     }

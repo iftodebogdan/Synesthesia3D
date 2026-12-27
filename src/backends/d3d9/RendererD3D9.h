@@ -37,7 +37,15 @@ namespace Synesthesia3D
 
         const bool  CheckDeviceCaps();
         void        ValidatePresentParameters(D3DPRESENT_PARAMETERS& pp);
+        IDirect3DDevice9* CreateDevice(D3DPRESENT_PARAMETERS& pp) const;
+        IDirect3DDevice9* CreateDriverAndDevice(D3DPRESENT_PARAMETERS& pp);
         const bool  ResetDevice(D3DPRESENT_PARAMETERS& pp);
+
+        // After a Remote Desktop session is disconnected, the display adapter that the device was
+        // created for never comes back, not even when the session is connected again. Then the
+        // device stays lost, and only a new Direct3D object can create one that works.
+        const bool  IsAdapterGone() const;
+        const bool  RecreateDevice();
 
         // Used to create the D3DDevice
         IDirect3D9*             m_pD3D;
@@ -45,6 +53,8 @@ namespace Synesthesia3D
         // Our rendering device
         IDirect3DDevice9*       m_pd3dDevice;
         D3DPRESENT_PARAMETERS   m_ePresentParameters;
+
+        ULONGLONG               m_nNextRecreateTime = 0;
 
         virtual IDirect3D9*     CreateDriver();
         virtual void            ValidateDevice();

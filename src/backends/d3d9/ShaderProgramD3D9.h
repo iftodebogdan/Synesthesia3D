@@ -41,6 +41,7 @@ namespace Synesthesia3D
         IDirect3DVertexShader9* m_pVertexShader;
         IDirect3DPixelShader9* m_pPixelShader;
         LPD3DXCONSTANTTABLE m_pConstantTable;
+        std::vector<DWORD> m_arrByteCode;
 
         friend class ResourceManagerD3D9;
     };

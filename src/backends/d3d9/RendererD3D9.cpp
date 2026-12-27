@@ -40,6 +40,9 @@ const bool RendererD3D9::CheckDeviceCaps()
 {
     std::vector<D3DFORMAT> arrValidBBFormats;
 
+    m_tDeviceCaps.arrSupportedScreenFormats.clear();
+    m_tDeviceCaps.arrSupportedPixelFormats.clear();
+
     for (unsigned int bbf = 0; bbf < ARRAYSIZE(BBFormats); bbf++)
     {
         const PixelFormat fmt = MatchPixelFormat(BBFormats[bbf]);
@@ -311,6 +314,60 @@ void RendererD3D9::ValidateDevice()
     assert(m_pd3dDevice);
 }
 
+IDirect3DDevice9* RendererD3D9::CreateDevice(D3DPRESENT_PARAMETERS& pp) const
+{
+    // Create the Direct3D device. Here we are using the default adapter (most
+    // systems only have one, unless they have multiple graphics hardware cards
+    // installed) and requesting the HAL (which is saying we want the hardware
+    // device rather than a software one). Software vertex processing is 
+    // specified since we know it will work on all cards. On cards that support 
+    // hardware vertex processing, though, we would see a big performance gain 
+    // by specifying hardware vertex processing.
+
+    //################# EXPERIMENTAL FIX ################################
+    //-----------------------------------------------------------------------------
+    // There is a problem with the function in GTK's graphics library, Cairo:
+    //      static inline cairo_fixed_t _cairo_fixed_from_double (double d)
+    // It relies on some floating point math that stops working when
+    // computations are done with lower accuracy. Windows changes some
+    // floating point precision flags when initializing a Direct3D device,
+    // causing Cairo to malfunction and stop rendering our window. This
+    // behaviour has only been encountered in the 32-bit version of the app.
+    // Unfortunately, using D3DCREATE_FPU_PRESERVE may reduce Direct3D performance
+    // in double-precision mode and could also cause undefined behavior.
+    // http://msdn.microsoft.com/en-us/library/bb172527(VS.85).aspx
+#if defined(_WIN32) && !defined(_WIN64)
+    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE;
+#elif defined(_WIN32) && defined(_WIN64)
+    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+#endif
+    //------------------------------------------------------------------------------
+
+    // Support for multithreading
+    BehaviorFlags |= D3DCREATE_MULTITHREADED;
+
+    IDirect3DDevice9* pDevice = nullptr;
+    HRESULT hr = m_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, pp.hDeviceWindow,
+        BehaviorFlags,
+        &pp, &pDevice);
+    if (FAILED(hr))
+    {
+        BehaviorFlags &= ~D3DCREATE_HARDWARE_VERTEXPROCESSING;
+        BehaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+        hr = m_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, pp.hDeviceWindow,
+            BehaviorFlags,
+            &pp, &pDevice);
+    }
+
+    if (FAILED(hr))
+    {
+        S3D_DBGPRINT("Error: CreateDevice() failed with 0x%08X\n", hr);
+        return nullptr;
+    }
+
+    return pDevice;
+}
+
 const bool RendererD3D9::Initialize(void* hWnd)
 {
     // Create the D3D object, which is needed to create the D3DDevice.
@@ -359,53 +416,9 @@ const bool RendererD3D9::Initialize(void* hWnd)
         }
     }
 
-    // Create the Direct3D device. Here we are using the default adapter (most
-    // systems only have one, unless they have multiple graphics hardware cards
-    // installed) and requesting the HAL (which is saying we want the hardware
-    // device rather than a software one). Software vertex processing is 
-    // specified since we know it will work on all cards. On cards that support 
-    // hardware vertex processing, though, we would see a big performance gain 
-    // by specifying hardware vertex processing.
-
-    //################# EXPERIMENTAL FIX ################################
-    //-----------------------------------------------------------------------------
-    // There is a problem with the function in GTK's graphics library, Cairo:
-    //      static inline cairo_fixed_t _cairo_fixed_from_double (double d)
-    // It relies on some floating point math that stops working when
-    // computations are done with lower accuracy. Windows changes some
-    // floating point precision flags when initializing a Direct3D device,
-    // causing Cairo to malfunction and stop rendering our window. This
-    // behaviour has only been encountered in the 32-bit version of the app.
-    // Unfortunately, using D3DCREATE_FPU_PRESERVE may reduce Direct3D performance
-    // in double-precision mode and could also cause undefined behavior.
-    // http://msdn.microsoft.com/en-us/library/bb172527(VS.85).aspx
-#if defined(_WIN32) && !defined(_WIN64)
-    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE;
-#elif defined(_WIN32) && defined(_WIN64)
-    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
-#endif
-    //------------------------------------------------------------------------------
-
-    // Support for multithreading
-    BehaviorFlags |= D3DCREATE_MULTITHREADED;
-
-    HRESULT hr = m_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, (HWND)hWnd,
-        BehaviorFlags,
-        &m_ePresentParameters, &m_pd3dDevice);
-    if (FAILED(hr))
-    {
-        BehaviorFlags &= ~D3DCREATE_HARDWARE_VERTEXPROCESSING;
-        BehaviorFlags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-        hr = m_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, (HWND)hWnd,
-            BehaviorFlags,
-            &m_ePresentParameters, &m_pd3dDevice);
-    }
-
-    if (FAILED(hr))
-    {
-        S3D_DBGPRINT("Error: CreateDevice() failed with 0x%08X\n", hr);
+    m_pd3dDevice = CreateDevice(m_ePresentParameters);
+    if (!m_pd3dDevice)
         return false;
-    }
 
     ValidateDevice();
 
@@ -436,10 +449,14 @@ const bool RendererD3D9::SetDisplayResolution(const Vec2i size, const Vec2i offs
         return true;
 
     // Some sanity checks
-    if (!m_pd3dDevice ||
-        FAILED(m_pd3dDevice->TestCooperativeLevel()) ||
-        !size[0] || !size[1])
+    if (!m_pd3dDevice || !size[0] || !size[1])
         return false;
+
+    if (FAILED(m_pd3dDevice->TestCooperativeLevel()))
+    {
+        SetDeviceState(DS_NOT_READY);
+        return false;
+    }
 
     HRESULT hr;
     // Get swap chain
@@ -479,22 +496,28 @@ const bool RendererD3D9::SetDisplayResolution(const Vec2i size, const Vec2i offs
     GetResourceManager()->UnbindAll();
 
     // Reset the device
-    if (ResetDevice(pp))
+    const bool bSuccess = ResetDevice(pp);
+    if (bSuccess)
     {
         m_ePresentParameters = pp;
         m_vBackBufferOffset = validOffset;
-
-        // Rebind resources
-        GetResourceManager()->BindAll();
-
-        // Reset sampler states
-        GetSamplerStateManager()->Reset();
-
-        // Reset render states
-        GetRenderStateManager()->Reset();
+    }
+    else if (!ResetDevice(m_ePresentParameters))
+    {
+        SetDeviceState(DS_NOT_READY);
+        return false;
     }
 
-    return SUCCEEDED(hr);
+    // Rebind resources
+    GetResourceManager()->BindAll();
+
+    // Reset sampler states
+    GetSamplerStateManager()->Reset();
+
+    // Reset render states
+    GetRenderStateManager()->Reset();
+
+    return bSuccess;
 }
 
 void RendererD3D9::SetViewport(const Vec2i size, const Vec2i offset)
@@ -517,7 +540,19 @@ const bool RendererD3D9::BeginFrame()
     if (hr == D3DERR_DEVICELOST)
     {
         SetDeviceState(DS_NOT_READY);
-        Sleep(1);
+
+        // Creating a device can fail for several seconds after the session is connected again
+        const ULONGLONG time = GetTickCount64();
+        const bool bTryAgain = time >= m_nNextRecreateTime;
+        if (bTryAgain)
+            m_nNextRecreateTime = time + 1000;
+
+        if (bTryAgain && IsAdapterGone() && RecreateDevice())
+            SetDeviceState(DS_READY);
+        else
+            Sleep(1);
+
+        // Not even a new device can draw yet: the application has to set the display mode first
         return false;
     }
     else if (hr == D3DERR_DEVICENOTRESET)
@@ -693,7 +728,100 @@ const bool RendererD3D9::ResetDevice(D3DPRESENT_PARAMETERS& pp)
         hr = m_pd3dDevice->Reset(&pp);
         attempts++;
     } while (FAILED(hr) && attempts < 3);
-    S3D_VALIDATE_HRESULT(hr);
+
+    // A display can refuse a fullscreen mode, so this is not an assert
+    if (FAILED(hr))
+        S3D_DBGPRINT("Error: Reset() failed with 0x%08X\n", hr);
 
     return SUCCEEDED(hr);
+}
+
+const bool RendererD3D9::IsAdapterGone() const
+{
+    D3DADAPTER_IDENTIFIER9 adapter;
+    if (FAILED(m_pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapter)))
+        return true;
+
+    DISPLAY_DEVICEA display;
+    display.cb = sizeof(display);
+    for (DWORD i = 0; EnumDisplayDevicesA(nullptr, i, &display, 0); i++)
+        if (strcmp(display.DeviceName, adapter.DeviceName) == 0)
+            return (display.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) == 0;
+
+    return true;
+}
+
+IDirect3DDevice9* RendererD3D9::CreateDriverAndDevice(D3DPRESENT_PARAMETERS& pp)
+{
+    m_pD3D = CreateDriver();
+    if (!m_pD3D)
+        return nullptr;
+
+    if (m_pD3D->GetAdapterCount() > 0 && CheckDeviceCaps())
+    {
+        ValidatePresentParameters(pp);
+        if (IDirect3DDevice9* const pDevice = CreateDevice(pp))
+            return pDevice;
+    }
+
+    m_pD3D->Release();
+    m_pD3D = nullptr;
+    return nullptr;
+}
+
+const bool RendererD3D9::RecreateDevice()
+{
+    // Do not take over the display while the user is in another program
+    const HWND hWnd = m_ePresentParameters.hDeviceWindow;
+    const bool bWasFullscreen = IsFullscreen();
+    if (bWasFullscreen && GetForegroundWindow() != hWnd)
+        return false;
+
+    IDirect3D9* const pOldD3D = m_pD3D;
+    const DeviceCaps oldDeviceCaps = m_tDeviceCaps;
+
+    // Creating a fullscreen device switches the display mode even if it fails, so the screen would flicker
+    D3DPRESENT_PARAMETERS pp = m_ePresentParameters;
+    pp.Windowed = TRUE;
+
+    // Keep the lost device until a new one can be created, because resources can still be used while it is lost
+    IDirect3DDevice9* const pTestDevice = CreateDriverAndDevice(pp);
+    if (!pTestDevice)
+    {
+        m_pD3D = pOldD3D;
+        m_tDeviceCaps = oldDeviceCaps;
+        return false;
+    }
+
+    // A device that was created while the old one still existed cannot become fullscreen
+    ULONG refCount = pTestDevice->Release();
+    assert(refCount == 0);
+    refCount = m_pD3D->Release();
+    assert(refCount == 0);
+
+    GetResourceManager()->UnbindAll();
+    GetResourceManager()->UnbindShaderPrograms();
+
+    refCount = m_pd3dDevice->Release();
+    assert(refCount == 0);
+    refCount = pOldD3D->Release();
+    assert(refCount == 0);
+
+    // Fails only if the display disappears again at this very moment
+    while ((m_pd3dDevice = CreateDriverAndDevice(pp)) == nullptr)
+        Sleep(100);
+
+    m_ePresentParameters = pp;
+    ValidateDevice();
+
+    GetResourceManager()->BindShaderPrograms();
+    GetResourceManager()->BindAll();
+    GetSamplerStateManager()->Reset();
+    GetRenderStateManager()->Reset();
+
+    // Direct3D minimizes the window when it loses the display, but does not restore it for a new device
+    if (bWasFullscreen && IsIconic(hWnd))
+        ShowWindow(hWnd, SW_RESTORE);
+
+    return true;
 }

@@ -75,7 +75,7 @@ namespace Synesthesia3D
          * @param[in]   refreshRate     Set the specified display refresh rate (only affects fullscreen mode).
          * @param[in]   vsync           Switch VSync on or off.
          *
-         * @return  Success of operation.
+         * @return  Success of operation. After a failure, the previous settings still apply.
          *
          * @note    The window offset parameter is useful when the user wants to display the backbuffer in a part of the window.
          * @note    When in fullscreen mode, the window offset parameter has no effect.
@@ -201,6 +201,7 @@ namespace Synesthesia3D
          *
          * @note    Do not attempt to issue rendering commands if @ref BeginFrame() fails.
          *          Instead, periodically call @ref BeginFrame() until it succeeds.
+         *          Then call @ref SetDisplayResolution() again, because a new device starts in windowed mode.
          */
         virtual SYNESTHESIA3D_DLL       const bool      BeginFrame();
 

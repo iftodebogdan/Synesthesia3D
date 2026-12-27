@@ -364,6 +364,7 @@ if (renderer->BeginFrame())         // false while the device is lost
 `D3DPOOL_DEFAULT` resources do not survive a device reset, so the engine releases and recreates them.
 
 - `BeginFrame()` calls `TestCooperativeLevel()`. On `D3DERR_DEVICELOST` it sets `DS_NOT_READY`, sleeps 1 ms and returns `false`. On `D3DERR_DEVICENOTRESET` it runs the reset sequence.
+- When a Remote Desktop session is disconnected, its display adapter disappears, and a new one takes its place once the session is connected again. The old `IDirect3D9` object never sees it, so the device would stay lost. While the device is lost, `BeginFrame()` therefore checks once a second whether the adapter still exists (`IsAdapterGone()`). If it doesn't, `RecreateDevice()` creates a new `IDirect3D9` object and device as a test, which can fail for several seconds after a reconnect. Until it works, the old ones stay, so `GetDevice()` never returns null while the device is lost. Then it releases both the old and the test ones, creates the final ones and rebinds all resources, shader programs included. The test ones cannot be kept: after a switch from Remote Desktop to the local screen, a device that was created while the old one still existed is refused fullscreen (`D3DERR_INVALIDCALL`). If the old device was fullscreen, this waits until the window is in the foreground, and restores the window if Direct3D has minimized it. The new device is always windowed, because each failed attempt to create a fullscreen one switches the display mode and makes the screen flicker. `BeginFrame()` returns `false` for that frame too, so that the application can call `SetDisplayResolution()` before it draws. `GetDeviceCaps()` then describes the new adapter, including its display modes.
 - `SetDisplayResolution()` runs the same sequence when a present parameter changes:
   `ResourceManager::UnbindAll()` → `IDirect3DDevice9::Reset()` (up to 3 attempts) → `ResourceManager::BindAll()` → `SamplerState::Reset()` → `RenderState::Reset()`.
 
@@ -371,13 +372,12 @@ Consequences:
 
 - Render states and sampler states return to their defaults. Set them again every frame, or after a resize.
 - Buffers, textures and vertex declarations are rebuilt from the CPU shadow copy. **Render target contents are lost.**
-- Shader programs are not rebound; they survive a reset.
+- Shader programs are not rebound; they survive a reset. Only a new device needs them again: `BindShaderPrograms()` creates them from the byte code that `ShaderProgramD3D9` keeps, without compiling.
 - A new resource type that holds a `D3DPOOL_DEFAULT` object must be added to `UnbindAll()` and `BindAll()`, or `Reset()` fails.
 
-`SetDisplayResolution()` quirks:
+If the reset in `SetDisplayResolution()` fails, for example because the display refuses the fullscreen mode, it resets the device to the previous settings and returns `false`. If the device is lost, it returns `false` and sets `DS_NOT_READY`.
 
-- its return value does not report whether the reset succeeded;
-- a change of `offset` alone is ignored, because the offset is not part of the present parameters that are compared.
+`SetDisplayResolution()` ignores a change of `offset` alone, because the offset is not part of the present parameters that are compared.
 
 ### Shutdown
 

@@ -23,6 +23,9 @@ ShaderProgramD3D9::ShaderProgramD3D9(const ShaderProgramType programType,
 ShaderProgramD3D9::~ShaderProgramD3D9()
 {
     Unbind();
+
+    if (m_pConstantTable)
+        m_pConstantTable->Release();
 }
 
 void ShaderProgramD3D9::Enable(ShaderInput* const shaderInput)
@@ -86,8 +89,6 @@ void ShaderProgramD3D9::Disable()
 
 const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoint)
 {
-    IDirect3DDevice9* device = RendererD3D9::GetInstance()->GetDevice();
-
     // We need a null terminated array of D3DXMACROs, so adapt std:basic_string to our needs (because strings are null terminated)
     std::basic_string<D3DXMACRO, std::char_traits<D3DXMACRO>, std::allocator<D3DXMACRO>> macroList;
 
@@ -147,30 +148,18 @@ const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoi
     if (FAILED(hr))
         return false;
 
-    unsigned int refCount = 0;
-    switch (m_eProgramType)
-    {
-    case SPT_VERTEX:
-        if (m_pVertexShader)
-            refCount = m_pVertexShader->Release();
-        assert(refCount == 0);
-        hr = device->CreateVertexShader((DWORD*)(compiledData->GetBufferPointer()), &m_pVertexShader);
-        break;
-    case SPT_PIXEL:
-        if (m_pPixelShader)
-            refCount = m_pPixelShader->Release();
-        assert(refCount == 0);
-        hr = device->CreatePixelShader((DWORD*)(compiledData->GetBufferPointer()), &m_pPixelShader);
-    }
-    assert(SUCCEEDED(hr));
+    const DWORD* const pByteCode = (const DWORD*)compiledData->GetBufferPointer();
+    m_arrByteCode.assign(pByteCode, pByteCode + compiledData->GetBufferSize() / sizeof(DWORD));
 
-    if (compiledData)
-        refCount = compiledData->Release();
+    unsigned int refCount = compiledData->Release();
     assert(refCount == 0);
 
     if (errorMsg)
         refCount = errorMsg->Release();
     assert(refCount == 0);
+
+    Unbind();
+    Bind();
 
     return ShaderProgram::Compile(filePath, entryPoint);
 }
@@ -476,8 +465,20 @@ void ShaderProgramD3D9::SetTexture(const unsigned int registerIndex, const Textu
 
 void ShaderProgramD3D9::Bind()
 {
-    if (m_szSrcFile.length())
-        Compile(m_szSrcFile.c_str(), m_szEntryPoint.c_str());
+    if (m_arrByteCode.empty())
+        return;
+
+    IDirect3DDevice9* device = RendererD3D9::GetInstance()->GetDevice();
+    HRESULT hr = E_FAIL;
+    switch (m_eProgramType)
+    {
+    case SPT_VERTEX:
+        hr = device->CreateVertexShader(m_arrByteCode.data(), &m_pVertexShader);
+        break;
+    case SPT_PIXEL:
+        hr = device->CreatePixelShader(m_arrByteCode.data(), &m_pPixelShader);
+    }
+    assert(SUCCEEDED(hr));
 }
 
 void ShaderProgramD3D9::Unbind()
@@ -495,13 +496,6 @@ void ShaderProgramD3D9::Unbind()
     {
         refCount = m_pPixelShader->Release();
         m_pPixelShader = nullptr;
-    }
-    assert(refCount == 0);
-
-    if (m_pConstantTable)
-    {
-        refCount = m_pConstantTable->Release();
-        m_pConstantTable = nullptr;
     }
     assert(refCount == 0);
 }

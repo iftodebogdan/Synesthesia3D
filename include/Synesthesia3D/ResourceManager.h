@@ -28,18 +28,32 @@ namespace Synesthesia3D
                 SYNESTHESIA3D_DLL   void    ReleaseAll();
 
         /**
-         * @brief   Creates all platform specific resources.
+         * @brief   Creates all platform specific resources, except shader programs.
          *
          * @note    Not of much interest to the average user. Mainly used in the device reset mechanic.
          */
                 SYNESTHESIA3D_DLL   void    BindAll();
 
         /**
-         * @brief   Destroys all platform specific resources.
+         * @brief   Destroys all platform specific resources, except shader programs, which survive a device reset.
          *
          * @note    Not of much interest to the average user. Mainly used in the device reset mechanic.
          */
         virtual SYNESTHESIA3D_DLL   void    UnbindAll();
+
+        /**
+         * @brief   Creates the platform specific resources of all shader programs.
+         *
+         * @note    Not of much interest to the average user. Used when the device is replaced.
+         */
+                SYNESTHESIA3D_DLL   void    BindShaderPrograms();
+
+        /**
+         * @brief   Destroys the platform specific resources of all shader programs.
+         *
+         * @note    Not of much interest to the average user. Used when the device is replaced.
+         */
+                SYNESTHESIA3D_DLL   void    UnbindShaderPrograms();
 
         /**
          * @brief   Describes a vertex format.

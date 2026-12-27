@@ -144,7 +144,6 @@ void ResourceManager::BindAll()
     ResourcePools::BindAll(m_pPools->tVertexFormats);
     ResourcePools::BindAll(m_pPools->tIndexBuffers);
     ResourcePools::BindAll(m_pPools->tVertexBuffers);
-    //ResourcePools::BindAll(m_pPools->tShaderPrograms);
     ResourcePools::BindAll(m_pPools->tTextures);
     ResourcePools::BindAll(m_pPools->tRenderTargets);
 }
@@ -154,12 +153,21 @@ void ResourceManager::UnbindAll()
     ResourcePools::UnbindAll(m_pPools->tVertexFormats);
     ResourcePools::UnbindAll(m_pPools->tIndexBuffers);
     ResourcePools::UnbindAll(m_pPools->tVertexBuffers);
-    //ResourcePools::UnbindAll(m_pPools->tShaderPrograms);
     ResourcePools::UnbindAll(m_pPools->tTextures);
     ResourcePools::UnbindAll(m_pPools->tRenderTargets);
 
     if(Renderer::GetInstance()->GetProfiler())
         Renderer::GetInstance()->GetProfiler()->ReleaseGPUProfileMarkerResults();
+}
+
+void ResourceManager::BindShaderPrograms()
+{
+    ResourcePools::BindAll(m_pPools->tShaderPrograms);
+}
+
+void ResourceManager::UnbindShaderPrograms()
+{
+    ResourcePools::UnbindAll(m_pPools->tShaderPrograms);
 }
 
 const Handle<ShaderInput> ResourceManager::CreateShaderInput(ShaderProgram* const shaderProgram)
