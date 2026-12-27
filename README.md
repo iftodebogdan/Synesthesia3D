@@ -14,7 +14,7 @@ Synesthesia3D is a custom rendering engine written in C++ and built as a DLL on 
 - Compact binary texture and model formats, with command line tools to create them
 - Experimental support for Microsoft's D3D9On12 mapping layer
 
-It is deliberately a thin layer: scene management, cameras, materials and rendering techniques are left to the application. Its showcase is GITechDemo, which serves as a testbed for rendering techniques and aids in the continued development of the engine by exposing missing features or various bugs.
+It is deliberately a thin layer: scene management, cameras, materials and rendering techniques are left to the application. Its showcase is [GITechDemo](https://github.com/iftodebogdan/GITechDemo), which serves as a testbed for rendering techniques and aids in the continued development of the engine by exposing missing features or various bugs.
 
 ### Getting started
 ###### Hardware requirements
@@ -41,6 +41,8 @@ This builds the engine and the asset tools into "build\msvc\bin\\<platform>\\<co
 
 Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on, and the engine DLL is copied next to your executable when it is built.
 
+[SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) does this for you. It also provides the window, input, resource loading and render passes that most applications need.
+
 ###### Asset tools
 `ModelCompiler` converts 3D models to the engine's `.s3dmdl` format and `TextureCompiler` converts images to `.s3dtex`. Run either of them without arguments to see their options.
 
@@ -51,7 +53,7 @@ Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on, and 
 
 The API is documented in the headers; "docs\Synesthesia3D.doxyfile" can be used to generate it with [Doxygen](https://www.doxygen.nl/).
 
-If you've encountered any problems, be sure to [create an issue](https://github.com/iftodebogdan/GITechDemo/issues).
+If you've encountered any problems, be sure to [create an issue](https://github.com/iftodebogdan/Synesthesia3D/issues).
 
 ### License
 Copyright (C) Iftode Bogdan-Marius

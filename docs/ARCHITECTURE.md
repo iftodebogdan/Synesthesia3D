@@ -42,7 +42,7 @@ It provides a thin abstraction over the graphics API:
 
 It does **not** provide a scene graph, camera, material system, window or input handling, or any rendering technique. Those belong to the application.
 
-Its consumer is **GITechDemo**, a global illumination demo in a separate repository (the "client repo"). The client includes this repository as a git submodule at `framework/external/Synesthesia3D`, references `Synesthesia3D_win.vcxproj` as a project dependency and imports `Synesthesia3D.props`. A public API change usually needs a matching client change.
+Its consumer is [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework), which contains this repository as a git submodule, and through it [GITechDemo](https://github.com/iftodebogdan/GITechDemo), a global illumination demo (the "client"). Both reference `Synesthesia3D_win.vcxproj` as a project dependency and import `Synesthesia3D.props`. A public API change usually needs matching changes there.
 
 A minimal use:
 
@@ -68,7 +68,6 @@ external/                     vendored: d3d9, d3d9on12, gmtl, lz4, vld
 tools/                        ModelCompiler, TextureCompiler, common code
 tools/external/               vendored: assimp, devil
 docs/                         this document, AI journal, Doxygen config and logo
-appveyor.yml                  CI: builds the tools solution, Debug and Release, x86 and x64
 build/                        generated, ignored by git
 ```
 
@@ -126,7 +125,7 @@ Visual Studio 2022 or later, toolset v143. There is no CMake build yet.
 | `tools/*_win.vcxproj` | the two tools |
 | `Synesthesia3DTools.sln` | engine and tools |
 
-`Synesthesia3DTools.sln` has `Debug` and `Release`, on `Windows_x86` and `Windows_x64` (`Win32` and `x64` in the projects). The engine project also has `Profile`, which only consuming solutions build (the client repo does); from this repository, build `Synesthesia3D_win.vcxproj` directly to get it.
+`Synesthesia3DTools.sln` has `Debug` and `Release`, on `Windows_x86` and `Windows_x64` (`Win32` and `x64` in the projects). The engine project also has `Profile`, which only consuming solutions build (the framework and the client do); from this repository, build `Synesthesia3D_win.vcxproj` directly to get it.
 
 ```text
 MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windows_x64
@@ -159,7 +158,7 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 
 | Directory | Use |
 |---|---|
-| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the client's build calls by path to compile its shaders at build time, into assembly listings (the engine compiles them again at run time): moving this folder means updating the client |
+| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build rules call by path to compile an application's shaders at build time, into assembly listings (the engine compiles them again at run time): moving this folder means updating the framework |
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 | `external/lz4` | compiled into the engine DLL **as C++**, with `stdafx.h` added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
@@ -327,7 +326,7 @@ Rules:
 
 ### Frame
 
-The device state (`DeviceState`, `Renderer::GetDeviceState()`) drives the loop. The client's `GITechDemo::Draw()` is the reference:
+The device state (`DeviceState`, `Renderer::GetDeviceState()`) drives the loop. The framework's `App::Draw()` is the reference:
 
 ```cpp
 if (renderer->GetDeviceState() == DS_PRESENTING)

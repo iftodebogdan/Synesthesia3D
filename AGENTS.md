@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asset tools. The demo application that uses it, GITechDemo, lives in a separate repository (the "client repo").
+Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asset tools. [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) contains it as a git submodule, and the demo application [GITechDemo](https://github.com/iftodebogdan/GITechDemo) (the "client") is built on that framework.
 
 ## Start here
 
@@ -29,9 +29,11 @@ Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asse
 MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=<Debug|Release> -p:Platform=<Windows_x64|Windows_x86>
 ```
 
-- A change to project files, headers or folders needs a build on both platforms of `Debug` and `Release` here, and of all three configurations in the client repo. The engine's `Profile` configuration is only built through the client.
+- A change to project files, headers or folders needs a build on both platforms of `Debug` and `Release` here, and of all three configurations of the client. The engine's `Profile` configuration is only built through the client.
 - There are no automated tests. A change in behaviour is verified by running the client.
 
 ## Git
+
+Never rewrite published history: the framework pins commits of this repository, and they must not disappear.
 
 No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines): the journal records what agents did.

@@ -12,6 +12,7 @@ Entries describe the state **at the time they were written**. Where a later entr
 | 2026-12-20 | [Reorganize the engine folders](2026-12-20-engine-reorganization.md) | local Qwen model, Claude |
 | 2026-12-20 | [Architecture document, journal and agent rules](2026-12-20-ai-docs.md) | Claude |
 | 2026-12-26 | [Typed resource handles](2026-12-26-resource-handles.md) | Claude |
+| 2026-12-27 | [Give the engine and the framework their own repositories](https://github.com/iftodebogdan/GITechDemo/blob/main/docs/ai/journal/2026-12-27-three-repositories.md) (in GITechDemo) | Claude |
 
 ## Adding an entry
 
