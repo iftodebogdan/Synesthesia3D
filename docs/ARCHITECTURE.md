@@ -1,6 +1,6 @@
 # Synesthesia3D architecture
 
-The engine's structure, contracts and pitfalls, so that a change can start here and not with a read of every source file.
+Synesthesia3D's structure, contracts and pitfalls, so that a change can start here and not with a read of every source file.
 
 ## Contents
 
@@ -29,7 +29,7 @@ The engine's structure, contracts and pitfalls, so that a change can start here 
 
 ## 2. Overview
 
-Synesthesia3D is a small C++ rendering engine, built as a Windows DLL on **Direct3D 9 with Shader Model 3.0**. It is licensed under the GPL, version 3 or later.
+Synesthesia3D is a small C++ graphics layer, built as a Windows DLL on **Direct3D 9 with Shader Model 3.0**. It is licensed under the GPL, version 3 or later.
 
 It provides a thin abstraction over the graphics API:
 
@@ -71,15 +71,15 @@ docs/                         this document, AI journal, Doxygen config and logo
 build/                        generated, ignored by git
 ```
 
-At the root: `Synesthesia3D_win.vcxproj` (engine DLL), `Synesthesia3D.vcxitems` (file list), `Synesthesia3D.props` (for consumers), `Synesthesia3DTools.sln`, `Synesthesia3D.licenseheader`.
+At the root: `Synesthesia3D_win.vcxproj` (the DLL), `Synesthesia3D.vcxitems` (file list), `Synesthesia3D.props` (for consumers), `Synesthesia3DTools.sln`, `Synesthesia3D.licenseheader`.
 
 ### The boundary
 
 - Consumers get `include/` and `external/gmtl/include` only (`S3DPublicIncludeDirs` in `Synesthesia3D.props`), and write `#include <Synesthesia3D/Renderer.h>`.
 - A public header may include only other public headers, GMTL and the standard library. `src/` headers are private.
-- Exported symbols carry `SYNESTHESIA3D_DLL` (`Export.h`): `dllexport` while the engine builds (`SYNESTHESIA3D_EXPORTS`), `dllimport` for consumers.
-- STL types cross the DLL boundary, so the engine and its consumers must be built with the same toolset, configuration and runtime.
-- Public headers write GMTL names in full (`gmtl::Vec4f`) and contain no using-directives. Engine and tool sources get `using namespace gmtl;` from their precompiled headers.
+- Exported symbols carry `SYNESTHESIA3D_DLL` (`Export.h`): `dllexport` while the DLL builds (`SYNESTHESIA3D_EXPORTS`), `dllimport` for consumers.
+- STL types cross the DLL boundary, so Synesthesia3D and its consumers must be built with the same toolset, configuration and runtime.
+- Public headers write GMTL names in full (`gmtl::Vec4f`) and contain no using-directives. The sources of the DLL and the tools get `using namespace gmtl;` from their precompiled headers.
 
 ### Public headers
 
@@ -108,7 +108,7 @@ Public utilities are in section 11.
 
 In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `SamplerState`, `Profiler`, `ShaderProgram`, `Texture`, `RenderTarget`, `VertexBuffer`, `IndexBuffer` and `VertexFormat` has a `<Name>D3D9.h` / `.cpp` pair. In addition:
 
-- `MappingsD3D9.h` / `.cpp`: tables from engine enums to D3D9 values;
+- `MappingsD3D9.h` / `.cpp`: tables from Synesthesia3D's enums to D3D9 values;
 - `RendererD3D9On12.h` / `.cpp`.
 
 `src/backends/null/` has the same set as `<Name>NULL.h` / `.cpp`, without mappings.
@@ -119,25 +119,25 @@ Visual Studio 2022 or later, toolset v143. There is no CMake build yet.
 
 | File | Role |
 |---|---|
-| `Synesthesia3D.vcxitems` (+`.filters`) | the list of engine source and header files; no settings |
+| `Synesthesia3D.vcxitems` (+`.filters`) | the list of the DLL's source and header files; no settings |
 | `Synesthesia3D_win.vcxproj` (+`.filters`) | DLL settings; imports the `.vcxitems` |
 | `Synesthesia3D.props` | imported by consumers |
 | `tools/*_win.vcxproj` | the two tools |
-| `Synesthesia3DTools.sln` | engine and tools |
+| `Synesthesia3DTools.sln` | the DLL and the tools |
 
-`Synesthesia3DTools.sln` has `Debug` and `Release`, on `Windows_x86` and `Windows_x64` (`Win32` and `x64` in the projects). The engine project also has `Profile`, which only consuming solutions build (the framework and the client do); from this repository, build `Synesthesia3D_win.vcxproj` directly to get it.
+`Synesthesia3DTools.sln` has `Debug` and `Release`, on `Windows_x86` and `Windows_x64` (`Win32` and `x64` in the projects). The Synesthesia3D project also has `Profile`, which only consuming solutions build (the framework and the client do); from this repository, build `Synesthesia3D_win.vcxproj` directly to get it.
 
 ```text
 MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windows_x64
 ```
 
-**Do not hook a `CustomBuildStep` to `Clean` in a project that has project references.** It also runs `PrepareForBuild`, which sets `BuildProjectReferences` to false, so a command line `-t:Rebuild` links before the referenced project is built (`LNK1181`). The tool projects therefore delete their copied DLLs in a plain target, `DeleteCopiedDependencies`. The engine project still has such a step in Debug, which is harmless only because it has no project references.
+**Do not hook a `CustomBuildStep` to `Clean` in a project that has project references.** It also runs `PrepareForBuild`, which sets `BuildProjectReferences` to false, so a command line `-t:Rebuild` links before the referenced project is built (`LNK1181`). The tool projects therefore delete their copied DLLs in a plain target, `DeleteCopiedDependencies`. The Synesthesia3D project still has such a step in Debug, which is harmless only because it has no project references.
 
 | Output | Path |
 |---|---|
 | binaries | `build/msvc/bin/<x86 or x64>/<Configuration>/` |
 | intermediates | `build/msvc/obj/<project>/<x86 or x64>/<Configuration>/` |
-| engine DLL | `Synesthesia3D_<x86 or x64>_<Configuration>.dll` |
+| the DLL | `Synesthesia3D_<x86 or x64>_<Configuration>.dll` |
 
 ### Settings
 
@@ -158,24 +158,24 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 
 | Directory | Use |
 |---|---|
-| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build rules call by path to compile an application's shaders at build time, into assembly listings (the engine compiles them again at run time): moving this folder means updating the framework |
+| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build rules call by path to compile an application's shaders at build time, into assembly listings (Synesthesia3D compiles them again at run time): moving this folder means updating the framework |
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
-| `external/lz4` | compiled into the engine DLL **as C++**, with `stdafx.h` added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
+| `external/lz4` | compiled into the DLL **as C++**, with `stdafx.h` added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
 | `external/vld` | Visual Leak Detector, Debug only |
 | `tools/external/assimp`, `tools/external/devil` | tools only |
 
 At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
 
-### Consuming the engine
+### Consuming Synesthesia3D
 
-`Synesthesia3D.props` defines `S3DPublicIncludeDirs` and a target, `CopySynesthesia3DRuntime`, that copies the engine DLL (and in Debug the Visual Leak Detector files) next to an application's output. A consumer imports the props file, adds `$(S3DPublicIncludeDirs)` to its include directories and adds a project reference.
+`Synesthesia3D.props` defines `S3DPublicIncludeDirs` and a target, `CopySynesthesia3DRuntime`, that copies the DLL (and in Debug the Visual Leak Detector files) next to an application's output. A consumer imports the props file, adds `$(S3DPublicIncludeDirs)` to its include directories and adds a project reference.
 
 ### Preprocessor switches
 
 | Macro | Set in | Effect |
 |---|---|---|
-| `SYNESTHESIA3D_EXPORTS` | engine project | export instead of import |
+| `SYNESTHESIA3D_EXPORTS` | Synesthesia3D project | export instead of import |
 | `ENABLE_D3D9_ON_12` | `ResourceData.h`, default 1 | compiles the 9On12 backend and adds `API_D3D9On12` |
 | `ENABLE_PROFILE_MARKERS` | `Profiler.h`, from `_DEBUG` / `_PROFILE` | profiler macros |
 
@@ -360,7 +360,7 @@ if (renderer->BeginFrame())         // false while the device is lost
 
 ### Device loss and reset (D3D9)
 
-`D3DPOOL_DEFAULT` resources do not survive a device reset, so the engine releases and recreates them.
+`D3DPOOL_DEFAULT` resources do not survive a device reset, so Synesthesia3D releases and recreates them.
 
 - `BeginFrame()` calls `TestCooperativeLevel()`. On `D3DERR_DEVICELOST` it sets `DS_NOT_READY`, sleeps 1 ms and returns `false`. On `D3DERR_DEVICENOTRESET` it runs the reset sequence.
 - When a Remote Desktop session is disconnected, its display adapter disappears, and a new one takes its place once the session is connected again. The old `IDirect3D9` object never sees it, so the device would stay lost. While the device is lost, `BeginFrame()` therefore checks once a second whether the adapter still exists (`IsAdapterGone()`). If it doesn't, `RecreateDevice()` creates a new `IDirect3D9` object and device as a test, which can fail for several seconds after a reconnect. Until it works, the old ones stay, so `GetDevice()` never returns null while the device is lost. Then it releases both the old and the test ones, creates the final ones and rebinds all resources, shader programs included. The test ones cannot be kept: after a switch from Remote Desktop to the local screen, a device that was created while the old one still existed is refused fullscreen (`D3DERR_INVALIDCALL`). If the old device was fullscreen, this waits until the window is in the foreground, and restores the window if Direct3D has minimized it. The new device is always windowed, because each failed attempt to create a fullscreen one switches the display mode and makes the screen flicker. `BeginFrame()` returns `false` for that frame too, so that the application can call `SetDisplayResolution()` before it draws. `GetDeviceCaps()` then describes the new adapter, including its display modes.
@@ -431,7 +431,7 @@ Each backend provides a subclass of `Renderer`, `ResourceManager`, `RenderState`
 - `CreateDriver()`: picks the first DXGI hardware adapter with feature level 11_0, creates a D3D12 device (with the debug layer in `_DEBUG`) and passes it to `Direct3DCreate9On12`, loaded from `d3d9.dll` at run time;
 - `ValidateDevice()`: checks for `IDirect3DDevice9On12`.
 
-Everything else is inherited. Because `d3d12.lib` is linked normally, the engine DLL requires Windows 10 even when this backend is not used. It is compiled when `ENABLE_D3D9_ON_12` (default 1, `ResourceData.h`) is set. That macro also changes the values in the public `API` enum, so the engine and the client must agree on it.
+Everything else is inherited. Because `d3d12.lib` is linked normally, the DLL requires Windows 10 even when this backend is not used. It is compiled when `ENABLE_D3D9_ON_12` (default 1, `ResourceData.h`) is set. That macro also changes the values in the public `API` enum, so Synesthesia3D and the client must agree on it.
 
 ### NULL
 
@@ -479,7 +479,7 @@ Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `Res
 | decompressed size | u32 | | |
 | payload | compressed size | one LZ4 block | one LZ4 block |
 
-The tools compress with `LZ4_compress_HC`; the engine decompresses with `LZ4_decompress_fast`. That function trusts the stored size, so only load asset files you produced.
+The tools compress with `LZ4_compress_HC`; Synesthesia3D decompresses with `LZ4_decompress_fast`. That function trusts the stored size, so only load asset files you produced.
 
 All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `Vec3f` is 12 bytes. Strings are a u32 length followed by the characters, without a terminator.
 
@@ -531,7 +531,7 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 
 ## 12. Tools
 
-`Synesthesia3DTools.sln` builds two offline converters that turn source assets into the engine's binary formats (section 10). Both link to the engine DLL and run it with the NULL backend.
+`Synesthesia3DTools.sln` builds two offline converters that turn source assets into Synesthesia3D's binary formats (section 10). Both link to the DLL and run it with the NULL backend.
 
 | | `ModelCompiler` | `TextureCompiler` |
 |---|---|---|

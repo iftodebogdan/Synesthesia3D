@@ -210,7 +210,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <!-- Delete the DLLs that PostBuildEvent copies. Do not use a CustomBuildStep for this: running
        one after Clean also runs PrepareForBuild, which sets BuildProjectReferences to false, so a
-       command line Rebuild links before the engine has been built. -->
+       command line Rebuild links before Synesthesia3D has been built. -->
   <Target Name="DeleteCopiedDependencies" AfterTargets="Clean">
     <Delete Files="$(OutDir)assimp.dll" />
   </Target>

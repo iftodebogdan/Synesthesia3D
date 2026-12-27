@@ -17,7 +17,7 @@ Unless an entry says otherwise, it was found by reading the code on 2026-12-20 a
 
 | Where | Problem | Suggested fix |
 |---|---|---|
-| `ShaderProgram::CommitShaderInput()` (no argument) | passes `nullptr` to an overload that asserts on it and then dereferences it in a second assert. No caller in the engine, tools or client | make both asserts allow `nullptr`, which means "the current input" |
+| `ShaderProgram::CommitShaderInput()` (no argument) | passes `nullptr` to an overload that asserts on it and then dereferences it in a second assert. No caller in Synesthesia3D, the tools or the client | make both asserts allow `nullptr`, which means "the current input" |
 | `Texture::ComputeTextureProperties()` | the mip count ignores depth (`Math::Max(x, y, x)`) | `Math::Max(x, y, z)` |
 | `Texture::ComputeTextureProperties()` | compressed mips use `size / 4` rounded down, so sizes that are not multiples of 4 are under-allocated | round up |
 | `RenderTarget`, ratio-sized MRT constructor | asserts that no format is `PF_NONE`, so a depth-only target (`targetCount = 0`) trips it | drop the assert, as in the fixed-size one |
@@ -25,7 +25,7 @@ Unless an entry says otherwise, it was found by reading the code on 2026-12-20 a
 | `TextureD3D9::Update()` | copies `m_nRowPitch` bytes per row from the shadow copy; over-reads if the driver pads rows | copy the source row size |
 | x86 `Debug` tools | access violation inside `vld_x86.dll` at startup (seen with `TextureCompiler`; same before the repository split). Cause not investigated | |
 | `tools/external` | `assimp.dll` needs the Visual C++ 2013 runtime and `DevIL.dll` / `ILU.dll` the 2005 one; without them the tools exit before `main` | newer builds of the libraries |
-| `RendererD3D9On12.cpp` | links `d3d12.lib` normally, so the engine DLL imports `d3d12.dll` and cannot load before Windows 10, even for plain Direct3D 9. The import is confirmed; loading on an older Windows was not tried | delay-load `d3d12.dll`, or build with `ENABLE_D3D9_ON_12` set to 0 |
+| `RendererD3D9On12.cpp` | links `d3d12.lib` normally, so the DLL imports `d3d12.dll` and cannot load before Windows 10, even for plain Direct3D 9. The import is confirmed; loading on an older Windows was not tried | delay-load `d3d12.dll`, or build with `ENABLE_D3D9_ON_12` set to 0 |
 | `RendererD3D9::SetDisplayResolution()` | ignores an offset-only change | store the offset even when the present parameters are unchanged |
 
 ## Smaller things and missing features

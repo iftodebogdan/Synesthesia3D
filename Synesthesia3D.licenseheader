@@ -2,7 +2,7 @@ extensions: .cpp .h .inl
 /**
  * @file        %FileName%
  *
- * @note        This file is part of the "%Project%" graphics engine
+ * @note        This file is part of the "%Project%" graphics layer
  *
  * @copyright   Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *

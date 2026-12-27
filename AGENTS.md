@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asset tools. [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) contains it as a git submodule, and the demo application [GITechDemo](https://github.com/iftodebogdan/GITechDemo) (the "client") is built on that framework.
+Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with two asset tools. [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) contains it as a git submodule, and the demo application [GITechDemo](https://github.com/iftodebogdan/GITechDemo) (the "client") is built on that framework.
 
 ## Start here
 
@@ -18,7 +18,7 @@ Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asse
 
 - Folder names are lowercase. No `S3D` prefix on file names.
 - Public headers in `include/Synesthesia3D/`, private ones in `src/`. Vendored code in `external/`; do not restyle it.
-- A new source file goes into the project **and** its `.filters` file (the engine's list is `Synesthesia3D.vcxitems`).
+- A new source file goes into the project **and** its `.filters` file (the list of the DLL is `Synesthesia3D.vcxitems`).
 - Headers start with `#pragma once`.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
 - Warnings are errors.
@@ -29,7 +29,7 @@ Synesthesia3D: a Direct3D 9 rendering engine (C++, Windows DLL) and its two asse
 MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=<Debug|Release> -p:Platform=<Windows_x64|Windows_x86>
 ```
 
-- A change to project files, headers or folders needs a build on both platforms of `Debug` and `Release` here, and of all three configurations of the client. The engine's `Profile` configuration is only built through the client.
+- A change to project files, headers or folders needs a build on both platforms of `Debug` and `Release` here, and of all three configurations of the client. The `Profile` configuration is only built there.
 - There are no automated tests. A change in behaviour is verified by running the client.
 
 ## Git

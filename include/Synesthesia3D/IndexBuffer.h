@@ -41,7 +41,7 @@ namespace Synesthesia3D
         /**
          * @brief   Flushes the user's changes to the resource.
          *
-         * @details The user can only access a memory buffer handled by the engine,
+         * @details The user can only access a memory buffer handled by Synesthesia3D,
          *          which is a shadow copy of the actual resource (which usually resides
          *          in GPU accessible memory). As such, the user is required to flush the
          *          contents of the shadow copy to the corresponding platform-specific resource.
