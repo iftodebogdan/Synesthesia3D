@@ -68,7 +68,7 @@ external/                     vendored: d3d9, d3d9on12, gmtl, lz4, vld
 tools/                        ModelCompiler, TextureCompiler, common code
 tools/external/               vendored: assimp, devil
 docs/                         this document, AI journal, Doxygen config and logo
-.github/workflows/            builds the tools solution for every pull request on GitHub
+.github/workflows/            builds the tools solution for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 

@@ -35,6 +35,7 @@ MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=<Debug|Release> -p:Platfo
 ## Git
 
 - No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines): the journal records what agents did.
-- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`). Turn on auto-merge with `gh pr merge --auto --merge`, and GitHub merges them by itself.
-- Always merge with a merge commit. Squashing or rebasing creates new commits, and a pin in another repository would then point at one that is not on `main`.
+- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`). Create them with the label `merge` (`gh pr create --label merge`): once the build has passed, `.github/workflows/merge.yml` moves `main` forward to the pull request's last commit, unchanged.
+- Do not use GitHub's merge button: it creates new commits, and a pin in another repository would then point at one that is not on `main`. Only pull requests from forks need it, because the job leaves those alone.
+- If `main` has moved on in the meantime, that job fails. Rebase the branch, push it with `--force-with-lease`, and move the pins that point to its old commits. `main` takes no merge commits.
 - Never rewrite published history: the framework pins commits of this repository, and they must not disappear.
