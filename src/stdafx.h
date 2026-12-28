@@ -14,11 +14,6 @@
 
 // TODO: reference additional headers your program requires here
 
-// Memory leak guard on debug
-#ifdef _DEBUG
-    #include <vld.h>
-#endif
-
 // Include common header files
 #include <assert.h>
 #include <malloc.h>

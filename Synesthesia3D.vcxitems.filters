@@ -144,6 +144,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\HalfFloat.cpp">
       <Filter>src\utils</Filter>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\MemoryLeakDetector.cpp">
+      <Filter>src\utils</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\dllmain.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\backends\null\ProfilerNULL.cpp">
       <Filter>src\backends\null</Filter>

@@ -70,8 +70,6 @@
     <ClInclude Include="external\d3d9\include\d3dx9tex.h" />
     <ClInclude Include="external\d3d9\include\d3dx9xof.h" />
     <ClInclude Include="external\d3d9\include\DxErr.h" />
-    <ClInclude Include="external\vld\include\vld.h" />
-    <ClInclude Include="external\vld\include\vld_def.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="external\d3d9\lib\x64\d3d9.lib" />
@@ -82,21 +80,9 @@
     <Library Include="external\d3d9\lib\x86\d3dx9.lib" />
     <Library Include="external\d3d9\lib\x86\d3dx9d.lib" />
     <Library Include="external\d3d9\lib\x86\DxErr.lib" />
-    <Library Include="external\vld\lib\x64\vld.lib" />
-    <Library Include="external\vld\lib\x86\vld.lib" />
   </ItemGroup>
   <ItemGroup>
     <None Include="external\d3d9\include\d3dx9math.inl" />
-    <None Include="external\vld\bin\x64\dbghelp.dll" />
-    <None Include="external\vld\bin\x64\vld_x64.dll" />
-    <None Include="external\vld\bin\x86\dbghelp.dll" />
-    <None Include="external\vld\bin\x86\vld_x86.dll" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="external\vld\bin\x86\Microsoft.DTfW.DHL.manifest" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="external\vld\bin\x64\Microsoft.DTfW.DHL.manifest" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{42B90F7F-E5D8-4B7F-BE74-CAC4DA86C76F}</ProjectGuid>
@@ -179,7 +165,6 @@
     <IntDir>$(ProjectDir)build\msvc\obj\$(ProjectName)\$(PlatformTarget)\$(Configuration)\</IntDir>
     <CodeAnalysisRuleSet>NativeRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <TargetName>$(RootNamespace)_$(PlatformTarget)_$(Configuration)</TargetName>
-    <CustomBuildAfterTargets>Clean</CustomBuildAfterTargets>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
@@ -189,7 +174,6 @@
     <IntDir>$(ProjectDir)build\msvc\obj\$(ProjectName)\$(PlatformTarget)\$(Configuration)\</IntDir>
     <CodeAnalysisRuleSet>NativeRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <TargetName>$(RootNamespace)_$(PlatformTarget)_$(Configuration)</TargetName>
-    <CustomBuildAfterTargets>Clean</CustomBuildAfterTargets>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
@@ -234,31 +218,16 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;SYNESTHESIA3D_EXPORTS;D3D_DEBUG_INFO;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)external\d3d9\include;$(ProjectDir)external\d3d9on12\include;$(ProjectDir)external\gmtl\include;$(ProjectDir)external\vld\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)external\d3d9\include;$(ProjectDir)external\d3d9on12\include;$(ProjectDir)external\gmtl\include;</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;d3dx9.lib;dxerr.lib;vld.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)external\d3d9\lib\$(PlatformTarget);$(ProjectDir)external\vld\lib\$(PlatformTarget);</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3d9.lib;d3dx9.lib;dxerr.lib;dbghelp.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)external\d3d9\lib\$(PlatformTarget);</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <LargeAddressAware>true</LargeAddressAware>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)external\vld\bin\$(PlatformTarget)\*.*" "$(OutDir)"</Command>
-      <Message>Copy DLL dependencies</Message>
-    </PostBuildEvent>
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep>
-      <Command>DEL /F /Q "$(OutDir)\dbghelp.dll"
-DEL /F /Q "$(OutDir)\Microsoft.DTfW.DHL.manifest"
-DEL /F /Q "$(OutDir)\vld_$(PlatformTarget).dll"</Command>
-      <Message>Deleting DLL dependencies</Message>
-      <Outputs>$(OutDir)\dbghelp.dll;$(OutDir)\Microsoft.DTfW.DHL.manifest;$(OutDir)\vld_$(PlatformTarget).dll;%(Outputs)</Outputs>
-    </CustomBuildStep>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -267,32 +236,15 @@ DEL /F /Q "$(OutDir)\vld_$(PlatformTarget).dll"</Command>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;SYNESTHESIA3D_EXPORTS;D3D_DEBUG_INFO;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)external\d3d9\include;$(ProjectDir)external\d3d9on12\include;$(ProjectDir)external\gmtl\include;$(ProjectDir)external\vld\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)external\d3d9\include;$(ProjectDir)external\d3d9on12\include;$(ProjectDir)external\gmtl\include;</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;d3dx9.lib;dxerr.lib;vld.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)external\d3d9\lib\$(PlatformTarget);$(ProjectDir)external\vld\lib\$(PlatformTarget);</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3d9.lib;d3dx9.lib;dxerr.lib;dbghelp.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)external\d3d9\lib\$(PlatformTarget);</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)external\vld\bin\$(PlatformTarget)\*.*" "$(OutDir)"</Command>
-    </PostBuildEvent>
-    <PostBuildEvent>
-      <Message>Copy DLL dependencies</Message>
-    </PostBuildEvent>
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep />
-    <CustomBuildStep>
-      <Command>DEL /F /Q "$(OutDir)\dbghelp.dll"
-DEL /F /Q "$(OutDir)\Microsoft.DTfW.DHL.manifest"
-DEL /F /Q "$(OutDir)\vld_$(PlatformTarget).dll"</Command>
-      <Message>Deleting DLL dependencies</Message>
-      <Outputs>$(OutDir)\dbghelp.dll;$(OutDir)\Microsoft.DTfW.DHL.manifest;$(OutDir)\vld_$(PlatformTarget).dll;%(Outputs)</Outputs>
-    </CustomBuildStep>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>

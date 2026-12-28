@@ -58,6 +58,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\ColorUtility.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Debug.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\HalfFloat.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\MemoryLeakDetector.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\Synesthesia3D\Buffer.h" />

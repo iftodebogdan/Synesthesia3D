@@ -64,7 +64,7 @@ src/backends/d3d9/            Direct3D 9 and 9On12
 src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
 src/                          DLL entry point, precompiled header
-external/                     vendored: d3d9, d3d9on12, gmtl, lz4, vld
+external/                     vendored: d3d9, d3d9on12, gmtl, lz4
 tools/                        ModelCompiler, TextureCompiler, common code
 tools/external/               vendored: assimp, devil
 docs/                         this document, AI journal, Doxygen config and logo
@@ -132,7 +132,7 @@ Visual Studio 2022 or later, toolset v143. There is no CMake build yet.
 MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windows_x64
 ```
 
-**Do not hook a `CustomBuildStep` to `Clean` in a project that has project references.** It also runs `PrepareForBuild`, which sets `BuildProjectReferences` to false, so a command line `-t:Rebuild` links before the referenced project is built (`LNK1181`). The tool projects therefore delete their copied DLLs in a plain target, `DeleteCopiedDependencies`. The Synesthesia3D project still has such a step in Debug, which is harmless only because it has no project references.
+**Do not hook a `CustomBuildStep` to `Clean` in a project that has project references.** It also runs `PrepareForBuild`, which sets `BuildProjectReferences` to false, so a command line `-t:Rebuild` links before the referenced project is built (`LNK1181`). The tool projects therefore delete their copied DLLs in a plain target, `DeleteCopiedDependencies`.
 
 | Output | Path |
 |---|---|
@@ -146,12 +146,13 @@ MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windo
 |---|---|---|---|
 | defines | `_DEBUG`, `D3D_DEBUG_INFO` | `_PROFILE`, `NDEBUG` | `NDEBUG` |
 | optimisation | off | on, whole program | on, whole program |
-| extra libraries | `vld.lib`, `dxerr.lib` | - | - |
+| extra libraries | `dxerr.lib`, `dbghelp.lib` | - | - |
+| lists leaked memory at exit | yes | no | no |
 | profile markers | yes | yes | no |
 
 All configurations define `SYNESTHESIA3D_EXPORTS`, use warning level 3 with **warnings as errors**, and link `d3d9.lib` and `d3dx9.lib`.
 
-Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include` (and `external/vld/include` in Debug). `external/` is also on `IncludePath`, which is how `<lz4/lz4hc.h>` resolves.
+Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`. `external/` is also on `IncludePath`, which is how `<lz4/lz4hc.h>` resolves.
 
 Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`.
 
@@ -163,14 +164,13 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 | `external/lz4` | compiled into the DLL **as C++**, with `stdafx.h` added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
-| `external/vld` | Visual Leak Detector, Debug only |
 | `tools/external/assimp`, `tools/external/devil` | tools only |
 
 At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
 
 ### Consuming Synesthesia3D
 
-`Synesthesia3D.props` defines `S3DPublicIncludeDirs` and a target, `CopySynesthesia3DRuntime`, that copies the DLL (and in Debug the Visual Leak Detector files) next to an application's output. A consumer imports the props file, adds `$(S3DPublicIncludeDirs)` to its include directories and adds a project reference.
+`Synesthesia3D.props` defines `S3DPublicIncludeDirs` and a target, `CopySynesthesia3DRuntime`, that copies the DLL next to an application's output. A consumer imports the props file, adds `$(S3DPublicIncludeDirs)` to its include directories and adds a project reference.
 
 ### Preprocessor switches
 
@@ -518,7 +518,8 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 | `include/Synesthesia3D/utils/ColorUtility.h`, `src/utils/ColorUtility.cpp` | public | packing helpers and per-format conversion to and from `Vec4f` |
 | `src/utils/ResourcePool.h` | private | `ResourcePool`, the locked storage behind the handles of `ResourceManager` |
 | `src/utils/Debug.h`, `Debug.cpp` | private | `S3D_DBGPRINT`, printed with `OutputDebugString` in `_DEBUG` builds only |
-| `src/stdafx.h` | private | precompiled header: Windows headers, `<vld.h>` in `_DEBUG`, `<assert.h>`, `<malloc.h>` |
+| `src/utils/MemoryLeakDetector.cpp` | private | lists leaked memory when a `_DEBUG` program ends |
+| `src/stdafx.h` | private | precompiled header: Windows headers, `<assert.h>`, `<malloc.h>` |
 
 `HalfFloat` conversion clamps instead of producing infinity, and maps very small values, **including 0.0**, to the smallest normal half rather than zero.
 
@@ -529,6 +530,8 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 - DXT1 compression uses the height as the row pitch, so it is only correct for square images (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 `Debug.h` also defines `assert` as a no-op if nothing else has defined it.
+
+The memory leak detector needs no setup: whatever loads the Debug DLL is covered, including the application's own allocations. When the program ends, the debugger's output window lists each place that leaked, with its call stack; a double click opens the source file. It sees `new` and `malloc` in all modules built with the Debug runtime, not what Windows or a driver allocates. For memory that is freed at exit but grows until then, compare snapshots in Visual Studio's Memory Usage tool.
 
 ## 12. Tools
 

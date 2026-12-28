@@ -4,30 +4,6 @@
     <Filter Include="external">
       <UniqueIdentifier>{27b4e4cc-0c1e-4081-b37c-515005d8dcfd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="external\vld">
-      <UniqueIdentifier>{19e46bb6-baaa-4957-aac5-0d89d44a3606}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\include">
-      <UniqueIdentifier>{10731be1-ddba-44f8-ad0b-b67adc0fd366}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\lib">
-      <UniqueIdentifier>{1c7c26e2-ab58-4847-96c6-4a6f4a8f57e3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\lib\x86">
-      <UniqueIdentifier>{2186d157-5570-4555-a7e0-5bbf03a9d0cb}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\lib\x64">
-      <UniqueIdentifier>{78e80795-43fc-408e-897e-254ec59c652d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\bin">
-      <UniqueIdentifier>{8aa95333-6e0d-40ab-b699-cb19488e7cf5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\bin\x86">
-      <UniqueIdentifier>{5afc69ca-5178-40b3-b508-187dceeb6511}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="external\vld\bin\x64">
-      <UniqueIdentifier>{ea17717f-5d5c-4452-8a8e-f17056951cac}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\backends\d3d9">
       <UniqueIdentifier>{0df6a9e4-5be6-4ad9-ad5c-4b4f5da98b70}</UniqueIdentifier>
     </Filter>
@@ -137,12 +113,6 @@
     <ClInclude Include="src\backends\d3d9\VertexBufferD3D9.h">
       <Filter>src\backends\d3d9</Filter>
     </ClInclude>
-    <ClInclude Include="external\vld\include\vld.h">
-      <Filter>external\vld\include</Filter>
-    </ClInclude>
-    <ClInclude Include="external\vld\include\vld_def.h">
-      <Filter>external\vld\include</Filter>
-    </ClInclude>
     <ClInclude Include="external\d3d9\include\DxErr.h">
       <Filter>external\d3d9\include</Filter>
     </ClInclude>
@@ -193,12 +163,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Library Include="external\vld\lib\x86\vld.lib">
-      <Filter>external\vld\lib\x86</Filter>
-    </Library>
-    <Library Include="external\vld\lib\x64\vld.lib">
-      <Filter>external\vld\lib\x64</Filter>
-    </Library>
     <Library Include="external\d3d9\lib\x86\d3d9.lib">
       <Filter>external\d3d9\lib\x86</Filter>
     </Library>
@@ -225,24 +189,6 @@
     </Library>
   </ItemGroup>
   <ItemGroup>
-    <None Include="external\vld\bin\x86\dbghelp.dll">
-      <Filter>external\vld\bin\x86</Filter>
-    </None>
-    <None Include="external\vld\bin\x86\vld_x86.dll">
-      <Filter>external\vld\bin\x86</Filter>
-    </None>
-    <None Include="external\vld\bin\x86\Microsoft.DTfW.DHL.manifest">
-      <Filter>external\vld\bin\x86</Filter>
-    </None>
-    <None Include="external\vld\bin\x64\dbghelp.dll">
-      <Filter>external\vld\bin\x64</Filter>
-    </None>
-    <None Include="external\vld\bin\x64\vld_x64.dll">
-      <Filter>external\vld\bin\x64</Filter>
-    </None>
-    <None Include="external\vld\bin\x64\Microsoft.DTfW.DHL.manifest">
-      <Filter>external\vld\bin\x64</Filter>
-    </None>
     <None Include="external\d3d9\include\d3dx9math.inl">
       <Filter>external\d3d9\include</Filter>
     </None>
