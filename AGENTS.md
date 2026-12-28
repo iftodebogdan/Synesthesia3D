@@ -18,7 +18,7 @@ Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with tw
 
 - Folder names are lowercase. No `S3D` prefix on file names.
 - Public headers in `include/Synesthesia3D/`, private ones in `src/`. Vendored code in `external/`; do not restyle it.
-- A new source file goes into the project **and** its `.filters` file (the list of the DLL is `Synesthesia3D.vcxitems`).
+- The projects are generated from the `*.sharpmake.cs` files, which take every source file in their folders. Run `generate.bat` after adding, moving or deleting one. Never edit a generated project.
 - Headers start with `#pragma once`.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
 - Warnings are errors.
@@ -26,10 +26,11 @@ Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with tw
 ## Build and verify
 
 ```text
-MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=<Debug|Release> -p:Platform=<Windows_x64|Windows_x86>
+generate.bat
+MSBuild.exe Synesthesia3D.sln -m -p:Configuration=<Debug|Profile|Release>
 ```
 
-- A change to project files, headers or folders needs a build on both platforms of `Debug` and `Release` here, and of all three configurations of the client. The `Profile` configuration is only built there.
+- A change to the scripts, headers or folders needs all three configurations, here and in the client.
 - There are no automated tests. A change in behaviour is verified by running the client.
 
 ## Git

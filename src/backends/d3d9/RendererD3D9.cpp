@@ -324,27 +324,7 @@ IDirect3DDevice9* RendererD3D9::CreateDevice(D3DPRESENT_PARAMETERS& pp) const
     // hardware vertex processing, though, we would see a big performance gain 
     // by specifying hardware vertex processing.
 
-    //################# EXPERIMENTAL FIX ################################
-    //-----------------------------------------------------------------------------
-    // There is a problem with the function in GTK's graphics library, Cairo:
-    //      static inline cairo_fixed_t _cairo_fixed_from_double (double d)
-    // It relies on some floating point math that stops working when
-    // computations are done with lower accuracy. Windows changes some
-    // floating point precision flags when initializing a Direct3D device,
-    // causing Cairo to malfunction and stop rendering our window. This
-    // behaviour has only been encountered in the 32-bit version of the app.
-    // Unfortunately, using D3DCREATE_FPU_PRESERVE may reduce Direct3D performance
-    // in double-precision mode and could also cause undefined behavior.
-    // http://msdn.microsoft.com/en-us/library/bb172527(VS.85).aspx
-#if defined(_WIN32) && !defined(_WIN64)
-    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE;
-#elif defined(_WIN32) && defined(_WIN64)
-    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
-#endif
-    //------------------------------------------------------------------------------
-
-    // Support for multithreading
-    BehaviorFlags |= D3DCREATE_MULTITHREADED;
+    DWORD BehaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED;
 
     IDirect3DDevice9* pDevice = nullptr;
     HRESULT hr = m_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, pp.hDeviceWindow,

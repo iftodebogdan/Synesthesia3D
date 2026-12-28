@@ -42,7 +42,7 @@ It provides a thin abstraction over the graphics API:
 
 It does **not** provide a scene graph, camera, material system, window or input handling, or any rendering technique. Those belong to the application.
 
-Its consumer is [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework), which contains this repository as a git submodule, and through it [GITechDemo](https://github.com/iftodebogdan/GITechDemo), a global illumination demo (the "client"). Both reference `Synesthesia3D_win.vcxproj` as a project dependency and import `Synesthesia3D.props`. A public API change usually needs matching changes there.
+Its consumer is [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework), which contains this repository as a git submodule, and through it [GITechDemo](https://github.com/iftodebogdan/GITechDemo), a global illumination demo (the "client"). Their build scripts include `sharpmake/Synesthesia3D.sharpmake.cs`. A public API change usually needs matching changes there.
 
 A minimal use:
 
@@ -67,16 +67,17 @@ src/                          DLL entry point, precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl, lz4
 tools/                        ModelCompiler, TextureCompiler, common code
 tools/external/               vendored: assimp, devil
+sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
-.github/workflows/            builds the tools solution for every pull request on GitHub, and merges it
+.github/workflows/            builds the DLL and the tools for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 
-At the root: `Synesthesia3D_win.vcxproj` (the DLL), `Synesthesia3D.vcxitems` (file list), `Synesthesia3D.props` (for consumers), `Synesthesia3DTools.sln`, `Synesthesia3D.licenseheader`.
+At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs` (the solution of this repository), `Synesthesia3D.licenseheader`.
 
 ### The boundary
 
-- Consumers get `include/` and `external/gmtl/include` only (`S3DPublicIncludeDirs` in `Synesthesia3D.props`), and write `#include <Synesthesia3D/Renderer.h>`.
+- Consumers get `include/` and `external/gmtl/include` only, and write `#include <Synesthesia3D/Renderer.h>`.
 - A public header may include only other public headers, GMTL and the standard library. `src/` headers are private.
 - Exported symbols carry `SYNESTHESIA3D_DLL` (`Export.h`): `dllexport` while the DLL builds (`SYNESTHESIA3D_EXPORTS`), `dllimport` for consumers.
 - STL types cross the DLL boundary, so Synesthesia3D and its consumers must be built with the same toolset, configuration and runtime.
@@ -116,29 +117,39 @@ In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `
 
 ## 4. Build
 
-Visual Studio 2022 or later, toolset v143. There is no CMake build yet.
+`generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug`, `Profile` and `Release`, for 64-bit Windows only. `Profile` leaves out the asset tools.
+
+```text
+generate.bat
+MSBuild.exe Synesthesia3D.sln -m -p:Configuration=Release
+```
+
+It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the projects from C# scripts. `sharpmake/generate.ps1` downloads the pinned version the first time and checks its hash. To update it, change the version and the hash there.
 
 | File | Role |
 |---|---|
-| `Synesthesia3D.vcxitems` (+`.filters`) | the list of the DLL's source and header files; no settings |
-| `Synesthesia3D_win.vcxproj` (+`.filters`) | DLL settings; imports the `.vcxitems` |
-| `Synesthesia3D.props` | imported by consumers |
-| `tools/*_win.vcxproj` | the two tools |
-| `Synesthesia3DTools.sln` | the DLL and the tools |
+| `Synesthesia3DSolution.sharpmake.cs` | the solution of this repository. Consumers do not include it |
+| `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `BuildStep` |
+| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL |
+| `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
+| `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
-`Synesthesia3DTools.sln` has `Debug` and `Release`, on `Windows_x86` and `Windows_x64` (`Win32` and `x64` in the projects). The Synesthesia3D project also has `Profile`, which only consuming solutions build (the framework and the client do); from this repository, build `Synesthesia3D_win.vcxproj` directly to get it.
-
-```text
-MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windows_x64
-```
-
-**Do not hook a `CustomBuildStep` to `Clean` in a project that has project references.** It also runs `PrepareForBuild`, which sets `BuildProjectReferences` to false, so a command line `-t:Rebuild` links before the referenced project is built (`LNK1181`). The tool projects therefore delete their copied DLLs in a plain target, `DeleteCopiedDependencies`.
+A project takes every source file in its folders. **Run `generate.bat` again after adding, moving or deleting files**, and never edit a generated project.
 
 | Output | Path |
 |---|---|
-| binaries | `build/msvc/bin/<x86 or x64>/<Configuration>/` |
-| intermediates | `build/msvc/obj/<project>/<x86 or x64>/<Configuration>/` |
-| the DLL | `Synesthesia3D_<x86 or x64>_<Configuration>.dll` |
+| the DLL (`Synesthesia3D_<Configuration>.dll`) and the tools | `build/bin/<configuration>/` |
+| intermediates | `build/obj/<configuration>/<project>/` |
+| projects | `build/projects/` |
+
+An application that includes the scripts builds everything into its own `build` folder (`Folders.Root`), and nothing into this repository. The asset tools go into `build/tools` there.
+
+Things to know about Sharpmake:
+
+- Many of its defaults differ from Visual Studio's, such as no exceptions, no RTTI and fast floating point math. `CommonProject` changes the ones that matter.
+- `[project.SharpmakeCsPath]` is the folder of the base class if a class has no constructor of its own. The projects use `Folders` instead.
+- It leaves out references to projects that only run build steps. `AssetProject` shows what it takes for one to be built first.
+- For IntelliSense in the scripts, run `generate.bat /generateDebugSolution` and open `sharpmake_debugsolution.vs2022.sln`.
 
 ### Settings
 
@@ -152,7 +163,7 @@ MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windo
 
 All configurations define `SYNESTHESIA3D_EXPORTS`, use warning level 3 with **warnings as errors**, and link `d3d9.lib` and `d3dx9.lib`.
 
-Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`. `external/` is also on `IncludePath`, which is how `<lz4/lz4hc.h>` resolves.
+Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`. `external/` is there too, which is how `<lz4/lz4hc.h>` resolves.
 
 Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`.
 
@@ -160,23 +171,42 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 
 | Directory | Use |
 |---|---|
-| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build rules call by path to compile an application's shaders at build time, into assembly listings (Synesthesia3D compiles them again at run time): moving this folder means updating the framework |
+| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build scripts call to compile an application's shaders at build time, into assembly listings (Synesthesia3D compiles them again at run time): moving this folder means updating the framework |
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
-| `external/lz4` | compiled into the DLL **as C++**, with `stdafx.h` added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
+| `external/lz4` | compiled into the DLL **as C++**, because `stdafx.h` was added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
 | `tools/external/assimp`, `tools/external/devil` | tools only |
 
 At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
 
 ### Consuming Synesthesia3D
 
-`Synesthesia3D.props` defines `S3DPublicIncludeDirs` and a target, `CopySynesthesia3DRuntime`, that copies the DLL next to an application's output. A consumer imports the props file, adds `$(S3DPublicIncludeDirs)` to its include directories and adds a project reference.
+A consumer with Sharpmake includes `sharpmake/Synesthesia3D.sharpmake.cs` in its script. A dependency then brings the include paths and the import library:
+
+```cs
+[Sharpmake.Generate]
+public class MyApplication : CommonProject
+{
+    public MyApplication() : base("MyApplication", Folders.Root)
+    {
+    }
+
+    public override void ConfigureAll(Configuration conf, Target target)
+    {
+        base.ConfigureAll(conf, target);
+        conf.Output = Configuration.OutputType.Exe;
+        conf.AddPrivateDependency<Synesthesia3D>(target);
+    }
+}
+```
+
+`Synesthesia3DSolution.sharpmake.cs` shows the rest: a solution, and a `SharpmakeMain()` that sets `Folders.Root`. A project that derives from `CommonProject` ends up in the same folder as the DLL, so nothing has to be copied.
 
 ### Preprocessor switches
 
 | Macro | Set in | Effect |
 |---|---|---|
-| `SYNESTHESIA3D_EXPORTS` | Synesthesia3D project | export instead of import |
+| `SYNESTHESIA3D_EXPORTS` | the DLL's project | export instead of import |
 | `ENABLE_D3D9_ON_12` | `ResourceData.h`, default 1 | compiles the 9On12 backend and adds `API_D3D9On12` |
 | `ENABLE_PROFILE_MARKERS` | `Profiler.h`, from `_DEBUG` / `_PROFILE` | profiler macros |
 
@@ -318,7 +348,7 @@ Rules:
    - creates the `IDirect3D9` driver (`CreateDriver()`);
    - builds present parameters: windowed, `D3DSWAPEFFECT_DISCARD`, `A2R10G10B10` back buffer preferred, `D24S8` auto depth-stencil, no VSync;
    - reads the device caps and picks the lowest supported resolution;
-   - creates the device with hardware vertex processing and `D3DCREATE_MULTITHREADED` (plus `FPU_PRESERVE` on x86), falling back to software vertex processing;
+   - creates the device with hardware vertex processing and `D3DCREATE_MULTITHREADED`, falling back to software vertex processing;
    - returns `false` if any of this fails, for example while no display adapter is available;
    - creates the resource manager, render state, sampler state and profiler;
    - sets the state `DS_READY`.
@@ -535,18 +565,21 @@ The memory leak detector needs no setup: whatever loads the Debug DLL is covered
 
 ## 12. Tools
 
-`Synesthesia3DTools.sln` builds two offline converters that turn source assets into Synesthesia3D's binary formats (section 10). Both link to the DLL and run it with the NULL backend.
+Two offline converters turn source assets into Synesthesia3D's binary formats (section 10). Both link to the DLL and run it with the NULL backend.
 
 | | `ModelCompiler` | `TextureCompiler` |
 |---|---|---|
-| project | `tools/ModelCompiler_win.vcxproj` | `tools/TextureCompiler_win.vcxproj` |
 | sources | `tools/modelcompiler/` | `tools/texturecompiler/` |
 | import library | Assimp (`tools/external/assimp`) | DevIL (`tools/external/devil`) |
 | output | `.s3dmdl` | `.s3dtex` |
 
 Shared code is `tools/common/Logging.h` (`Synesthesia3DTools::mstream`, which writes to a log file, the console and, in `_DEBUG`, the debugger).
 
-The tool projects and `Synesthesia3DTools.sln` have only `Debug` and `Release`.
+`sharpmake/Synesthesia3DTools.sharpmake.cs` describes them, and has `AssetProject`, the base class for an application's assets. It compiles each file added with `CompileModel()` or `CompileTexture()` in a build step of its own, several at a time:
+
+- A step runs again when the asset changes, or one of the few sources that decide what the tools write. `AssetProject.Compile()` lists those; add a file there if it starts to matter. The tools themselves are not inputs, because they are new after every change in Synesthesia3D.
+- In an application, the tools and its `AssetProject` are always built in Release, so the assets are compiled once for all configurations. The Debug tools would need more than four times as long, too. The application depends on its assets with `Target.For(Optimization.Release)`.
+- A solution cannot build two configurations of the same project. That is why the tools of an application have a second project for the DLL, `Synesthesia3DForTools`. It builds the same sources, and its DLL ends up next to the tools.
 
 ### Command lines
 
@@ -597,7 +630,7 @@ General rules:
 ### Add a source file
 
 1. Put it in the right folder.
-2. Add it to `Synesthesia3D.vcxitems` **and** `Synesthesia3D.vcxitems.filters` (paths start with `$(MSBuildThisFileDirectory)`).
+2. Run `generate.bat`, here or in the application you are building.
 3. Start a `.cpp` with `#include "stdafx.h"`.
 4. Build at least one Debug and one Release configuration.
 
@@ -634,7 +667,7 @@ Append to `PixelFormat` (inserting in the middle breaks existing `.s3dtex` files
 
 Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Check it before relying on an API that behaves oddly.
 
-### Portability (Linux and CMake)
+### Portability
 
 A port is intended. What currently ties the code to Windows and MSVC:
 
@@ -643,6 +676,4 @@ A port is intended. What currently ties the code to Windows and MSVC:
 - `<windows.h>` in `src/stdafx.h`, and Win32 types and calls in core code and tools (`OutputDebugString`, `GetTickCount64`, `CreateDirectoryA`, `_splitpath_s`);
 - serialization writes raw memory, so file layout depends on type sizes and endianness;
 - `s3dDword` is `unsigned long`, which is 64 bits on 64-bit Linux;
-- the build is Visual Studio only; `external/` holds Windows binaries.
-
-The folder layout (`include/`, `src/`, `external/`, `tools/`, `build/`) was chosen to map directly to CMake targets. The `port/linux` branch is old and should be ignored.
+- the scripts only describe Windows, although Sharpmake can also write makefiles and Xcode projects; `external/` holds Windows binaries.

@@ -16,22 +16,24 @@ concurrency:
 
 jobs:
   build:
-    name: ${{ matrix.configuration }} ${{ matrix.platform }}
+    name: ${{ matrix.configuration }}
     runs-on: windows-2025
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
-        platform: [Windows_x64, Windows_x86]
+        configuration: [Debug, Profile, Release]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Generate the solution
+        run: .\generate.bat
 
       - name: Build Synesthesia3D and its tools
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe'
-          & $msbuild Synesthesia3DTools.sln -m -v:m -nologo -p:Configuration=${{ matrix.configuration }} -p:Platform=${{ matrix.platform }}
+          & $msbuild Synesthesia3D.sln -m -v:m -nologo -p:Configuration=${{ matrix.configuration }}
 
   # The rules for main ask for this one result, not for every job above
   ready:

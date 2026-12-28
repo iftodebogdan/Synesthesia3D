@@ -21,25 +21,26 @@ It is deliberately thin: scene management, cameras, materials and rendering tech
 You will need a PC running Windows 10 or newer and equipped with a DirectX 9.0c compliant video card (i.e. with support for Shader Model 3.0), with the latest drivers installed.
 
 ###### Software requirements
-You will need Visual Studio 2022 (or a newer version with the v143 platform toolset installed) in order to compile the code. You can [grab the free Community Edition](https://www.visualstudio.com/) from their official website. If you do end up using another toolset, make sure that all projects that link against Synesthesia3D are built with the same platform toolset as the latter, because of the presence of some STL objects on the DLL boundary (will be resolved at a later time).
+You will need Visual Studio 2026 in order to compile the code. You can [grab the free Community Edition](https://www.visualstudio.com/) from their official website. Make sure that all projects that link against Synesthesia3D are built with the same platform toolset as the latter, because of the presence of some STL objects on the DLL boundary (will be resolved at a later time).
 
-The DirectX headers and libraries needed for compilation are included in the repository. To run anything built on Synesthesia3D, you will need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109). The third party libraries used by the asset tools additionally need the [Visual C++ 2005 and 2013 redistributables](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for the platform you are running.
+The DirectX headers and libraries needed for compilation are included in the repository. To run anything built on Synesthesia3D, you will need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109). The third party libraries used by the asset tools additionally need the 64-bit [Visual C++ 2005 and 2013 redistributables](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
 
 ###### Compiling from source code guide
-Open "Synesthesia3DTools.sln", choose a configuration ('Debug' or 'Release') and a platform ('Windows_x86' or 'Windows_x64') and build the solution. Alternatively, from a Developer Command Prompt:
+Run "generate.bat", which writes the solution. It uses [Sharpmake](https://github.com/ubisoft/Sharpmake), which it downloads the first time. Open "Synesthesia3D.sln", choose a configuration ('Debug', 'Profile' or 'Release') and build the solution. Alternatively, from a Developer Command Prompt:
 
 ```
-msbuild Synesthesia3DTools.sln -m -p:Configuration=Release -p:Platform=Windows_x64
+generate.bat
+msbuild Synesthesia3D.sln -m -p:Configuration=Release
 ```
 
-This builds Synesthesia3D and the asset tools into "build\msvc\bin\\<platform>\\<configuration>". The Synesthesia3D project also has a 'Profile' configuration, meant for use from your own solution. It and 'Debug' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
+This builds Synesthesia3D and the asset tools into "build\bin\\<configuration>". 'Profile' leaves out the tools. 'Debug' and 'Profile' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
 
 ###### Using Synesthesia3D in your project
 1. Add this repository to yours, for example as a git submodule.
-2. Add "Synesthesia3D_win.vcxproj" to your solution and reference it from your project.
-3. Import "Synesthesia3D.props" in your project and add `$(S3DPublicIncludeDirs)` to its include directories.
+2. If you use Sharpmake, include "sharpmake\Synesthesia3D.sharpmake.cs" in your script and add a dependency on the project `Synesthesia3D`. The [architecture document](docs/ARCHITECTURE.md#consuming-synesthesia3d) shows how.
+3. Otherwise, run its "generate.bat", reference "build\projects\Synesthesia3D.vcxproj" from your project, add "include" and "external\gmtl\include" to your include directories, and copy the DLL next to your executable.
 
-Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on, and the DLL is copied next to your executable when it is built.
+Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on.
 
 [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) does this for you. It also provides the window, input, resource loading and render passes that most applications need.
 

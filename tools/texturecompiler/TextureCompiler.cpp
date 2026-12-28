@@ -682,6 +682,8 @@ bool TextureCompiler::Run(int argc, char* argv[])
 
 int main(int argc, char* argv[])
 {
+    DisableErrorDialogs();
+
     TextureCompiler tc;
     return tc.Run(argc, argv) ? 0 : 1;
 }

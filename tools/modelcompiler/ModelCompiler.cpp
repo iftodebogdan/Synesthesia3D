@@ -719,6 +719,8 @@ const char* ModelCompiler::GetEnumString(Model::TextureDesc::TextureMappingMode 
 
 int main(int argc, char* argv[])
 {
+    DisableErrorDialogs();
+
     ModelCompiler mc;
     return mc.Run(argc, argv) ? 0 : 1;
 }

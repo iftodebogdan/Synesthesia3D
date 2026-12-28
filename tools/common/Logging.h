@@ -1,5 +1,7 @@
 #pragma once
 
+#include <crtdbg.h>
+#include <stdlib.h>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -43,5 +45,13 @@ namespace Synesthesia3DTools
     {
         st << "[ERROR] " << message << "\n";
         cerr << inputFile << " : error : " << message << endl;
+    }
+
+    // A failed assert ends the tool with an error. By default, a dialog would hold up the build.
+    inline void DisableErrorDialogs()
+    {
+        _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+        _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+        _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
     }
 }
