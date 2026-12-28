@@ -1,4 +1,4 @@
-## Synesthesia3D
+## Synesthesia3D [![Build status](https://github.com/iftodebogdan/Synesthesia3D/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/iftodebogdan/Synesthesia3D/actions/workflows/build.yml)
 ###### Thin graphics layer over Direct3D 9
 
 ![GITechDemo, a global illumination demo built on Synesthesia3D](https://cloud.githubusercontent.com/assets/3004291/15302439/a855f494-1bbb-11e6-85fa-7af9e1429357.png)

@@ -34,6 +34,7 @@ MSBuild.exe Synesthesia3DTools.sln -m -p:Configuration=<Debug|Release> -p:Platfo
 
 ## Git
 
-Never rewrite published history: the framework pins commits of this repository, and they must not disappear.
-
-No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines): the journal records what agents did.
+- No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines): the journal records what agents did.
+- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`). Turn on auto-merge with `gh pr merge --auto --merge`, and GitHub merges them by itself.
+- Always merge with a merge commit. Squashing or rebasing creates new commits, and a pin in another repository would then point at one that is not on `main`.
+- Never rewrite published history: the framework pins commits of this repository, and they must not disappear.
