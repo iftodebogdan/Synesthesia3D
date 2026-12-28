@@ -188,6 +188,7 @@
     <Text Include="modelcompiler\ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="common\Directories.h" />
     <ClInclude Include="common\Logging.h" />
     <ClInclude Include="modelcompiler\ModelCompiler.h" />
     <ClInclude Include="modelcompiler\stdafx.h" />

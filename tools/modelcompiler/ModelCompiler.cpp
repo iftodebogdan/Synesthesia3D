@@ -10,20 +10,12 @@
 #include <Synesthesia3D/ResourceData.h>
 using namespace Synesthesia3D;
 
+#include "../common/Directories.h"
 #include "../common/Logging.h"
 #include "ModelCompiler.h"
 using namespace Synesthesia3DTools;
 
-std::string ReplaceAll(std::string str, const std::string& from, const std::string& to) {
-    size_t start_pos = 0;
-    while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
-        str.replace(start_pos, from.length(), to);
-        start_pos += to.length(); // Handles case where 'to' is a substring of 'from'
-    }
-    return str;
-}
-
-void ModelCompiler::Run(int argc, char* argv[])
+bool ModelCompiler::Run(int argc, char* argv[])
 {
     bool bValidCmdParams = false;
     bool bQuiet = false;
@@ -70,9 +62,9 @@ void ModelCompiler::Run(int argc, char* argv[])
         cout << "Usage: ModelCompiler [options] Path\\To\\model_file.ext" << endl << endl;
         cout << "Options:" << endl;
         cout << "-q\t\tQuiet. Does not produce output to the console window" << endl;
-        cout << "-d output/dir/\tOverride default output directory (output/dir/ must exist!)" << endl;
-        cout << "-log output/dir/\tOverride default log output directory (output/dir/ must exist!)" << endl;
-        return;
+        cout << "-d output/dir/\tOverride default output directory" << endl;
+        cout << "-log output/dir/\tOverride default log output directory" << endl;
+        return false;
     }
 
     char dirPath[1024];
@@ -92,10 +84,10 @@ void ModelCompiler::Run(int argc, char* argv[])
     if (strlen(outputLogDirPath) == 0)
         strcpy_s(outputLogDirPath, "Logs");
 
-    if (!(CreateDirectoryA(outputLogDirPath, NULL) || ERROR_ALREADY_EXISTS == GetLastError()))
+    if (!CreateDirectories(outputLogDirPath))
     {
-        cout << "ModelCompiler requires write permission into the current directory";
-        return;
+        cerr << outputLogDirPath << " : error : Could not create this directory" << endl;
+        return false;
     }
 
     sprintf_s(logName, 1024, "%s\\ModelCompiler_%s_%s.log", outputLogDirPath, time, fileName);
@@ -115,8 +107,8 @@ void ModelCompiler::Run(int argc, char* argv[])
 
     if (!scene)
     {
-        Log << "[ERROR] " << importer.GetErrorString() << "\n";
-        return;
+        LogError(Log, argv[argc - 1], importer.GetErrorString());
+        return false;
     }
 
     Renderer::CreateInstance(API_NULL);
@@ -126,8 +118,8 @@ void ModelCompiler::Run(int argc, char* argv[])
 
     if (!renderer || !resMan)
     {
-        Log << "[ERROR] Could not initialize renderer or resource manager!\n";
-        return;
+        LogError(Log, argv[argc - 1], "Could not initialize renderer or resource manager!");
+        return false;
     }
 
     Model model;
@@ -539,17 +531,9 @@ void ModelCompiler::Run(int argc, char* argv[])
     Log << "Total texture reference count: " << modelTexRefCount << " textures\n";
 
     string outFilePath = outputDirPath;
-    outFilePath = ReplaceAll(outFilePath, "/", "\\");
-    if (strlen(outputDirPath))
-        system(("if not exist " + outFilePath + " mkdir " + outFilePath).c_str()); // crude, but effective for recursive directory creation
-    else
-    {
-        CreateDirectoryA("Out", NULL);
-        outFilePath = "Out\\Models\\";
-        CreateDirectoryA(outFilePath.c_str(), NULL);
-        outFilePath += fileName;
-        CreateDirectoryA(outFilePath.c_str(), NULL);
-    }
+    if (outFilePath.empty())
+        outFilePath = string("Out\\Models\\") + fileName;
+    CreateDirectories(outFilePath);
     outFilePath += "\\";
     outFilePath += fileName;
     outFilePath += ".s3dmdl";
@@ -578,6 +562,13 @@ void ModelCompiler::Run(int argc, char* argv[])
 
     delete[] compressedBuffer;
 
+    if (!outModel)
+    {
+        LogError(Log, argv[argc - 1], "Could not write " + outFilePath);
+        Renderer::DestroyInstance();
+        return false;
+    }
+
 #ifdef _DEBUG
     Model* modelIn = resMan->GetModel(resMan->CreateModel(outFilePath.c_str()));
 
@@ -587,6 +578,7 @@ void ModelCompiler::Run(int argc, char* argv[])
 #endif
 
     Renderer::DestroyInstance();
+    return true;
 }
 
 const char* ModelCompiler::GetEnumString(Model::Material::ShadingModel val)
@@ -728,7 +720,5 @@ const char* ModelCompiler::GetEnumString(Model::TextureDesc::TextureMappingMode 
 int main(int argc, char* argv[])
 {
     ModelCompiler mc;
-    mc.Run(argc, argv);
-
-    return 0;
+    return mc.Run(argc, argv) ? 0 : 1;
 }

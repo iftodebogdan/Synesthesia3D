@@ -184,6 +184,7 @@ xcopy /y /d "$(ProjectDir)external\devil\bin\$(PlatformTarget)\ILU.dll" "$(OutDi
     <Text Include="texturecompiler\ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="common\Directories.h" />
     <ClInclude Include="common\Logging.h" />
     <ClInclude Include="texturecompiler\stdafx.h" />
     <ClInclude Include="texturecompiler\targetver.h" />

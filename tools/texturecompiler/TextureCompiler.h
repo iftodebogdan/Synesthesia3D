@@ -13,9 +13,9 @@ namespace Synesthesia3DTools
 
     class TextureCompiler
     {
-        static bool HandleDevilErrors(mstream& logStream);
+        static bool HandleDevilErrors(mstream& logStream, const char* inputFile);
         static Synesthesia3D::PixelFormat GetPixelFormat(const ILinfo& info, bool& swizzle);
     public:
-        void Run(int argc, char* argv[]);
+        bool Run(int argc, char* argv[]);
     };
 }

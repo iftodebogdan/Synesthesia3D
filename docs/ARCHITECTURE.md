@@ -563,7 +563,7 @@ TextureCompiler [-q] [-f FORMAT] [-mip N] [-d out\dir] [-log log\dir] path\to\te
 - `-f`: target pixel format, a `PixelFormat` name without `PF_` (for example `A8R8G8B8`, `DXT1`). Default: the source's format.
 - `-mip`: mip level count; 0 (default) is a full chain, 1 is none.
 
-The `-d` directory is created through `system("if not exist ... mkdir ...")` with the path unquoted, so paths containing spaces or shell metacharacters do not work.
+The `-d` and `-log` directories are created if they do not exist.
 
 ### ModelCompiler pipeline
 
@@ -583,7 +583,7 @@ Material enum values are cast directly from Assimp's, so `Model::Material` and `
 
 In `_DEBUG` builds each tool reloads its output and checks it against what it wrote.
 
-Error handling is weak: failures are logged, but the process exit code is always 0.
+When something fails, the exit code is 1, and the reason also goes to `stderr` as `<input file> : error : <reason>`, which Visual Studio adds to its error list. `-q` does not hide it.
 
 ## 13. How to make common changes
 

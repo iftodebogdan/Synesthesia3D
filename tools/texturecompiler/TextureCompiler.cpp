@@ -11,6 +11,7 @@
 #include <Synesthesia3D/ResourceManager.h>
 using namespace Synesthesia3D;
 
+#include "../common/Directories.h"
 #include "../common/Logging.h"
 #include "TextureCompiler.h"
 #include <Synesthesia3D/utils/ColorUtility.h>
@@ -19,16 +20,7 @@ using namespace Synesthesia3DTools;
 #define ERROR_OK 0
 #define ERROR_FATAL 1
 
-std::string ReplaceAll(std::string str, const std::string& from, const std::string& to) {
-    size_t start_pos = 0;
-    while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
-        str.replace(start_pos, from.length(), to);
-        start_pos += to.length(); // Handles case where 'to' is a substring of 'from'
-    }
-    return str;
-}
-
-bool TextureCompiler::HandleDevilErrors(mstream& logStream)
+bool TextureCompiler::HandleDevilErrors(mstream& logStream, const char* inputFile)
 {
     bool shouldExit = ERROR_OK;
     ILenum err = ilGetError();
@@ -36,7 +28,7 @@ bool TextureCompiler::HandleDevilErrors(mstream& logStream)
     {
         do
         {
-            logStream << "[ERROR] " << iluErrorString(err) << "\n";
+            LogError(logStream, inputFile, iluErrorString(err));
             shouldExit = ERROR_FATAL;
             err = ilGetError();
         } while (err != IL_NO_ERROR);
@@ -176,7 +168,7 @@ PixelFormat TextureCompiler::GetPixelFormat(const ILinfo & info, bool& swizzle)
     }
 }
 
-void TextureCompiler::Run(int argc, char* argv[])
+bool TextureCompiler::Run(int argc, char* argv[])
 {
     bool bValidCmdParams = false;
     bool bQuiet = false;
@@ -370,8 +362,8 @@ void TextureCompiler::Run(int argc, char* argv[])
         cout << "Options:" << endl;
         cout << "-q\t\tQuiet. Does not produce output to the console window" << endl;
         cout << "-f format\tOptional pixel format (see below) for conversion" << endl;
-        cout << "-d output/dir/\tOverride default output directory (output/dir/ must exist!)" << endl;
-        cout << "-log output/dir/\tOverride default log output directory (output/dir/ must exist!)" << endl;
+        cout << "-d output/dir/\tOverride default output directory" << endl;
+        cout << "-log output/dir/\tOverride default log output directory" << endl;
         cout << "-mip n\tNumber of generated mip levels: 0 (default) = all, 1 = none, etc." << endl << endl;
 
         cout << "Pixel formats:" << endl;
@@ -381,7 +373,7 @@ void TextureCompiler::Run(int argc, char* argv[])
         cout << "*16-bit floating-point formats: R16F, G16R16F, A16B16G16R16F" << endl;
         cout << "*32-bit floating-point formats: R32F, G32R32F, A32B32G32R32F" << endl;
         cout << "*DXT compressed formats: DXT1, DXT3, DXT5" << endl << endl;
-        return;
+        return false;
     }
 
     char dirPath[1024];
@@ -401,10 +393,10 @@ void TextureCompiler::Run(int argc, char* argv[])
     if (strlen(outputLogDirPath) == 0)
         strcpy_s(outputLogDirPath, "Logs");
 
-    if (!(CreateDirectoryA(outputLogDirPath, NULL) || ERROR_ALREADY_EXISTS == GetLastError()))
+    if (!CreateDirectories(outputLogDirPath))
     {
-        cout << "TextureCompiler requires write permission into the current directory";
-        return;
+        cerr << outputLogDirPath << " : error : Could not create this directory" << endl;
+        return false;
     }
 
     sprintf_s(logName, 1024, "%s\\TextureCompiler_%s_%s.log", outputLogDirPath, time, fileName);
@@ -416,8 +408,8 @@ void TextureCompiler::Run(int argc, char* argv[])
         iluGetInteger(ILU_VERSION_NUM) != ILU_VERSION /*||
         ilutGetInteger(ILUT_VERSION_NUM) != ILUT_VERSION*/)
     {
-        Log << "[ERROR] Mismatch between DevIL binaries version and expected version\n";
-        return;
+        LogError(Log, argv[argc - 1], "Mismatch between DevIL binaries version and expected version");
+        return false;
     }
 
     Log << "Compiling: \"" << argv[argc - 1] << "\"\n";
@@ -429,20 +421,20 @@ void TextureCompiler::Run(int argc, char* argv[])
     //ilEnable(IL_ORIGIN_SET);
     //ilSetInteger(IL_ORIGIN_MODE, IL_ORIGIN_UPPER_LEFT);
 
-    if (HandleDevilErrors(Log) != ERROR_OK)
-        return;
+    if (HandleDevilErrors(Log, argv[argc - 1]) != ERROR_OK)
+        return false;
 
     ILuint imgSrc = -1;
     ilLoadImage(argv[argc - 1]);
-    if (HandleDevilErrors(Log) != ERROR_OK)
-        return;
+    if (HandleDevilErrors(Log, argv[argc - 1]) != ERROR_OK)
+        return false;
     imgSrc = ilGetInteger(IL_CUR_IMAGE);
 
     if (!ilGetData())
     {
-        Log << "[ERROR] Could not retrieve pixel data from source image!\n";
+        LogError(Log, argv[argc - 1], "Could not retrieve pixel data from source image!");
         assert(false);
-        return;
+        return false;
     }
 
     Renderer::CreateInstance(API_NULL);
@@ -452,8 +444,8 @@ void TextureCompiler::Run(int argc, char* argv[])
 
     if (!renderer || !resMan)
     {
-        Log << "[ERROR] Could not initialize renderer or resource manager!\n";
-        return;
+        LogError(Log, argv[argc - 1], "Could not initialize renderer or resource manager!");
+        return false;
     }
 
     Log << "\n[TEXTURE]\n";
@@ -476,6 +468,13 @@ void TextureCompiler::Run(int argc, char* argv[])
         texType = TT_3D;
 
     PixelFormat srcFormat = GetPixelFormat(info, swizzle);
+    if (srcFormat == PF_NONE)
+    {
+        LogError(Log, argv[argc - 1], "Unsupported pixel format!");
+        Log << "[/TEXTURE]\n";
+        Renderer::DestroyInstance();
+        return false;
+    }
 
     if (swizzle)
     {
@@ -508,11 +507,11 @@ void TextureCompiler::Run(int argc, char* argv[])
         }
         else
         {
-            Log << "[ERROR] Could not create texture resource!\n";
+            LogError(Log, argv[argc - 1], "Could not create texture resource!");
             Log << "[/TEXTURE]\n";
             Renderer::DestroyInstance();
             assert(false);
-            return;
+            return false;
         }
 
         Log << "\tPixel format: " << Renderer::GetEnumString(srcFormat) << "\n";
@@ -555,11 +554,11 @@ void TextureCompiler::Run(int argc, char* argv[])
         }
         else
         {
-            Log << "[ERROR] Could not create texture resource!\n";
+            LogError(Log, argv[argc - 1], "Could not create texture resource!");
             Log << "[/TEXTURE]\n";
             Renderer::DestroyInstance();
             assert(false);
-            return;
+            return false;
         }
 
         Log << "\tSource pixel format: " << Renderer::GetEnumString(srcFormat) << "\n";
@@ -614,11 +613,11 @@ void TextureCompiler::Run(int argc, char* argv[])
             Log << "\t[INFO] Mipmaps generated in " << (float)(GetTickCount64() - mipStart) << " ms\n";
         else
         {
-            Log << "[ERROR] Could not generate mipmaps!\n";
+            LogError(Log, argv[argc - 1], "Could not generate mipmaps!");
             Log << "[/TEXTURE]\n";
             Renderer::DestroyInstance();
             assert(false);
-            return;
+            return false;
         }
     }
 
@@ -627,17 +626,9 @@ void TextureCompiler::Run(int argc, char* argv[])
     Log << "\nCompilation of \"" << argv[argc - 1] << "\" finished in " << (float)(GetTickCount64() - startTick) / 1000.f << " seconds\n";
 
     string outFilePath = outputDirPath;
-    outFilePath = ReplaceAll(outFilePath, "/", "\\");
-    if (strlen(outputDirPath))
-        system(("if not exist " + outFilePath + " mkdir " + outFilePath).c_str()); // crude, but effective for recursive directory creation
-    else
-    {
-        CreateDirectoryA("Out", NULL);
-        outFilePath = "Out\\Textures\\";
-        CreateDirectoryA(outFilePath.c_str(), NULL);
-        outFilePath += fileName;
-        CreateDirectoryA(outFilePath.c_str(), NULL);
-    }
+    if (outFilePath.empty())
+        outFilePath = string("Out\\Textures\\") + fileName;
+    CreateDirectories(outFilePath);
     outFilePath += "\\";
     outFilePath += fileName;
     outFilePath += ".s3dtex";
@@ -666,6 +657,13 @@ void TextureCompiler::Run(int argc, char* argv[])
 
     delete[] compressedBuffer;
 
+    if (!outTexture)
+    {
+        LogError(Log, argv[argc - 1], "Could not write " + outFilePath);
+        Renderer::DestroyInstance();
+        return false;
+    }
+
 #ifdef _DEBUG
     texHandle = resMan->CreateTexture(outFilePath.c_str());
     Texture* texIn = resMan->GetTexture(texHandle);
@@ -679,12 +677,11 @@ void TextureCompiler::Run(int argc, char* argv[])
 #endif
 
     Renderer::DestroyInstance();
+    return true;
 }
 
 int main(int argc, char* argv[])
 {
     TextureCompiler tc;
-    tc.Run(argc, argv);
-
-    return 0;
+    return tc.Run(argc, argv) ? 0 : 1;
 }

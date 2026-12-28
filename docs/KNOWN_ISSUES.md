@@ -24,6 +24,7 @@ Unless an entry says otherwise, it was found by reading the code on 2026-12-20 a
 | `TextureD3D9::Lock()` (cube overload) | for non-dynamic textures ORs `~D3DLOCK_DISCARD` into the flags instead of masking the flag out | match the 2D overload |
 | `TextureD3D9::Update()` | copies `m_nRowPitch` bytes per row from the shadow copy; over-reads if the driver pads rows | copy the source row size |
 | `tools/external` | `assimp.dll` needs the Visual C++ 2013 runtime and `DevIL.dll` / `ILU.dll` the 2005 one; without them the tools exit before `main` | newer builds of the libraries |
+| `ModelCompiler`, `TextureCompiler` | every run adds a log with the time in its name, and nothing deletes the old ones. A week of builds left 10,000 files, a folder that Explorer takes very long to open | one log per asset, overwritten by the next run |
 | `RendererD3D9On12.cpp` | links `d3d12.lib` normally, so the DLL imports `d3d12.dll` and cannot load before Windows 10, even for plain Direct3D 9. The import is confirmed; loading on an older Windows was not tried | delay-load `d3d12.dll`, or build with `ENABLE_D3D9_ON_12` set to 0 |
 | `RendererD3D9::SetDisplayResolution()` | ignores an offset-only change | store the offset even when the present parameters are unchanged |
 
@@ -37,5 +38,3 @@ Unless an entry says otherwise, it was found by reading the code on 2026-12-20 a
 | `Texture::GenerateMips()` | loops over six faces even for non-cube textures |
 | asset loading | `LZ4_decompress_fast` and unchecked sizes make untrusted files unsafe |
 | error handling | several failure paths are only `assert`s, which vanish in Release |
-| tools | the exit code is 0 on failure |
-| tools | the `-d` path is passed unquoted to `system()` |

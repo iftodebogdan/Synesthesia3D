@@ -37,4 +37,11 @@ namespace Synesthesia3DTools
             cout << val;
         return st;
     };
+
+    // Also prints the error when the tool is quiet, in the format that Visual Studio adds to its error list
+    inline void LogError(mstream& st, const char* const inputFile, const string& message)
+    {
+        st << "[ERROR] " << message << "\n";
+        cerr << inputFile << " : error : " << message << endl;
+    }
 }

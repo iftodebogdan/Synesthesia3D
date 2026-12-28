@@ -15,6 +15,6 @@ namespace Synesthesia3DTools
         static const char* GetEnumString(Model::TextureDesc::TextureMappingMode val);
 
     public:
-        void Run(int argc, char* argv[]);
+        bool Run(int argc, char* argv[]);
     };
 }

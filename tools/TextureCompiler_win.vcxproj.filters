@@ -20,6 +20,9 @@
     <ClInclude Include="texturecompiler\targetver.h">
       <Filter>Main</Filter>
     </ClInclude>
+    <ClInclude Include="common\Directories.h">
+      <Filter>Common</Filter>
+    </ClInclude>
     <ClInclude Include="common\Logging.h">
       <Filter>Common</Filter>
     </ClInclude>
