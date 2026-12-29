@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Sharpmake;
 
 namespace Synesthesia
@@ -150,6 +152,83 @@ namespace Synesthesia
 
         [Configure]
         public abstract void ConfigureAll(Configuration conf, Target target);
+    }
+
+    // The libraries of a vcpkg.json. vcpkg builds them from source, as static libraries for Debug and Release.
+    public abstract class VcpkgLibraries : ExternalLibrary
+    {
+        private const string Triplet = "x64-windows-static-md";
+        private static readonly object InstallLock = new object();
+
+        private readonly string _manifestFolder;
+
+        protected VcpkgLibraries(string manifestFolder)
+        {
+            _manifestFolder = manifestFolder;
+        }
+
+        public override void ConfigureAll(Configuration conf, Target target)
+        {
+            string installed = Install();
+            string libraries = Path.Combine(installed, target.Optimization == Optimization.Debug ? @"debug\lib" : "lib");
+
+            conf.IncludePaths.Add(Path.Combine(installed, "include"));
+            conf.LibraryPaths.Add(libraries);
+            conf.LibraryFiles.AddRange(Directory.GetFiles(libraries, "*.lib").Select(Path.GetFileName));
+        }
+
+        private string Install()
+        {
+            string vcpkg = Environment.GetEnvironmentVariable("VCPKG_ROOT")
+                ?? throw new Error("VCPKG_ROOT is not set. Run Sharpmake through generate.bat.");
+            string manifest = File.ReadAllText(Path.Combine(_manifestFolder, "vcpkg.json"));
+            string name = JsonDocument.Parse(manifest).RootElement.GetProperty("name").GetString();
+            string root = Path.Combine(Folders.Build, "libraries", name);
+
+            // Without this, vcpkg would need seconds every time to find out that there is nothing to do
+            string stateFile = Path.Combine(root, "installed.txt");
+            string state = $"{Path.GetFileName(vcpkg)} {Triplet}\n{manifest}";
+
+            lock (InstallLock)
+            {
+                if (!File.Exists(stateFile) || File.ReadAllText(stateFile) != state)
+                {
+                    Console.WriteLine($"Installing the libraries of {_manifestFolder}. The first time on a PC, this takes minutes.");
+                    RunVcpkg(vcpkg, root);
+
+                    // Headers can have the date of the original. Visual Studio would not notice that they are new.
+                    foreach (string header in Directory.GetFiles(Path.Combine(root, Triplet, "include"), "*", SearchOption.AllDirectories))
+                        File.SetLastWriteTime(header, DateTime.Now);
+
+                    File.WriteAllText(stateFile, state);
+                }
+            }
+
+            return Path.Combine(root, Triplet);
+        }
+
+        private void RunVcpkg(string vcpkg, string root)
+        {
+            // vcpkg keeps the finished libraries there too, for all folders on this PC
+            string shared = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "vcpkg");
+            string buildTrees = Path.Combine(shared, "buildtrees");
+
+            using Process process = Process.Start(Path.Combine(vcpkg, "vcpkg.exe"), new[]
+            {
+                "install", "--triplet=" + Triplet, "--host-triplet=" + Triplet, "--no-print-usage",
+                "--x-manifest-root=" + _manifestFolder, "--x-install-root=" + root,
+                "--downloads-root=" + Path.Combine(shared, "downloads"), "--x-buildtrees-root=" + buildTrees,
+                "--x-packages-root=" + Path.Combine(shared, "packages"), "--clean-packages-after-build",
+            });
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+                throw new Error($"vcpkg could not install the libraries of {_manifestFolder}");
+
+            // The object files take gigabytes. The sources next to them stay, for stepping through the libraries.
+            foreach (string port in Directory.GetDirectories(buildTrees))
+                foreach (string objects in Directory.GetDirectories(port, Triplet + "-*"))
+                    Directory.Delete(objects, true);
+        }
     }
 
     public abstract class CommonSolution : Solution

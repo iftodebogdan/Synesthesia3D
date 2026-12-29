@@ -32,7 +32,6 @@ namespace Synesthesia
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, "include"));
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, "external"));
             SourceFilesCompileAsCPPRegex.Add(@"\\lz4\\.*\.c$");
-            NoneFiles.Add(Path.Combine(Folders.Synesthesia3D, "Synesthesia3D.licenseheader"));
         }
 
         public override void ConfigureAll(Configuration conf, Target target)

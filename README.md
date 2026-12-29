@@ -23,10 +23,10 @@ You will need a PC running Windows 10 or newer and equipped with a DirectX 9.0c 
 ###### Software requirements
 You will need Visual Studio 2026 in order to compile the code. You can [grab the free Community Edition](https://www.visualstudio.com/) from their official website. Make sure that all projects that link against Synesthesia3D are built with the same platform toolset as the latter, because of the presence of some STL objects on the DLL boundary (will be resolved at a later time).
 
-The DirectX headers and libraries needed for compilation are included in the repository. To run anything built on Synesthesia3D, you will need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109). The third party libraries used by the asset tools additionally need the 64-bit [Visual C++ 2005 and 2013 redistributables](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+The DirectX headers and libraries needed for compilation are included in the repository. To run anything built on Synesthesia3D, you will need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109).
 
 ###### Compiling from source code guide
-Run "generate.bat", which writes the solution. It uses [Sharpmake](https://github.com/ubisoft/Sharpmake), which it downloads the first time. Open "Synesthesia3D.sln", choose a configuration ('Debug', 'Profile' or 'Release') and build the solution. Alternatively, from a Developer Command Prompt:
+Run "generate.bat", which writes the solution. It downloads [Sharpmake](https://github.com/ubisoft/Sharpmake), and [vcpkg](https://github.com/microsoft/vcpkg), which builds the libraries of the asset tools from source. The first time on a PC, this takes a few minutes and up to 4 GB, and "generate.bat" asks where to keep them. Then open "Synesthesia3D.sln", choose a configuration ('Debug', 'Profile' or 'Release') and build the solution. Alternatively, from a Developer Command Prompt:
 
 ```
 generate.bat
@@ -59,4 +59,4 @@ If you've encountered any problems, be sure to [create an issue](https://github.
 ### License
 Copyright (C) Iftode Bogdan-Marius
 
-Synesthesia3D is licensed under the [GNU General Public License, version 3](LICENSE) or later. Third party libraries in "external" and "tools\external" are covered by their own licenses.
+Synesthesia3D is licensed under the [GNU General Public License, version 3](LICENSE) or later. Third party libraries, in "external" or downloaded by vcpkg, are covered by their own licenses.

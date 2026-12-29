@@ -65,15 +65,14 @@ src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
 src/                          DLL entry point, precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl, lz4
-tools/                        ModelCompiler, TextureCompiler, common code
-tools/external/               vendored: assimp, devil
+tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with their libraries
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
 .github/workflows/            builds the DLL and the tools for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 
-At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs` (the solution of this repository), `Synesthesia3D.licenseheader`.
+At the root: `generate.bat` and `Synesthesia3DSolution.sharpmake.cs`, the solution of this repository.
 
 ### The boundary
 
@@ -124,12 +123,12 @@ generate.bat
 MSBuild.exe Synesthesia3D.sln -m -p:Configuration=Release
 ```
 
-It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the projects from C# scripts. `sharpmake/generate.ps1` downloads the pinned version the first time and checks its hash. To update it, change the version and the hash there.
+It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the projects from C# scripts, and [vcpkg](https://github.com/microsoft/vcpkg) for the [external libraries](#external-libraries). `sharpmake/generate.ps1` downloads the pinned versions of both the first time and checks their hashes. To update one, change its version and hashes there.
 
 | File | Role |
 |---|---|
 | `Synesthesia3DSolution.sharpmake.cs` | the solution of this repository. Consumers do not include it |
-| `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `BuildStep` |
+| `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `VcpkgLibraries`, `BuildStep` |
 | `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
@@ -141,6 +140,7 @@ A project takes every source file in its folders. **Run `generate.bat` again aft
 | the DLL (`Synesthesia3D_<Configuration>.dll`) and the tools | `build/bin/<configuration>/` |
 | intermediates | `build/obj/<configuration>/<project>/` |
 | projects | `build/projects/` |
+| libraries from vcpkg | `build/libraries/` |
 
 An application that includes the scripts builds everything into its own `build` folder (`Folders.Root`), and nothing into this repository. The asset tools go into `build/tools` there.
 
@@ -167,7 +167,18 @@ Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on
 
 Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`.
 
-### Vendored libraries
+### External libraries
+
+vcpkg builds the libraries of a `vcpkg.json` from source. `tools/vcpkg.json` lists those of the asset tools, assimp and DevIL. The class `AssetToolLibraries` installs them when a project that uses it is generated, so an application only gets what it needs.
+
+- They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
+- `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
+- **To update a library**, change its version and run `generate.bat`. If it says that it does not know the version, use a newer commit as the baseline.
+- The first time on a PC, building them takes minutes. vcpkg keeps the result in `%LOCALAPPDATA%\vcpkg` for all clones, together with the sources, so that a debugger can step through the libraries. The folder can be deleted at any time.
+- If that folder does not exist, `generate.ps1` asks where to keep the files, and makes it a link to the chosen place. It does not ask on a build machine (`CI`), or when another program runs it.
+- On GitHub, the workflow keeps `build/libraries` in the repository's cache. Pull requests can only use what a build of `main` has put there, so the merge job starts one.
+
+These are in the repository instead:
 
 | Directory | Use |
 |---|---|
@@ -175,7 +186,6 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 | `external/lz4` | compiled into the DLL **as C++**, because `stdafx.h` was added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
-| `tools/external/assimp`, `tools/external/devil` | tools only |
 
 At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
 
@@ -570,14 +580,14 @@ Two offline converters turn source assets into Synesthesia3D's binary formats (s
 | | `ModelCompiler` | `TextureCompiler` |
 |---|---|---|
 | sources | `tools/modelcompiler/` | `tools/texturecompiler/` |
-| import library | Assimp (`tools/external/assimp`) | DevIL (`tools/external/devil`) |
+| external library | assimp | DevIL |
 | output | `.s3dmdl` | `.s3dtex` |
 
 Shared code is `tools/common/Logging.h` (`Synesthesia3DTools::mstream`, which writes to a log file, the console and, in `_DEBUG`, the debugger).
 
 `sharpmake/Synesthesia3DTools.sharpmake.cs` describes them, and has `AssetProject`, the base class for an application's assets. It compiles each file added with `CompileModel()` or `CompileTexture()` in a build step of its own, several at a time:
 
-- A step runs again when the asset changes, or one of the few sources that decide what the tools write. `AssetProject.Compile()` lists those; add a file there if it starts to matter. The tools themselves are not inputs, because they are new after every change in Synesthesia3D.
+- A step runs again when the asset changes, or one of the few files that decide what the tools write. `AssetProject.Compile()` lists those; add a file there if it starts to matter. The tools themselves are not inputs, because they are new after every change in Synesthesia3D.
 - In an application, the tools and its `AssetProject` are always built in Release, so the assets are compiled once for all configurations. The Debug tools would need more than four times as long, too. The application depends on its assets with `Target.For(Optimization.Release)`.
 - A solution cannot build two configurations of the same project. That is why the tools of an application have a second project for the DLL, `Synesthesia3DForTools`. It builds the same sources, and its DLL ends up next to the tools.
 
@@ -605,7 +615,7 @@ The `-d` and `-log` directories are created if they do not exist.
 3. A 16-bit index buffer, or 32-bit above 65535 indices. Faces that are not triangles are skipped with a warning.
 4. Material properties and texture references are copied. **Textures are not converted**: run `TextureCompiler` on each one. The client looks for `<model directory>/<texture path with .s3dtex extension>`.
 
-Material enum values are cast directly from Assimp's, so `Model::Material` and `Model::TextureDesc` enums must stay in Assimp's order.
+Material enum values are cast directly from Assimp's, so `Model::Material` and `Model::TextureDesc` enums must stay in Assimp's order. Only texture types are translated, in `ModelCompiler::GetTextureType()`, because Assimp has more of them. Those without a counterpart become `TT_UNKNOWN`.
 
 ### TextureCompiler pipeline
 

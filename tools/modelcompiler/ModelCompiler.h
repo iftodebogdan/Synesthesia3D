@@ -7,6 +7,7 @@ namespace Synesthesia3DTools
 {
     class ModelCompiler
     {
+        static Model::TextureDesc::TextureType GetTextureType(aiTextureType type);
         static const char* GetEnumString(Model::Material::ShadingModel val);
         static const char* GetEnumString(Model::Material::BlendMode val);
         static const char* GetEnumString(Model::TextureDesc::TextureType val);

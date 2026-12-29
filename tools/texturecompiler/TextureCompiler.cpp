@@ -414,9 +414,12 @@ bool TextureCompiler::Run(int argc, char* argv[])
 
     Log << "Compiling: \"" << argv[argc - 1] << "\"\n";
 
-    ilInit();
-    iluInit();
-    //ilutInit();
+    // The destructor frees DevIL's memory, wherever this function returns
+    struct DevIL
+    {
+        DevIL() { ilInit(); iluInit(); }
+        ~DevIL() { ilShutDown(); }
+    } devIL;
 
     //ilEnable(IL_ORIGIN_SET);
     //ilSetInteger(IL_ORIGIN_MODE, IL_ORIGIN_UPPER_LEFT);

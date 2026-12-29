@@ -5,30 +5,18 @@ using Sharpmake;
 
 namespace Synesthesia
 {
+    // assimp and DevIL
     [Sharpmake.Export]
-    public class Assimp : ExternalLibrary
+    public class AssetToolLibraries : VcpkgLibraries
     {
-        public override void ConfigureAll(Configuration conf, Target target)
+        public AssetToolLibraries() : base(Path.Combine(Folders.Synesthesia3D, "tools"))
         {
-            string assimp = Path.Combine(Folders.Synesthesia3D, @"tools\external\assimp");
-            conf.IncludePaths.Add(Path.Combine(assimp, "include"));
-            conf.LibraryPaths.Add(Path.Combine(assimp, @"lib\x64"));
-            conf.LibraryFiles.Add("assimp");
-            conf.TargetCopyFiles.Add(Path.Combine(assimp, @"bin\x64\assimp.dll"));
         }
-    }
 
-    [Sharpmake.Export]
-    public class DevIL : ExternalLibrary
-    {
         public override void ConfigureAll(Configuration conf, Target target)
         {
-            string devil = Path.Combine(Folders.Synesthesia3D, @"tools\external\devil");
-            conf.IncludePaths.Add(Path.Combine(devil, "include"));
-            conf.LibraryPaths.Add(Path.Combine(devil, @"lib\x64"));
-            conf.LibraryFiles.Add("DevIL", "ILU");
-            conf.TargetCopyFiles.Add(Path.Combine(devil, @"bin\x64\DevIL.dll"));
-            conf.TargetCopyFiles.Add(Path.Combine(devil, @"bin\x64\ILU.dll"));
+            base.ConfigureAll(conf, target);
+            conf.ExportDefines.Add("IL_STATIC_LIB"); // for DevIL's headers
         }
     }
 
@@ -64,6 +52,7 @@ namespace Synesthesia
         {
             SourceRootPath = Path.Combine(Folders.Synesthesia3D, "tools", name.ToLowerInvariant());
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, @"tools\common"));
+            NoneFiles.Add(Path.Combine(Folders.Synesthesia3D, @"tools\vcpkg.json"));
         }
 
         public override void ConfigureAll(Configuration conf, Target target)
@@ -72,9 +61,11 @@ namespace Synesthesia
             conf.Output = Configuration.OutputType.Exe;
             conf.SolutionFolder = "Tools";
             conf.Options.Add(Options.Vc.Linker.SubSystem.Console);
+            conf.Options.Add(Options.Vc.Compiler.CppLanguageStandard.CPP17); // for assimp's headers
             AddPrecompiledHeader(conf);
             conf.IncludePrivatePaths.Add("[project.SourceRootPath]");
             conf.IncludePrivatePaths.Add(Folders.Synesthesia3D);
+            conf.AddPrivateDependency<AssetToolLibraries>(target);
 
             if (IsForApplication)
             {
@@ -94,12 +85,6 @@ namespace Synesthesia
         public ModelCompiler() : base("ModelCompiler")
         {
         }
-
-        public override void ConfigureAll(Configuration conf, Target target)
-        {
-            base.ConfigureAll(conf, target);
-            conf.AddPrivateDependency<Assimp>(target);
-        }
     }
 
     [Sharpmake.Generate]
@@ -107,12 +92,6 @@ namespace Synesthesia
     {
         public TextureCompiler() : base("TextureCompiler")
         {
-        }
-
-        public override void ConfigureAll(Configuration conf, Target target)
-        {
-            base.ConfigureAll(conf, target);
-            conf.AddPrivateDependency<DevIL>(target);
         }
     }
 
@@ -163,6 +142,7 @@ namespace Synesthesia
             // Synesthesia3D, which would compile all assets again.
             step.AdditionalInputs.Add(
                 Path.Combine(Folders.Synesthesia3D, "tools", tool, tool + ".cpp"),
+                Path.Combine(Folders.Synesthesia3D, @"tools\vcpkg.json"),
                 Path.Combine(Folders.Synesthesia3D, @"include\Synesthesia3D\ResourceData.h"),
                 Path.Combine(Folders.Synesthesia3D, @"src\core\ResourceSerialization.cpp"),
                 Path.Combine(Folders.Synesthesia3D, @"src\core\Texture.cpp"),

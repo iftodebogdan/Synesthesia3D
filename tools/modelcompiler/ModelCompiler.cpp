@@ -464,8 +464,10 @@ bool ModelCompiler::Run(int argc, char* argv[])
             Log << "\tColor reflective: " << "RGB(" << vColorReflective.r << ", " << vColorReflective.g << ", " << vColorReflective.b << ")" << "\n";
         model.arrMaterial.back()->vColorReflective = Vec3f(vColorReflective.r, vColorReflective.g, vColorReflective.b);
 
-        for (unsigned int type = aiTextureType_NONE; type <= aiTextureType_UNKNOWN; type++)
+        for (unsigned int type = aiTextureType_NONE; type <= AI_TEXTURE_TYPE_MAX; type++)
         {
+            const Model::TextureDesc::TextureType eTexType = GetTextureType((aiTextureType)type);
+
             aiString szTexturePath("");
             unsigned int nTexIdx = 0;
 
@@ -479,9 +481,9 @@ bool ModelCompiler::Run(int argc, char* argv[])
                 model.arrMaterial.back()->arrTexture.back()->szFilePath = szTexturePath.C_Str();
                 Log << "\t\tFile: " << szTexturePath.C_Str() << "\n";
 
-                model.arrMaterial.back()->arrTexture.back()->eTexType = (Model::TextureDesc::TextureType)type;
+                model.arrMaterial.back()->arrTexture.back()->eTexType = eTexType;
                 model.arrMaterial.back()->arrTexture.back()->nTexIndex = nTexIdx;
-                Log << "\t\tType: " << GetEnumString((Model::TextureDesc::TextureType)type) << "\n";
+                Log << "\t\tType: " << GetEnumString(eTexType) << "\n";
 
                 int nUVChannel = -1;
                 if (mat->Get(AI_MATKEY_UVWSRC(type, nTexIdx), nUVChannel) == AI_SUCCESS)
@@ -579,6 +581,44 @@ bool ModelCompiler::Run(int argc, char* argv[])
 
     Renderer::DestroyInstance();
     return true;
+}
+
+// Assimp has more types than Synesthesia3D, and new versions can add some
+Model::TextureDesc::TextureType ModelCompiler::GetTextureType(aiTextureType type)
+{
+    switch (type)
+    {
+    case aiTextureType_NONE:
+        return Model::TextureDesc::TT_NONE;
+    case aiTextureType_DIFFUSE:
+    case aiTextureType_BASE_COLOR:
+        return Model::TextureDesc::TT_DIFFUSE;
+    case aiTextureType_SPECULAR:
+        return Model::TextureDesc::TT_SPECULAR;
+    case aiTextureType_AMBIENT:
+        return Model::TextureDesc::TT_AMBIENT;
+    case aiTextureType_EMISSIVE:
+    case aiTextureType_EMISSION_COLOR:
+        return Model::TextureDesc::TT_EMISSIVE;
+    case aiTextureType_HEIGHT:
+        return Model::TextureDesc::TT_HEIGHT;
+    case aiTextureType_NORMALS:
+    case aiTextureType_NORMAL_CAMERA:
+        return Model::TextureDesc::TT_NORMALS;
+    case aiTextureType_SHININESS:
+        return Model::TextureDesc::TT_SHININESS;
+    case aiTextureType_OPACITY:
+        return Model::TextureDesc::TT_OPACITY;
+    case aiTextureType_DISPLACEMENT:
+        return Model::TextureDesc::TT_DISPLACEMENT;
+    case aiTextureType_LIGHTMAP:
+    case aiTextureType_AMBIENT_OCCLUSION:
+        return Model::TextureDesc::TT_LIGHTMAP;
+    case aiTextureType_REFLECTION:
+        return Model::TextureDesc::TT_REFLECTION;
+    default:
+        return Model::TextureDesc::TT_UNKNOWN;
+    }
 }
 
 const char* ModelCompiler::GetEnumString(Model::Material::ShadingModel val)

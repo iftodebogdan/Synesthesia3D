@@ -67,4 +67,3 @@
 *.h                 linguist-language=C++
 *.inl               linguist-language=C++
 external/**         linguist-vendored
-tools/external/**   linguist-vendored

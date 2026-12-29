@@ -632,7 +632,9 @@ namespace Synesthesia3D
                 TT_DISPLACEMENT = 9,    /**< @brief Displacement map (purpose is implementation dependent). */
                 TT_LIGHTMAP     = 10,   /**< @brief Scaling value for the result of the lighting equation (e.g. ambient occlusion). */
                 TT_REFLECTION   = 11,   /**< @brief Contains the color of the reflection. */
-                TT_UNKNOWN      = 12    /**< @brief Custom texture (i.e. application specific usage). */
+                TT_UNKNOWN      = 12,   /**< @brief Custom texture (i.e. application specific usage). */
+
+                TT_MAX                  /**< @brief DO NOT USE! INTERNAL USAGE ONLY! */
             };
 
             /**

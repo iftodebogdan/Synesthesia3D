@@ -1,0 +1,16 @@
+{
+  "name": "synesthesia3d-tools",
+  "dependencies": [
+    "assimp",
+    {
+      "name": "devil",
+      "default-features": false,
+      "features": [ "libjpeg", "libpng" ]
+    }
+  ],
+  "overrides": [
+    { "name": "assimp", "version": "6.0.6" },
+    { "name": "devil", "version": "1.8.0", "port-version": 13 }
+  ],
+  "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81"
+}

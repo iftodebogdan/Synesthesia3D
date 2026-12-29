@@ -18,6 +18,7 @@ Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with tw
 
 - Folder names are lowercase. No `S3D` prefix on file names.
 - Public headers in `include/Synesthesia3D/`, private ones in `src/`. Vendored code in `external/`; do not restyle it.
+- New external libraries come from vcpkg (section 4 of the architecture document), not into the repository.
 - The projects are generated from the `*.sharpmake.cs` files, which take every source file in their folders. Run `generate.bat` after adding, moving or deleting one. Never edit a generated project.
 - Headers start with `#pragma once`.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
@@ -36,7 +37,8 @@ MSBuild.exe Synesthesia3D.sln -m -p:Configuration=<Debug|Profile|Release>
 ## Git
 
 - No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines): the journal records what agents did.
-- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`). Create them with the label `merge` (`gh pr create --label merge`): once the build has passed, `.github/workflows/merge.yml` moves `main` forward to the pull request's last commit, unchanged.
-- Do not use GitHub's merge button: it creates new commits, and a pin in another repository would then point at one that is not on `main`. Only pull requests from forks need it, because the job leaves those alone.
+- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`).
+- The label `merge` means "merge this as soon as the build has passed" (`gh pr create --label merge`). `.github/workflows/merge.yml` then moves `main` forward to the pull request's last commit, unchanged, and starts a build of `main`. Without the label, a pull request is only built and stays open, for example because it is not finished. The label can be added later, and removing it in time stops the merge.
+- Do not use GitHub's merge button or its auto-merge: they create new commits, and a pin in another repository would then point at one that is not on `main`. Only pull requests from forks need it, because the job leaves those alone.
 - If `main` has moved on in the meantime, that job fails. Rebase the branch, push it with `--force-with-lease`, and move the pins that point to its old commits. `main` takes no merge commits.
 - Never rewrite published history: the framework pins commits of this repository, and they must not disappear.
