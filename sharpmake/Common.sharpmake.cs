@@ -188,6 +188,9 @@ namespace Synesthesia
             // Without this, vcpkg would need seconds every time to find out that there is nothing to do
             string stateFile = Path.Combine(root, "installed.txt");
             string state = $"{Path.GetFileName(vcpkg)} {Triplet}\n{manifest}";
+            string ports = Path.Combine(_manifestFolder, "external", "vcpkg-ports"); // recipes of our own
+            if (Directory.Exists(ports))
+                state += string.Concat(Directory.GetFiles(ports, "*", SearchOption.AllDirectories).Select(File.ReadAllText));
 
             lock (InstallLock)
             {
@@ -213,15 +216,23 @@ namespace Synesthesia
             string shared = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "vcpkg");
             string buildTrees = Path.Combine(shared, "buildtrees");
 
-            using Process process = Process.Start(Path.Combine(vcpkg, "vcpkg.exe"), new[]
+            string[] arguments =
             {
                 "install", "--triplet=" + Triplet, "--host-triplet=" + Triplet, "--no-print-usage",
                 "--x-manifest-root=" + _manifestFolder, "--x-install-root=" + root,
                 "--downloads-root=" + Path.Combine(shared, "downloads"), "--x-buildtrees-root=" + buildTrees,
                 "--x-packages-root=" + Path.Combine(shared, "packages"), "--clean-packages-after-build",
-            });
-            process.WaitForExit();
-            if (process.ExitCode != 0)
+            };
+
+            bool TryInstall()
+            {
+                using Process process = Process.Start(Path.Combine(vcpkg, "vcpkg.exe"), arguments);
+                process.WaitForExit();
+                return process.ExitCode == 0;
+            }
+
+            // A virus scanner can keep vcpkg from renaming a new folder. The second try continues where the first one stopped.
+            if (!TryInstall() && !TryInstall())
                 throw new Error($"vcpkg could not install the libraries of {_manifestFolder}");
 
             // The object files take gigabytes. The sources next to them stay, for stepping through the libraries.

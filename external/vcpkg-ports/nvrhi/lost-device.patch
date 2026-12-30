@@ -1,0 +1,69 @@
+Direct3D 12: do not use null pointers if the device is lost while something is created. A command list has no
+other way to report it than an exception, as with Vulkan.
+
+diff --git a/src/d3d12/d3d12-commandlist.cpp b/src/d3d12/d3d12-commandlist.cpp
+index 94b04fe..7a4ab22 100644
+--- a/src/d3d12/d3d12-commandlist.cpp
++++ b/src/d3d12/d3d12-commandlist.cpp
+@@ -23,6 +23,7 @@
+ #include "d3d12-backend.h"
+ #include <pix.h>
+ #include <sstream>
++#include <stdexcept>
+ 
+ #include <nvrhi/common/misc.h>
+ 
+@@ -100,8 +101,9 @@ namespace nvrhi::d3d12
+             return nullptr;
+         }
+ 
+-        m_Context.device->CreateCommandAllocator(d3dCommandListType, IID_PPV_ARGS(&commandList->allocator));
+-        m_Context.device->CreateCommandList(0, d3dCommandListType, commandList->allocator, nullptr, IID_PPV_ARGS(&commandList->commandList));
++        if (FAILED(m_Context.device->CreateCommandAllocator(d3dCommandListType, IID_PPV_ARGS(&commandList->allocator))) ||
++            FAILED(m_Context.device->CreateCommandList(0, d3dCommandListType, commandList->allocator, nullptr, IID_PPV_ARGS(&commandList->commandList))))
++            throw std::runtime_error("Failed to create a command list");
+ 
+         commandList->commandList->QueryInterface(IID_PPV_ARGS(&commandList->commandList4));
+         commandList->commandList->QueryInterface(IID_PPV_ARGS(&commandList->commandList6));
+diff --git a/src/d3d12/d3d12-graphics.cpp b/src/d3d12/d3d12-graphics.cpp
+index e40c392..5a00ce1 100644
+--- a/src/d3d12/d3d12-graphics.cpp
++++ b/src/d3d12/d3d12-graphics.cpp
+@@ -183,6 +183,8 @@ namespace nvrhi::d3d12
+     GraphicsPipelineHandle Device::createGraphicsPipeline(const GraphicsPipelineDesc& desc, FramebufferInfo const& fbinfo)
+     {
+         RefCountPtr<RootSignature> pRS = getRootSignature(desc.bindingLayouts, desc.inputLayout != nullptr);
++        if (!pRS)
++            return nullptr;
+ 
+         RefCountPtr<ID3D12PipelineState> pPSO = createPipelineState(desc, pRS, fbinfo);
+ 
+diff --git a/src/d3d12/d3d12-resource-bindings.cpp b/src/d3d12/d3d12-resource-bindings.cpp
+index be458e2..5f7119d 100644
+--- a/src/d3d12/d3d12-resource-bindings.cpp
++++ b/src/d3d12/d3d12-resource-bindings.cpp
+@@ -808,6 +808,8 @@ namespace nvrhi::d3d12
+         {
+             // Does not exist - build a new one, take ownership
+             rootsig = checked_cast<RootSignature*>(buildRootSignature(pipelineLayouts, allowInputLayout, false).Get());
++            if (!rootsig)
++                return nullptr;
+             rootsig->hash = hash;
+ 
+             m_Resources.rootsigCache[hash] = rootsig;
+diff --git a/src/d3d12/d3d12-upload.cpp b/src/d3d12/d3d12-upload.cpp
+index 38bccd4..8e49f90 100644
+--- a/src/d3d12/d3d12-upload.cpp
++++ b/src/d3d12/d3d12-upload.cpp
+@@ -224,8 +224,9 @@ namespace nvrhi::d3d12
+             else
+             {
+                 m_CurrentChunk = createChunk(sizeToAllocate);
+-                if (m_CurrentChunk)
+-                    m_ChunkBytes += m_CurrentChunk->bufferSize;
++                if (!m_CurrentChunk)
++                    return false;
++                m_ChunkBytes += m_CurrentChunk->bufferSize;
+             }
+         }
+ 

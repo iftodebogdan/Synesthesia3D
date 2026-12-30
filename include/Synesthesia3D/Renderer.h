@@ -9,6 +9,16 @@ namespace Synesthesia3D
     class Profiler;
 
     /**
+     * @brief   Settings that the device is created with, see @ref Renderer::CreateInstance(). They cannot be changed later.
+     */
+    struct RendererSettings
+    {
+        bool bGPUValidation = false;    /**< @brief Finds more mistakes than the normal debug layers, but is many times slower. Only in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. */
+        bool bRenderDoc = false;        /**< @brief Loads RenderDoc, if it is installed, so that it can attach to this process later. It does not support Direct3D 9. */
+        bool bPIX = false;              /**< @brief Loads PIX, if it is installed, so that it can attach to this process later. It only supports Direct3D 12. */
+    };
+
+    /**
      * @brief   Render context interface.
      *
      * @details This class is the interface to the underlying rendering hardware.
@@ -24,17 +34,22 @@ namespace Synesthesia3D
     public:
 
         /**
-         * @brief   Creates a rendering context based on API of choice.
-         * @see     Initialize()
+         * @brief   Creates a rendering context based on API of choice, and its device.
          *
-         * @param[in]   api     Underlying rendering API to be used.
+         * @param[in]   api         Underlying rendering API to be used.
+         * @param[in]   hWnd        Handle to the window in which to display the backbuffer. @ref API_NULL needs none.
+         * @param[in]   settings    Settings that cannot be changed later.
+         *
+         * @return  Result::OK, or the reason why it failed. After Result::ALREADY_EXISTS, the previous rendering context is
+         *          still there. After the other errors there is none, and unless RenderDoc or PIX was missing, another API
+         *          can be tried.
          *
          * @note    At the moment, only one rendering context can be created,
          *          allowing a single thread to issue rendering commands.
          *
          * @todo    Add support for multiple rendering contexts for multithreaded rendering.
          */
-        static  SYNESTHESIA3D_DLL           void        CreateInstance(API api);
+        static  SYNESTHESIA3D_DLL       const Result    CreateInstance(API api, void* hWnd = nullptr, const RendererSettings& settings = RendererSettings());
 
         /**
          * @brief   Destroys the current rendering context.
@@ -51,20 +66,6 @@ namespace Synesthesia3D
          */
         static  SYNESTHESIA3D_DLL       const API       GetAPI();
         static  SYNESTHESIA3D_DLL   const char* const   GetAPIName();
-
-        /**
-         * @brief   Initializes the device.
-         *
-         * @details After creating a render context using @ref CreateInstance(), the user
-         *          must call @ref Initialize(), providing some platform specific data
-         *          required to create the underlying platform specific device.
-         *
-         * @param[in]   hWnd    Handle to the window in which to display the backbuffer (Windows/D3D only).
-         *
-         * @return  False if the device could not be created. The render context cannot be used then,
-         *          only destroyed with @ref DestroyInstance().
-         */
-        virtual SYNESTHESIA3D_DLL   const bool          Initialize(void* hWnd) PURE_VIRTUAL;
 
         /**
          * @brief   Sets backbuffer size, window offset and fullscreen mode.
@@ -142,54 +143,6 @@ namespace Synesthesia3D
          *          applied when the geometry in clip space is converted to pixel coordinates (screen space).
          */
         virtual SYNESTHESIA3D_DLL           void        SetViewport(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
-
-        /**
-         * @brief   Creates a perspective projection matrix fit for the current platform standards.
-         *
-         * @param[out]  matProj     The calculated projection matrix.
-         * @param[in]   fovYRad     The field of view angle in radians on the Y axis.
-         * @param[in]   aspectRatio The display's aspect ratio (width/height).
-         * @param[in]   zNear       The distance to the near clipping plane.
-         * @param[in]   zFar        The distance to the far clipping plane.
-         */
-        virtual SYNESTHESIA3D_DLL           void        CreatePerspectiveMatrix(gmtl::Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear, const float zFar) const PURE_VIRTUAL;
-        
-        /**
-         * @brief   Creates a perspective projection matrix with an infinite far plane.
-         *
-         * @param[out]  matProj     The calculated projection matrix.
-         * @param[in]   fovYRad     The field of view angle in radians on the Y axis.
-         * @param[in]   aspectRatio The display's aspect ratio (width/height).
-         * @param[in]   zNear       The distance to the near clipping plane.
-         */
-        virtual SYNESTHESIA3D_DLL           void        CreateInfinitePerspectiveMatrix(gmtl::Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear) const PURE_VIRTUAL;
-
-        /**
-         * @brief   Creates an orthographic projection matrix fit for the current platform standards.
-         *
-         * @param[out]  matProj The calculated projection matrix.
-         * @param[in]   left    The viewing volume's left coordinate.
-         * @param[in]   top     The viewing volume's top coordinate.
-         * @param[in]   right   The viewing volume's right coordinate.
-         * @param[in]   bottom  The viewing volume's bottom coordinate.
-         * @param[in]   zNear   The distance to the near clipping plane.
-         * @param[in]   zFar    The distance to the far clipping plane.
-         */
-        virtual SYNESTHESIA3D_DLL           void        CreateOrthographicMatrix(gmtl::Matrix44f& matProj, const float left, const float top, const float right, const float bottom, const float zNear, const float zFar) const PURE_VIRTUAL;
-
-        /**
-         * @brief   Converts a GMTL / OpenGL projection matrix to a DirectX compliant projection matrix.
-         *
-         * @param[in,out]   matProj     The converted projection matrix.
-         */
-        static  SYNESTHESIA3D_DLL           void        ConvertOGLProjMatToD3D(gmtl::Matrix44f& matProj);
-        
-        /**
-         * @brief   Converts a GMTL / OpenGL projection matrix to a DirectX compliant projection matrix.
-         *
-         * @param[in,out]   matProj     The converted projection matrix.
-         */
-        static  SYNESTHESIA3D_DLL           void        ConvertOGLProjMatToD3D(gmtl::Matrix44f* const matProj);
 
         /**
          * @brief   Begins a new frame.
@@ -296,6 +249,13 @@ namespace Synesthesia3D
          */
         virtual ~Renderer();
 
+        /**
+         * @brief   Creates the device and the managers.
+         *
+         * @details Meant to be used only by @ref CreateInstance().
+         */
+        virtual const Result Initialize(void* hWnd) PURE_VIRTUAL;
+
                 gmtl::Vec2i     m_vBackBufferOffset;        /**< @brief The backbuffer offset in pixels. */
             ResourceManager*    m_pResourceManager;         /**< @brief Pointer to the resource manage.r */
             RenderState*        m_pRenderStateManager;      /**< @brief Pointer to the render state manager. */
@@ -303,6 +263,7 @@ namespace Synesthesia3D
             Profiler*           m_pProfiler;                /**< @brief Pointer to the profiler instance. */
             DeviceCaps          m_tDeviceCaps;              /**< @brief Structure describing device capabilities. */
             DeviceState         m_eDeviceState;             /**< @brief Current device state. @see DeviceState */
+            RendererSettings    m_tSettings;                /**< @brief The settings that the device is created with. */
 
         static  Renderer*       ms_pInstance;               /**< @brief Holds the current instance of the rendering class. */
         static  API             ms_eAPI;                    /**< @brief Holds the currently instanced rendering API. */

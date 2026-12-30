@@ -1,0 +1,12 @@
+{
+  "name": "nvrhi",
+  "version-date": "2026-10-28",
+  "description": "NVIDIA's rendering hardware interface over Direct3D 11, Direct3D 12 and Vulkan",
+  "homepage": "https://github.com/NVIDIA-RTX/NVRHI",
+  "license": "MIT",
+  "dependencies": [
+    "directx-headers",
+    { "name": "vcpkg-cmake", "host": true },
+    "vulkan-headers"
+  ]
+}

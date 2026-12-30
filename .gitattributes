@@ -3,6 +3,7 @@
 ###############################################################################
 * text=auto
 *.bat                text eol=crlf
+*.patch              text eol=lf -whitespace
 
 ###############################################################################
 # Set default behavior for command prompt diff.

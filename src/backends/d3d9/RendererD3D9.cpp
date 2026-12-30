@@ -15,6 +15,14 @@ using namespace Synesthesia3D;
 
 #include <d3dx9.h>
 
+#pragma comment(lib, "d3d9.lib")
+#pragma comment(lib, "d3dx9.lib")
+#pragma comment(lib, "delayimp.lib") // for loading D3DX on demand
+
+#if _DEBUG
+#pragma comment(lib, "DxErr.lib")
+#endif
+
 D3DFORMAT BBFormats[] = { D3DFMT_A2R10G10B10, D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A1R5G5B5, D3DFMT_X1R5G5B5, D3DFMT_R5G6B5 };
 D3DFORMAT DSFormats[] = { D3DFMT_D24S8, D3DFMT_D24X4S4, D3DFMT_D15S1, D3DFMT_D32, D3DFMT_D24X8, D3DFMT_D16 }; // Prefer with stencil
 
@@ -348,14 +356,21 @@ IDirect3DDevice9* RendererD3D9::CreateDevice(D3DPRESENT_PARAMETERS& pp) const
     return pDevice;
 }
 
-const bool RendererD3D9::Initialize(void* hWnd)
+const Result RendererD3D9::Initialize(void* hWnd)
 {
+    // Loaded on demand, because no other API needs it
+    if (!LoadLibraryA("d3dx9_43.dll"))
+    {
+        S3D_DBGPRINT("Error: d3dx9_43.dll is missing, which is part of the DirectX End-User Runtimes (June 2010)\n");
+        return Result::D3DX_NOT_FOUND;
+    }
+
     // Create the D3D object, which is needed to create the D3DDevice.
     m_pD3D = CreateDriver();
     if (!m_pD3D)
     {
         S3D_DBGPRINT("Error: The Direct3D object could not be created\n");
-        return false;
+        return Result::API_NOT_SUPPORTED;
     }
 
     // Set up the structure used to create the D3DDevice. Most parameters are
@@ -378,7 +393,7 @@ const bool RendererD3D9::Initialize(void* hWnd)
 
     // Populate device caps structure
     if (!CheckDeviceCaps())
-        return false;
+        return Result::DEVICE_FAILED;
 
     // Validate the present parameters before sending them off to the device
     ValidatePresentParameters(m_ePresentParameters);
@@ -398,7 +413,7 @@ const bool RendererD3D9::Initialize(void* hWnd)
 
     m_pd3dDevice = CreateDevice(m_ePresentParameters);
     if (!m_pd3dDevice)
-        return false;
+        return Result::DEVICE_FAILED;
 
     ValidateDevice();
 
@@ -410,7 +425,7 @@ const bool RendererD3D9::Initialize(void* hWnd)
 
     SetDeviceState(DS_READY);
 
-    return true;
+    return Result::OK;
 }
 
 const bool RendererD3D9::SetDisplayResolution(const Vec2i size, const Vec2i offset, const bool fullscreen, const unsigned int refreshRate, const bool vsync)
@@ -662,41 +677,6 @@ void RendererD3D9::Clear(const Vec4f rgba, const float z, const unsigned int ste
     S3D_VALIDATE_HRESULT(hr);
 
     POP_PROFILE_MARKER();
-}
-
-void RendererD3D9::CreatePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear, const float zFar) const
-{
-    const float yScale = 1.f / tanf(fovYRad * 0.5f);
-    const float xScale = yScale / aspectRatio;
-
-    matProj.set(
-        xScale, 0.f, 0.f, 0.f,
-        0.f, yScale, 0.f, 0.f,
-        0.f, 0.f, zFar / (zFar - zNear), -zNear * zFar / (zFar - zNear),
-        0.f, 0.f, 1.f, 0.f
-    );
-}
-
-void RendererD3D9::CreateInfinitePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear) const
-{
-    const float yScale = 1.f / tanf(fovYRad * 0.5f);
-    const float xScale = yScale / aspectRatio;
-    const float epsilon = 2.4e-7f;
-
-    matProj.set(
-        xScale, 0.f, 0.f, 0.f,
-        0.f, yScale, 0.f, 0.f,
-        0.f, 0.f, epsilon + 1.f, (epsilon - 1) * zNear,
-        0.f, 0.f, 1.f, 0.f
-    );
-}
-
-void RendererD3D9::CreateOrthographicMatrix(Matrix44f& matProj, const float left, const float top, const float right, const float bottom, const float zNear, const float zFar) const
-{
-    D3DXMATRIXA16 mat;
-    D3DXMatrixOrthoOffCenterLH(&mat, left, right, bottom, top, zNear, zFar);
-    assert(sizeof(mat.m) == sizeof(matProj.mData));
-    matProj.set(mat);
 }
 
 const bool RendererD3D9::ResetDevice(D3DPRESENT_PARAMETERS& pp)

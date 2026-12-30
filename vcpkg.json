@@ -1,9 +1,11 @@
 {
   "name": "synesthesia3d",
-  "dependencies": [ "directx-dxc", "lz4" ],
+  "dependencies": [ "directx-dxc", "lz4", "nvrhi", "spirv-reflect" ],
   "overrides": [
     { "name": "directx-dxc", "version-date": "2026-11-26" },
-    { "name": "lz4", "version": "1.11.1" }
+    { "name": "lz4", "version": "1.11.1" },
+    { "name": "spirv-reflect", "version": "1.4.363.0" }
   ],
-  "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81"
+  "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81",
+  "configuration": { "overlay-ports": [ "./external/vcpkg-ports" ] }
 }

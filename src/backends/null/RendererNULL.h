@@ -11,17 +11,15 @@ namespace Synesthesia3D
             , m_vScreenSize(640, 480) {}
         ~RendererNULL() {}
 
+        const Result Initialize(void* hWnd) override;
+
         Vec2i   m_vScreenSize;
 
     public:
         static  RendererNULL* const GetInstance() { assert(ms_eAPI == API_NULL); return (RendererNULL*)ms_pInstance; };
 
-        const bool  Initialize(void* hWnd);
         void    SetViewport(const Vec2i /*size*/, const Vec2i /*offset = Vec2i(0, 0)*/) {}
-        void    CreatePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear, const float zFar) const;
-        void    CreateInfinitePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear) const;
-        void    CreateOrthographicMatrix(Matrix44f& matProj, const float left, const float top, const float right, const float bottom, const float zNear, const float zFar) const;
-        
+
         const bool          SetDisplayResolution(const Vec2i size, const Vec2i offset = Vec2i(0, 0), const bool fullscreen = false, const unsigned int refreshRate = 0, const bool vsync = true) { m_vScreenSize = size; return true; }
         const Vec2i         GetDisplayResolution() const { return m_vScreenSize; }
         const bool          IsFullscreen() const { return true; }

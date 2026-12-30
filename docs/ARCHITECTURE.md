@@ -29,7 +29,7 @@ Synesthesia3D's structure, contracts and pitfalls, so that a change can start he
 
 ## 2. Overview
 
-Synesthesia3D is a small C++ graphics layer, built as a Windows DLL on **Direct3D 9 with Shader Model 3.0**. It is licensed under the GPL, version 3 or later.
+Synesthesia3D is a small C++ graphics layer, built as a Windows DLL. It runs on **Direct3D 12, Direct3D 11 and Vulkan**, through NVIDIA's [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), and on **Direct3D 9**, whose concepts still shape its API. It is licensed under the GPL, version 3 or later.
 
 It provides a thin abstraction over the graphics API:
 
@@ -47,10 +47,9 @@ Its consumer is [SynesthesiaFramework](https://github.com/iftodebogdan/Synesthes
 A minimal use:
 
 ```cpp
-Renderer::CreateInstance(API_D3D9);
+if (Renderer::CreateInstance(API_NVRHI_D3D12, hWnd) != Result::OK)
+    return false;   // the Result says why
 Renderer* renderer = Renderer::GetInstance();
-if (!renderer->Initialize(hWnd))
-    return false;   // no graphics device
 ResourceManager* resources = renderer->GetResourceManager();
 ```
 
@@ -60,11 +59,13 @@ ResourceManager* resources = renderer->GetResourceManager();
 include/Synesthesia3D/        public API
 include/Synesthesia3D/utils/  public utility headers
 src/core/                     API-independent implementation
+src/backends/nvrhi/           Direct3D 11, 12 and Vulkan
 src/backends/d3d9/            Direct3D 9 and 9On12
 src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
 src/                          DLL entry point, precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl
+external/vcpkg-ports/         vcpkg recipes of our own: NVRHI
 tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
@@ -114,6 +115,16 @@ In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `
 
 `src/backends/null/` has the same set as `<Name>NULL.h` / `.cpp`, without mappings.
 
+`src/backends/nvrhi/` has it as `<Name>NVRHI.h` / `.cpp`, with `MappingsNVRHI`. `RendererNVRHI` contains what the three APIs have in common. The others are:
+
+| File | Contents |
+|---|---|
+| `RendererNVRHID3D11`, `RendererNVRHID3D12` | the device, frame pacing, timestamps |
+| `RendererNVRHIDXGI` | their base class: choice of the graphics card, swap chain, resizing, exclusive fullscreen, display modes, new device |
+| `RendererNVRHIVulkan` | all of this for Vulkan |
+| `VulkanPlatformNVRHI.h`, `VulkanPlatformNVRHIWin` | what Vulkan leaves to the platform: an interface, and its implementation for Windows |
+| `ShaderCompilerNVRHI` | compiles shaders and reads their reflection data |
+
 ## 4. Build
 
 `generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug` and `Release`. The project of the DLL also has `Profile`, for applications, and GitHub builds that too. Everything is built for 64-bit Windows 10 or newer, because the C++ runtime of Visual Studio 2026 does not support older versions.
@@ -161,7 +172,7 @@ Things to know about Sharpmake:
 | lists leaked memory at exit | yes | no | no |
 | profile markers | yes | yes | no |
 
-All configurations define `SYNESTHESIA3D_EXPORTS`, use C++17 and warning level 3 with **warnings as errors**, and link `d3d9.lib` and `d3dx9.lib`.
+All configurations define `SYNESTHESIA3D_EXPORTS` and use C++17 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. D3DX is loaded on demand (`DelayLoadDLLs`).
 
 Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`, and the one of the libraries from vcpkg.
 
@@ -169,9 +180,11 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists LZ4 for the DLL and DXC, the shader compiler for Direct3D 12 and Vulkan, for `ShaderBuildStep`. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of the DLL: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
+- DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to the DLL and to every program, and `ShaderCompilerNVRHI` loads them from there.
+- **NVRHI is built with a recipe of our own**, `external/vcpkg-ports/nvrhi` (vcpkg calls recipes "ports"). Like vcpkg's own ones, it only says where to download the source and how to build it. It takes a certain commit of [NVIDIA's repository](https://github.com/NVIDIA-RTX/NVRHI), because later ones have dropped Direct3D 11, and patches it, see [Device loss](#device-loss-and-display-modes-nvrhi). `configuration` in `vcpkg.json` names the folder. Any other library can get a recipe there as well, for a patch or a fork.
 - `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
 - **To update a library**, change its version and run `generate.bat`. If it says that it does not know the version, use a newer commit as the baseline.
 - The first time on a PC, building them takes minutes. vcpkg keeps the result in `%LOCALAPPDATA%\vcpkg` for all clones, together with the sources, so that a debugger can step through the libraries. The folder can be deleted at any time.
@@ -186,7 +199,7 @@ These are in the repository instead:
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 
-At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
+At run time, Direct3D 9 also needs the DirectX End-User Runtimes (June 2010) for D3DX. The other APIs do not, because `RendererD3D9` loads the DLL when it is created.
 
 ### Consuming Synesthesia3D
 
@@ -216,7 +229,7 @@ public class MyApplication : CommonProject
 | Macro | Set in | Effect |
 |---|---|---|
 | `SYNESTHESIA3D_EXPORTS` | the DLL's project | export instead of import |
-| `ENABLE_D3D9`, `ENABLE_D3D9_ON_12` | `Synesthesia3D.sharpmake.cs`, from the list of backends | the DLL contains this backend |
+| `ENABLE_D3D9`, `ENABLE_D3D9_ON_12`, `ENABLE_NVRHI_D3D11`, `ENABLE_NVRHI_D3D12`, `ENABLE_NVRHI_VULKAN` | `Synesthesia3D.sharpmake.cs`, from the list of backends | the DLL contains this backend |
 | `ENABLE_PROFILE_MARKERS` | `Profiler.h`, from `_DEBUG` / `_PROFILE` | profiler macros |
 
 ### API documentation
@@ -229,8 +242,8 @@ public class MyApplication : CommonProject
 
 `Renderer` (`include/Synesthesia3D/Renderer.h`, `src/core/Renderer.cpp`) is the root object. There is at most one.
 
-- `Renderer::CreateInstance(API)` creates `RendererD3D9`, `RendererD3D9On12` or `RendererNULL`. A second call asserts and does nothing.
-- `Renderer::Initialize(hWnd)` (backend) creates the device and the managers below. If it returns `false`, there is no device and there are no managers: only `DestroyInstance()` may be called.
+- `Renderer::CreateInstance(API, hWnd, RendererSettings)` creates the renderer class of that API (section 8), its device and the managers below. `RendererSettings` has what cannot be changed later: GPU-based validation, and whether to load RenderDoc or PIX.
+- If the `Result` is not `OK`, nothing has changed. `ALREADY_EXISTS` means that the previous renderer is still there; call `DestroyInstance()` first. After `API_NOT_SUPPORTED`, `DEVICE_FAILED` or `D3DX_NOT_FOUND`, there is no renderer, and another API can be tried.
 - `Renderer::GetInstance()`, `GetAPI()` and `GetAPIName()` are static.
 - `Renderer::DestroyInstance()` calls `ResourceManager::ReleaseAll()` while the instance pointer is still set, then clears the pointer and deletes the renderer. Keep that order: releasing resources reaches back into `Renderer::GetInstance()`.
 
@@ -300,7 +313,7 @@ Render targets and depth textures (`BU_RENDERTAGET`, spelled that way in `Buffer
 - `ValidatePixelFormat()` replaces a format the device does not support with the closest supported one, so the created format can differ from the requested one.
 - **Sampler settings live on the texture** (filter, addressing, anisotropy, LOD bias, border color, sRGB). They are copied into the `SamplerState` manager every time a shader input that references the texture is committed.
 - `GenerateMips()` runs on the CPU through `ColorUtility` and is slow.
-- `BU_NONE` construction is deferred: it only happens when loading from file.
+- `BU_NONE` construction is deferred: it only happens when loading from file. A file keeps its format, so the NVRHI backends assert if the device does not support it.
 
 ### Render targets
 
@@ -309,7 +322,7 @@ Render targets and depth textures (`BU_RENDERTAGET`, spelled that way in `Buffer
 - Sizes are either fixed, or ratios of the back buffer. Ratio-based ("dynamic") targets are recomputed when rebound, for example after a resolution change.
 - `targetCount = 0` (depth only) creates one `PF_NONE` color target (the D3D9 `NULL` FourCC), because D3D9 cannot bind a depth buffer alone.
 - `Enable()` pushes onto a static stack and `Disable()` pops and re-enables the previous target; with an empty stack the back buffer is current. Pair them strictly, and disable only the active target (`GetActiveRenderTarget()`).
-- `CopyColorBuffer()` reads a color buffer back into a 2D texture of the same size and format.
+- `CopyColorBuffer()` reads a color buffer back into a 2D texture of the same size and format. Only Direct3D 9 has it.
 
 ### Shader programs and shader inputs
 
@@ -352,17 +365,19 @@ Rules:
 
 ### Startup
 
-1. `Renderer::CreateInstance(api)`.
-2. `Renderer::Initialize(hWnd)`. The client calls it on the thread that owns the window. `RendererD3D9::Initialize()` then:
+1. `Renderer::CreateInstance(api, hWnd, settings)`. The client calls it on the thread that owns the window. It loads the graphics debuggers that `settings` asks for, creates the renderer and calls its `Initialize()`. `RendererD3D9::Initialize()` then:
+   - loads D3DX;
    - creates the `IDirect3D9` driver (`CreateDriver()`);
    - builds present parameters: windowed, `D3DSWAPEFFECT_DISCARD`, `A2R10G10B10` back buffer preferred, `D24S8` auto depth-stencil, no VSync;
    - reads the device caps and picks the lowest supported resolution;
    - creates the device with hardware vertex processing and `D3DCREATE_MULTITHREADED`, falling back to software vertex processing;
-   - returns `false` if any of this fails, for example while no display adapter is available;
+   - returns an error if any of this fails, for example while no display adapter is available;
    - creates the resource manager, render state, sampler state and profiler;
    - sets the state `DS_READY`.
-3. `SetDisplayResolution(size, offset, fullscreen, refreshRate, vsync)` with the real window size. The client does this from its update loop.
-4. Load resources (`ResourceManager::Create*`).
+
+   The NVRHI backends do the same with their own devices. Their swap chain starts with the size of the window.
+2. `SetDisplayResolution(size, offset, fullscreen, refreshRate, vsync)` with the real window size. The client does this from its update loop.
+3. Load resources (`ResourceManager::Create*`).
 
 ### Frame
 
@@ -418,6 +433,16 @@ If the reset in `SetDisplayResolution()` fails, for example because the display 
 
 `SetDisplayResolution()` ignores a change of `offset` alone, because the offset is not part of the present parameters that are compared.
 
+### Device loss and display modes (NVRHI)
+
+- **A device that is gone cannot be reset**, for example after the graphics card hung, or while its driver is updated. `BeginFrame()` then calls `RecreateDevice()`: it creates the device, the swap chain and the GPU objects of every resource again, shader programs included, from what is kept in system memory. If that fails, it tries again in the next frame. As with a new Direct3D 9 device, `BeginFrame()` returns `false` for that frame, the device caps are read again, and the application has to call `SetDisplayResolution()` before it draws.
+- **Any call can fail when the device is lost**, also in the middle of a frame or on a thread that is loading. While the graphics card is being reset, calls that create something wait, and then fail. This is likely, because the CPU needs new upload buffers when a hanging GPU does not release the old ones. So everything that is created can be missing. NVRHI reports each failure, and `OnError()` makes the rest of the frame's draw calls be skipped. Nothing is submitted any more, and resources stay unbound until the next device. NVRHI needed a patch for this, `external/vcpkg-ports/nvrhi/lost-device.patch`.
+- **Resizing** only recreates the back buffers and the render targets whose size is a ratio of theirs. Everything else keeps its contents, and so do render and sampler states, unlike on Direct3D 9.
+- **Exclusive fullscreen mode** (Direct3D 11 and 12) uses the primary display. On Direct3D 12 it is [not really exclusive](https://learn.microsoft.com/en-us/windows/win32/direct3d12/swap-chains): DXGI only changes the display mode, and Windows' Fullscreen Optimizations do the rest. DXGI leaves the mode when the window loses the focus, on Direct3D 12 only during the program's next call. `BeginFrame()` then returns `false` with the state `DS_NOT_READY`, until the window is in the foreground again. After that, the application has to call `SetDisplayResolution()`, as with a new device. This can fail, for example over Remote Desktop.
+- **Other displays**, for example those of a Remote Desktop session, are noticed by DXGI (`IDXGIFactory1::IsCurrent()`). `BeginFrame()` then puts their display modes into the device caps (`UpdateDisplayModes()`) and returns `false` once, as with a new device. Device and swap chain keep working, unlike on Direct3D 9. If the display does not report any modes, as for a moment after a reset of the graphics card, they are read again every second. The Vulkan backend keeps its list, because nothing uses it without exclusive fullscreen mode.
+- If a display mode cannot be applied, `SetDisplayResolution()` returns `false`, and the previous one stays. Vulkan has no exclusive fullscreen mode here, so it always refuses it.
+- The offset within the window is ignored, because these swap chains always cover all of it.
+
 ### Shutdown
 
 Release application objects that hold handles or pointers, then `Renderer::DestroyInstance()`. It releases every remaining resource.
@@ -428,11 +453,54 @@ The backend is chosen at run time by the `API` value passed to `Renderer::Create
 
 | `API` | Renderer class | Code | Used by |
 |---|---|---|---|
-| `API_D3D9` | `RendererD3D9` | `src/backends/d3d9/` | GITechDemo |
+| `API_NVRHI_D3D12` | `RendererNVRHID3D12` | `src/backends/nvrhi/` | the framework's first choice |
+| `API_NVRHI_D3D11` | `RendererNVRHID3D11` | `src/backends/nvrhi/` | its second |
+| `API_NVRHI_VULKAN` | `RendererNVRHIVulkan` | `src/backends/nvrhi/` | on request |
+| `API_D3D9` | `RendererD3D9` | `src/backends/d3d9/` | its third choice, and the reference for the pictures of the others |
 | `API_D3D9On12` | `RendererD3D9On12` | `src/backends/d3d9/` | experimental |
 | `API_NULL` | `RendererNULL` | `src/backends/null/` | the asset tools |
 
 Each backend provides a subclass of `Renderer`, `ResourceManager`, `RenderState`, `SamplerState`, `Profiler`, `ShaderProgram`, `Texture`, `RenderTarget`, `VertexBuffer`, `IndexBuffer` and `VertexFormat`. The `ResourceManager` subclass is the factory: it implements the pure virtual `Create*` methods, which construct that backend's resource classes. `ShaderInput` and `Model` have no backend subclass.
+
+**Clip space** is the same for all of them, as in Direct3D: y points up, and depths go from 0 to 1. So the client can use the same projection matrices for every API. SynesthesiaFramework has functions for them.
+
+### NVRHI (Direct3D 11, 12 and Vulkan)
+
+NVRHI is a common interface over the three APIs. It keeps track of the states and lifetimes of GPU resources. Devices, swap chains and shader compilation are up to us, and so is everything that makes these APIs behave like Direct3D 9. The names below are in `RendererNVRHI` unless another class is given.
+
+**Errors.** NVRHI's messages go to `GetMessageCallback()`, which prints them and asserts on errors. Debug builds turn on NVRHI's validation layer and the debug layer of the API. Direct3D's layers are part of Windows' optional feature "Graphics Tools", Vulkan's is part of the [Vulkan SDK](https://vulkan.lunarg.com). If a layer is missing, a warning says so, and the program runs without it. `RendererSettings::bGPUValidation` adds GPU-based validation, which Direct3D 11 does not have.
+
+**Uploads** go through `ExecuteCommands()`. On the render thread, during a frame, it records them into the frame's command list. Otherwise it uses a command list of its own and submits it at once.
+
+**Drawing.** `DrawVertexBuffer()` puts together what these APIs want to know in advance: input layout, bindings and pipeline. They come from caches, whose keys contain everything that they are made of. Bindings that were not used for a while are thrown away (`PurgeCaches()`).
+
+**Shaders** (`ShaderCompilerNVRHI`, `ShaderProgramNVRHI`):
+
+- compiled **at run time**, as on Direct3D 9. Direct3D 11 uses FXC (`d3dcompiler_47.dll`, part of Windows) with Shader Model 5.0. Direct3D 12 and Vulkan use DXC with Shader Model 6.0, which writes DXIL for the one and SPIR-V for the other;
+- predefined macros: `VERTEX` or `PIXEL`, `HLSL` and `DEBUG` as on Direct3D 9, `NVRHI`, and one of `D3D11`, `D3D12` and `VULKAN`. `D3D9` is not defined;
+- **a texture and its sampler find each other by name**: `Name.Texture` and `Name.Sampler`. This is what the compilers call the members of a global `struct { Texture2D Texture; SamplerState Sampler; } Name;`. Together they are one sampler constant, `Name`. One without the other asserts;
+- constants are structs in a `cbuffer`. The application fills them as for Direct3D 9, with a register of 16 bytes for every number, vector and matrix column. The newer shader models pack them more tightly, so `SetFloat()` copies them with a table made from the reflection data, and converts the numbers of `int`, `uint` and `bool` members;
+- the compiled code is kept, so a new device does not need the compiler;
+- the options in `ShaderCompilerNVRHI.cpp` and in `ShaderBuildStep` have to be the same;
+- after an update of DXC or SPIRV-Reflect, set `S3D_NVRHI_CHECK_SPIRV_REFLECTION` in `ShaderProgramNVRHI.cpp` to 1 and run a Debug build on Direct3D 12 and 11. It compares what is found out about each shader for Vulkan with what Direct3D says.
+
+**Vertex formats.** Input layouts depend on the vertex shader, so `VertexFormatNVRHI` creates them when they are needed. An input that the format does not have reads zeros from a dummy buffer.
+
+**Textures and render targets.** Formats with an sRGB variant are created without a type, so that sRGB can be switched per read and write. The mips of a render target are generated when it is read for the first time after drawing (`GenerateMips()`). If a texture is read while it is the render target, a dummy texture takes its place and a warning is printed.
+
+**Depth bias** is a depth on Direct3D 9, but a number of steps of the depth buffer here. A step can be twice as large on Vulkan, depending on the driver (`GetDepthBiasScale()`).
+
+**Profiler** (`ProfilerNVRHI`). Markers show up in PIX and RenderDoc. NVRHI can only measure durations, so each API implements `GPUTimestampQueriesNVRHI` with its own timestamps.
+
+**Direct3D 11 and 12** (`RendererNVRHIDXGI`) prefer the fastest graphics card, and present with a flip model swap chain. Direct3D 11 has a single command list for everything, see section 9.
+
+**Vulkan** (`RendererNVRHIVulkan`):
+
+- needs Vulkan 1.3. The loader, `vulkan-1.dll`, comes with the graphics driver and is loaded at run time. Because NVRHI is linked statically, it leaves loading Vulkan's functions to us; both use the same table (`VULKAN_HPP_DEFAULT_DISPATCHER`);
+- vertex and pixel shaders have their resources in different descriptor sets, and vertex attributes are found by location;
+- a window that covers the whole screen stays an ordinary window (`VulkanPlatformNVRHI::GetSwapChainOption()`). Otherwise the driver may take over the display, and screenshots are black;
+- a constant buffer has a fixed number of versions, one per write. `WriteConstantBuffer()` creates a bigger one when a frame needs more;
+- on a lost device, some of NVRHI's functions throw an exception. The class avoids these and waits for the GPU through Vulkan itself.
 
 ### Direct3D 9
 
@@ -445,8 +513,6 @@ Each backend provides a subclass of `Renderer`, `ResourceManager`, `RenderState`
 **Locking** (`BufferLockingD3D9` in `MappingsD3D9.cpp`). `BL_WRITE_ONLY` maps to `D3DLOCK_DISCARD`. Upload is a full copy of the shadow copy.
 
 **State caching.** `RenderStateD3D9` and `SamplerStateD3D9` keep a copy of the device state and only call `SetRenderState()` / `SetSamplerState()` for values that changed. Code that changes device state behind their back breaks the cache. An anisotropy above 1 overrides the min filter with anisotropic filtering.
-
-**Projection matrices.** `CreatePerspectiveMatrix()`, `CreateInfinitePerspectiveMatrix()` and `CreateOrthographicMatrix()` build left-handed matrices with a [0, 1] depth range. `Renderer::ConvertOGLProjMatToD3D()` converts an OpenGL-style matrix.
 
 **Shaders** (`ShaderProgramD3D9`):
 
@@ -479,13 +545,11 @@ A backend that never touches a GPU. `ModelCompiler` and `TextureCompiler` use it
 
 ```cpp
 Renderer::CreateInstance(API_NULL);
-Renderer::GetInstance()->Initialize(nullptr);
 ```
 
 - Resources keep their shadow copies, so creating, filling and saving them works.
 - Binding, drawing and state changes do nothing. `ShaderProgramNULL` does not compile and has no constants.
 - Pixel format validation and the render target count check are skipped.
-- Its matrix functions use GMTL's OpenGL conventions, so they do **not** match the D3D9 backend.
 
 ## 9. Threading model
 
@@ -496,6 +560,7 @@ One renderer, one rendering thread. Only resource bookkeeping is designed for co
 | `ResourceManager` pools | `ResourcePool` (`src/utils/ResourcePool.h`), one `std::shared_mutex` per resource type |
 | `Profiler` | a `std::recursive_mutex` |
 | D3D9 device | created with `D3DCREATE_MULTITHREADED` |
+| NVRHI: uploads, submissions, garbage collection, presenting on Vulkan | `RendererNVRHI::m_tUploadMutex` |
 | resource objects, render and sampler state | none |
 
 - GITechDemo creates resources from one worker thread per CPU core (`CreateModel()`, `CreateTexture()` and so on) while the window thread keeps pumping messages.
@@ -503,6 +568,8 @@ One renderer, one rendering thread. Only resource bookkeeping is designed for co
 - `Get*` releases the pool's lock before returning the raw pointer, so releasing a resource on one thread while another uses it is a use-after-free.
 - "Find, then create if missing" is not atomic.
 - `BindAll()` and `UnbindAll()` hold a pool's lock while they call the resources' `Bind()` or `Unbind()`, so these must not create or release resources of their own type. Destructors run outside the lock.
+- Direct3D 11 only has one command list at a time. So the render thread holds the mutex for uploads during the whole frame, and other threads upload between frames.
+- Shaders are compiled on several threads at once. DXC's objects are not thread safe, so each compilation creates its own.
 - Initialization, drawing, `SetDisplayResolution()` and `DestroyInstance()` belong on the window thread, with no loaders running.
 
 ## 10. Serialization
@@ -558,6 +625,7 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 | `src/utils/ResourcePool.h` | private | `ResourcePool`, the locked storage behind the handles of `ResourceManager` |
 | `src/utils/Debug.h`, `Debug.cpp` | private | `S3D_DBGPRINT`, printed with `OutputDebugString` in `_DEBUG` builds only |
 | `src/utils/MemoryLeakDetector.cpp` | private | lists leaked memory when a `_DEBUG` program ends |
+| `src/utils/GraphicsDebugger.h`, `GraphicsDebuggerWin.cpp` | private | loads an installed RenderDoc or PIX (`RendererSettings`), so that it can attach later. They are not part of the repository, because PIX only accepts the DLL of its own version |
 | `src/stdafx.h` | private | precompiled header: Windows headers, `<assert.h>`, `<malloc.h>` |
 
 `HalfFloat` conversion clamps instead of producing infinity, and maps very small values, **including 0.0**, to the smallest normal half rather than zero.
@@ -653,8 +721,8 @@ General rules:
 
 ### Add a resource type
 
-1. Public class in `include/`, shared logic in `src/core/`, subclasses in **both** backends.
-2. In `ResourceManager`: a pool in `ResourcePools` (`src/core/ResourceManager.cpp`), pure virtual `Create*`, `Get*`, `Release*`, and `Create*` in both backend managers.
+1. Public class in `include/`, shared logic in `src/core/`, subclasses in **every** backend.
+2. In `ResourceManager`: a pool in `ResourcePools` (`src/core/ResourceManager.cpp`), pure virtual `Create*`, `Get*`, `Release*`, and `Create*` in the managers of all backends.
 3. Include it in `ReleaseAll()`, and in `UnbindAll()` / `BindAll()` if it holds device objects.
 
 ### Add a backend
@@ -669,7 +737,7 @@ Append to `PixelFormat` (inserting in the middle breaks existing `.s3dtex` files
 
 - the per-format tables in `src/core/Texture.cpp`;
 - `Renderer::GetEnumString(PixelFormat)`;
-- the format table in `MappingsD3D9.cpp`;
+- the format tables in `MappingsD3D9.cpp` and `MappingsNVRHI.cpp`;
 - `ColorUtility::ConvertFrom` and `ConvertTo`;
 - the `-f` parsing and help text in `TextureCompiler`.
 
@@ -681,7 +749,7 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Check it before 
 
 A port is intended. What currently ties the code to Windows and MSVC:
 
-- the only real backend is Direct3D 9 with D3DX (runtime HLSL compilation and reflection);
+- of the backends, only Vulkan's exists elsewhere. It needs a `VulkanPlatformNVRHI` for the platform, and `ShaderCompilerNVRHI` has to do without FXC. NVRHI supports Windows and Linux;
 - `__declspec(dllexport/dllimport)`, `__FUNCSIG__`, `_BitScanReverse`, `DllMain`;
 - `<windows.h>` in `src/stdafx.h`, and Win32 types and calls in core code and tools (`OutputDebugString`, `GetTickCount64`, `CreateDirectoryA`, `_splitpath_s`);
 - serialization writes raw memory, so file layout depends on type sizes and endianness;

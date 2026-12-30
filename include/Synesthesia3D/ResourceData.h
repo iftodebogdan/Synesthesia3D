@@ -49,10 +49,31 @@ namespace Synesthesia3D
      */
     enum API
     {
-        API_NONE,       /**< @brief No renderer instantiated. */
-        API_NULL,       /**< @brief Null render. */
-        API_D3D9,       /**< @brief Direct3D 9. */
-        API_D3D9On12,   /**< @brief Direct3D 9On12. */
+        API_NONE,           /**< @brief No renderer instantiated. */
+        API_NULL,           /**< @brief Null render. */
+        API_D3D9,           /**< @brief Direct3D 9. */
+        API_D3D9On12,       /**< @brief Direct3D 9On12. */
+        API_NVRHI_D3D11,    /**< @brief Direct3D 11, through NVRHI. */
+        API_NVRHI_D3D12,    /**< @brief Direct3D 12, through NVRHI. */
+        API_NVRHI_VULKAN,   /**< @brief Vulkan, through NVRHI. */
+    };
+
+    /////////////////////////////////////////////////////////////////////
+
+    // Results //////////////////////////////////////////////////////////
+
+    /**
+     * @brief   The results of functions that can fail for more than one reason.
+     */
+    enum class Result
+    {
+        OK,
+        ALREADY_EXISTS,         /**< @brief There already is a renderer, and there can only be one. */
+        API_NOT_SUPPORTED,      /**< @brief This build of the library has no backend for the API, or no graphics card supports it. */
+        DEVICE_FAILED,          /**< @brief The device could not be created, for example because the PC is locked. */
+        D3DX_NOT_FOUND,         /**< @brief Direct3D 9 needs the DirectX End-User Runtimes (June 2010). */
+        RENDERDOC_NOT_FOUND,    /**< @brief See @ref RendererSettings. */
+        PIX_NOT_FOUND,          /**< @brief See @ref RendererSettings. */
     };
 
     /////////////////////////////////////////////////////////////////////

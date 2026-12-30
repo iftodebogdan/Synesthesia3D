@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <unordered_map>
 
+#pragma comment(lib, "dbghelp.lib")
+
 // Created before the DLL's other static objects, and destroyed after them
 #pragma warning(disable : 4073)
 #pragma init_seg(lib)

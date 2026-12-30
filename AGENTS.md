@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with two asset tools. [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) contains it as a git submodule, and the demo application [GITechDemo](https://github.com/iftodebogdan/GITechDemo) (the "client") is built on that framework.
+Synesthesia3D: a thin graphics layer over Direct3D 12, Direct3D 11, Vulkan and Direct3D 9 (C++, Windows DLL), with two asset tools. [SynesthesiaFramework](https://github.com/iftodebogdan/SynesthesiaFramework) contains it as a git submodule, and the demo application [GITechDemo](https://github.com/iftodebogdan/GITechDemo) (the "client") is built on that framework.
 
 ## Start here
 

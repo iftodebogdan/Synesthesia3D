@@ -56,13 +56,12 @@ namespace Synesthesia3D
 
         ULONGLONG               m_nNextRecreateTime = 0;
 
+        const Result            Initialize(void* hWnd) override;
         virtual IDirect3D9*     CreateDriver();
         virtual void            ValidateDevice();
 
     public:
         static  RendererD3D9* const  GetInstance() { assert(ms_eAPI == API_D3D9 || ms_eAPI == API_D3D9On12); return (RendererD3D9*)ms_pInstance; };
-
-        const bool  Initialize(void* hWnd);
 
         const bool          SetDisplayResolution(const Vec2i size, const Vec2i offset = Vec2i(0, 0), const bool fullscreen = false, const unsigned int refreshRate = 0, const bool vsync = true);
         const Vec2i         GetDisplayResolution() const { return Vec2i(m_ePresentParameters.BackBufferWidth, m_ePresentParameters.BackBufferHeight); }
@@ -72,10 +71,6 @@ namespace Synesthesia3D
 
         void        SetViewport(const Vec2i size, const Vec2i offset = Vec2i(0, 0));
         const bool  IsFullscreen() const { return !m_ePresentParameters.Windowed; }
-
-        void        CreatePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear, const float zFar) const;
-        void        CreateInfinitePerspectiveMatrix(Matrix44f& matProj, const float fovYRad, const float aspectRatio, const float zNear) const;
-        void        CreateOrthographicMatrix(Matrix44f& matProj, const float left, const float top, const float right, const float bottom, const float zNear, const float zFar) const;
 
         const bool  BeginFrame();
         void        EndFrame();

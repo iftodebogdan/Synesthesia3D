@@ -13,6 +13,7 @@ Entries describe the state **at the time they were written**. Where a later entr
 | 2026-12-20 | [Architecture document, journal and agent rules](2026-12-20-ai-docs.md) | Claude |
 | 2026-12-26 | [Typed resource handles](2026-12-26-resource-handles.md) | Claude |
 | 2026-12-27 | [Give the framework and the graphics layer their own repositories](https://github.com/iftodebogdan/GITechDemo/blob/main/docs/ai/journal/2026-12-27-three-repositories.md) (in GITechDemo) | Claude |
+| 2026-12-30 | [Direct3D 11, 12 and Vulkan through NVRHI](2026-12-30-nvrhi.md) | Claude |
 
 ## Adding an entry
 

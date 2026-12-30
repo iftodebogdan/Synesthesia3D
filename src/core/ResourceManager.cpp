@@ -160,6 +160,18 @@ void ResourceManager::UnbindAll()
         Renderer::GetInstance()->GetProfiler()->ReleaseGPUProfileMarkerResults();
 }
 
+void ResourceManager::RebindDynamicRenderTargets()
+{
+    m_pPools->tTextures.ForEach([](Texture& texture)
+    {
+        if (texture.m_bIsDynamicRT)
+        {
+            texture.Unbind();
+            texture.Bind();
+        }
+    });
+}
+
 void ResourceManager::BindShaderPrograms()
 {
     ResourcePools::BindAll(m_pPools->tShaderPrograms);

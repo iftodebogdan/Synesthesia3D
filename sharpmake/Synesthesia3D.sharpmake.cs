@@ -15,17 +15,19 @@ namespace Synesthesia
             conf.IncludePaths.Add(Path.Combine(external, @"d3d9\include"));
             conf.IncludePaths.Add(Path.Combine(external, @"d3d9on12\include"));
             conf.LibraryPaths.Add(Path.Combine(external, @"d3d9\lib\x64"));
-            conf.LibraryFiles.Add("d3d9", "d3dx9");
-            if (target.Optimization == Optimization.Debug)
-                conf.LibraryFiles.Add("dxerr");
         }
     }
 
-    // DXC and LZ4
+    // DXC, LZ4, NVRHI and SPIRV-Reflect
     [Sharpmake.Export]
     public class Synesthesia3DLibraries : VcpkgLibraries
     {
-        public static string Dxc => Path.Combine(Folders.Build, "libraries", "synesthesia3d", Triplet, @"tools\directx-dxc\dxc.exe");
+        private static string Installed => Path.Combine(Folders.Build, "libraries", "synesthesia3d", Triplet);
+
+        public static string Dxc => Path.Combine(Installed, @"tools\directx-dxc\dxc.exe");
+
+        // DXC as a library, which Microsoft only offers as DLLs
+        public static string[] DxcDlls => new[] { "dxcompiler.dll", "dxil.dll" }.Select(file => Path.Combine(Installed, "bin", file)).ToArray();
 
         public Synesthesia3DLibraries() : base(Folders.Synesthesia3D)
         {
@@ -37,7 +39,9 @@ namespace Synesthesia
     {
         private readonly string[] _backends;
 
-        public Synesthesia3D() : this("Synesthesia3D", Target.All, "D3D9", "D3D9_ON_12")
+        private bool UsesNVRHI => _backends.Any(backend => backend.StartsWith("NVRHI"));
+
+        public Synesthesia3D() : this("Synesthesia3D", Target.All, "D3D9", "D3D9_ON_12", "NVRHI_D3D11", "NVRHI_D3D12", "NVRHI_VULKAN")
         {
         }
 
@@ -50,6 +54,8 @@ namespace Synesthesia
             NoneFiles.Add(Path.Combine(Folders.Synesthesia3D, "vcpkg.json"));
             if (!backends.Contains("D3D9"))
                 SourceFilesExcludeRegex.Add(@"\\backends\\d3d9\\");
+            if (!UsesNVRHI)
+                SourceFilesExcludeRegex.Add(@"\\backends\\nvrhi\\");
         }
 
         public override void ConfigureAll(Configuration conf, Target target)
@@ -70,13 +76,18 @@ namespace Synesthesia
             conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "src"));
             conf.AddPrivateDependency<Synesthesia3DLibraries>(target);
             if (_backends.Contains("D3D9"))
+            {
                 conf.AddPrivateDependency<Direct3D9>(target);
+                conf.Options.Add(new Options.Vc.Linker.DelayLoadDLLs("d3dx9_43.dll")); // no other API needs it
+            }
+            if (UsesNVRHI)
+            {
+                conf.TargetCopyFiles.AddRange(Synesthesia3DLibraries.DxcDlls);
+                conf.ExecuteTargetCopy = true; // here, and not only in the projects of programs
+            }
 
             if (target.Optimization == Optimization.Debug)
-            {
                 conf.Defines.Add("D3D_DEBUG_INFO");
-                conf.LibraryFiles.Add("dbghelp"); // for the memory leak detector
-            }
         }
     }
 

@@ -440,16 +440,12 @@ bool TextureCompiler::Run(int argc, char* argv[])
         return false;
     }
 
-    Renderer::CreateInstance(API_NULL);
-    Renderer* renderer = Renderer::GetInstance();
-    renderer->Initialize(nullptr);
-    ResourceManager* const resMan = renderer->GetResourceManager();
-
-    if (!renderer || !resMan)
+    if (Renderer::CreateInstance(API_NULL) != Result::OK)
     {
-        LogError(Log, argv[argc - 1], "Could not initialize renderer or resource manager!");
+        LogError(Log, argv[argc - 1], "Could not initialize the renderer!");
         return false;
     }
+    ResourceManager* const resMan = Renderer::GetInstance()->GetResourceManager();
 
     Log << "\n[TEXTURE]\n";
 

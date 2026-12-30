@@ -42,6 +42,13 @@ namespace Synesthesia3D
         virtual SYNESTHESIA3D_DLL   void    UnbindAll();
 
         /**
+         * @brief   Recreates the platform specific resources of the render targets that follow the size of the back buffer.
+         *
+         * @note    Not of much interest to the average user. Used when that size changes.
+         */
+                SYNESTHESIA3D_DLL   void    RebindDynamicRenderTargets();
+
+        /**
          * @brief   Creates the platform specific resources of all shader programs.
          *
          * @note    Not of much interest to the average user. Used when the device is replaced.

@@ -5,11 +5,22 @@
 #include <Synesthesia3D/RenderState.h>
 #include <Synesthesia3D/SamplerState.h>
 #include <Synesthesia3D/Profiler.h>
+#include "utils/GraphicsDebugger.h"
 using namespace Synesthesia3D;
 
 #if ENABLE_D3D9
 #include "backends/d3d9/RendererD3D9.h"
 #include "backends/d3d9/RendererD3D9On12.h"
+#endif
+
+#if ENABLE_NVRHI_D3D11
+#include "backends/nvrhi/RendererNVRHID3D11.h"
+#endif
+#if ENABLE_NVRHI_D3D12
+#include "backends/nvrhi/RendererNVRHID3D12.h"
+#endif
+#if ENABLE_NVRHI_VULKAN
+#include "backends/nvrhi/RendererNVRHIVulkan.h"
 #endif
 
 #include "backends/null/RendererNULL.h"
@@ -45,33 +56,58 @@ Renderer::~Renderer()
         delete m_pProfiler;
 }
 
-void Renderer::CreateInstance(API api)
+const Result Renderer::CreateInstance(API api, void* hWnd, const RendererSettings& settings)
 {
-    assert(ms_pInstance == nullptr);
-    if (ms_pInstance != nullptr)
-        return;
+    if (ms_pInstance)
+        return Result::ALREADY_EXISTS;
+
+    if (settings.bRenderDoc && !LoadRenderDoc())
+        return Result::RENDERDOC_NOT_FOUND;
+    if (settings.bPIX && !LoadPIX())
+        return Result::PIX_NOT_FOUND;
 
     switch (api)
     {
 #if ENABLE_D3D9
         case API_D3D9:
             ms_pInstance = new RendererD3D9;
-            ms_eAPI = API_D3D9;
             break;
 #endif
 #if ENABLE_D3D9_ON_12
         case API_D3D9On12:
             ms_pInstance = new RendererD3D9On12;
-            ms_eAPI = API_D3D9On12;
+            break;
+#endif
+#if ENABLE_NVRHI_D3D11
+        case API_NVRHI_D3D11:
+            ms_pInstance = new RendererNVRHID3D11;
+            break;
+#endif
+#if ENABLE_NVRHI_D3D12
+        case API_NVRHI_D3D12:
+            ms_pInstance = new RendererNVRHID3D12;
+            break;
+#endif
+#if ENABLE_NVRHI_VULKAN
+        case API_NVRHI_VULKAN:
+            ms_pInstance = new RendererNVRHIVulkan;
             break;
 #endif
         case API_NULL:
             ms_pInstance = new RendererNULL;
-            ms_eAPI = API_NULL;
             break;
         default:
-            assert(false);
+            return Result::API_NOT_SUPPORTED;
     }
+
+    ms_eAPI = api;
+    ms_pInstance->m_tSettings = settings;
+
+    const Result result = ms_pInstance->Initialize(hWnd);
+    if (result != Result::OK)
+        DestroyInstance();
+
+    return result;
 }
 
 void Renderer::DestroyInstance()
@@ -106,6 +142,12 @@ const char* const Renderer::GetAPIName()
         return "Direct3D 9";
     case API_D3D9On12:
         return "Direct3D 9On12";
+    case API_NVRHI_D3D11:
+        return "NVRHI Direct3D 11";
+    case API_NVRHI_D3D12:
+        return "NVRHI Direct3D 12";
+    case API_NVRHI_VULKAN:
+        return "NVRHI Vulkan";
     default:
         assert(false);
         return "";
@@ -160,19 +202,6 @@ void Renderer::ValidateDisplayResolution(Vec2i& size, unsigned int& refreshRate)
     size = bestMatch;
     refreshRate = bestRRMatch;
 }
-
-void Renderer::ConvertOGLProjMatToD3D(Matrix44f& matProj)
-{
-    matProj[2][2] = matProj[2][2] * -1 - (matProj[2][2] + 1) / -2.f;
-    matProj[3][2] *= -1;
-    matProj[2][3] *= 0.5f;
-}
-
-void Renderer::ConvertOGLProjMatToD3D(Matrix44f* const matProj)
-{
-    ConvertOGLProjMatToD3D(*matProj);
-}
-
 
 ResourceManager* const Renderer::GetResourceManager() const
 {
