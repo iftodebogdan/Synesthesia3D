@@ -15,12 +15,12 @@ namespace Synesthesia3D
         /**
          * @brief   Binds the index buffer to the current rendering context.
          */
-        virtual SYNESTHESIA3D_DLL           void            Enable() PURE_VIRTUAL;
+        virtual void                    Enable() PURE_VIRTUAL;
 
         /**
          * @brief   Unbinds the index buffer.
          */
-        virtual SYNESTHESIA3D_DLL           void            Disable() PURE_VIRTUAL;
+        virtual void                    Disable() PURE_VIRTUAL;
 
         /**
          * @brief   Locks the index buffer for reading/writing.
@@ -29,14 +29,14 @@ namespace Synesthesia3D
          *
          * @note    The resource update flow is: @ref Lock() > @ref SetIndex()/@ref SetIndices() > @ref Update() > @ref Unlock()
          */
-        virtual SYNESTHESIA3D_DLL           void            Lock(const BufferLocking lockMode) PURE_VIRTUAL;
+        virtual void                    Lock(const BufferLocking lockMode) PURE_VIRTUAL;
 
         /**
          * @brief   Unlocks the index buffer.
          *
          * @note    The resource update flow is: @ref Lock() > @ref SetIndex()/@ref SetIndices() > @ref Update() > @ref Unlock()
          */
-        virtual SYNESTHESIA3D_DLL           void            Unlock() PURE_VIRTUAL;
+        virtual void                    Unlock() PURE_VIRTUAL;
 
         /**
          * @brief   Flushes the user's changes to the resource.
@@ -48,19 +48,19 @@ namespace Synesthesia3D
          *
          * @note    The resource update flow is: @ref Lock() > @ref SetIndex()/@ref SetIndices() > @ref Update() > @ref Unlock()
          */
-        virtual SYNESTHESIA3D_DLL           void            Update() PURE_VIRTUAL;
+        virtual void                    Update() PURE_VIRTUAL;
 
         /**
          * @brief   Creates the corresponding platform specific resource.
          * @note    Not really of much interest to the average user. Mainly used by the @ref ResourceManager or in the device reset flow.
          */
-        virtual SYNESTHESIA3D_DLL           void            Bind() PURE_VIRTUAL;
+        virtual void                    Bind() PURE_VIRTUAL;
 
         /**
          * @brief   Destroys the platform specific resource.
          * @note    Not really of much interest to the average user. Mainly used by the @ref ResourceManager or in the device reset flow.
          */
-        virtual SYNESTHESIA3D_DLL           void            Unbind() PURE_VIRTUAL;
+        virtual void                    Unbind() PURE_VIRTUAL;
 
         /**
          * @brief   Sets an index.
@@ -70,7 +70,7 @@ namespace Synesthesia3D
          *
          * @note    This function is for use with 32 bit index buffers.
          */
-                SYNESTHESIA3D_DLL           void            SetIndex(const unsigned int indexIdx, const unsigned int indexVal);
+                void                    SetIndex(const unsigned int indexIdx, const unsigned int indexVal);
 
         /**
          * @brief   Sets an index.
@@ -80,7 +80,7 @@ namespace Synesthesia3D
          *
          * @note    This function is for use with 16 bit index buffers.
          */
-                SYNESTHESIA3D_DLL           void            SetIndex(const unsigned short indexIdx, const unsigned int indexVal);
+                void                    SetIndex(const unsigned short indexIdx, const unsigned int indexVal);
 
         /**
          * @brief   Copies several elements to the index buffer from the array, starting from the specified element of the index buffer.
@@ -91,7 +91,7 @@ namespace Synesthesia3D
          *
          * @note    This function is for use with 32 bit index buffers.
          */
-                SYNESTHESIA3D_DLL           void            SetIndices(const unsigned int* const indicesVal, const unsigned int idxCount, const unsigned int offset = 0u);
+                void                    SetIndices(const unsigned int* const indicesVal, const unsigned int idxCount, const unsigned int offset = 0u);
                 
         /**
          * @brief   Copies several elements to the index buffer from the array, starting from the specified element of the index buffer.
@@ -102,17 +102,17 @@ namespace Synesthesia3D
          *
          * @note    This function is for use with 16 bit index buffers.
          */
-                SYNESTHESIA3D_DLL           void            SetIndices(const unsigned short* const indicesVal, const unsigned int idxCount, const unsigned int offset = 0u);
+                void                    SetIndices(const unsigned short* const indicesVal, const unsigned int idxCount, const unsigned int offset = 0u);
 
         /**
          * @brief   Returns the format of the index buffer.
          */
-                SYNESTHESIA3D_DLL const IndexBufferFormat   GetIndexFormat() const;
+                const IndexBufferFormat GetIndexFormat() const;
 
         /**
          * @brief   Gets the value of the specified index.
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetIndex(const unsigned int indexIdx) const;
+                const unsigned int      GetIndex(const unsigned int indexIdx) const;
 
     protected:
 

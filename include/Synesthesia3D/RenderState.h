@@ -21,7 +21,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetAlphaTestEnabled(const bool enabled);
+                const bool          SetAlphaTestEnabled(const bool enabled);
 
         /**
          * @brief   Sets alpha test function.
@@ -30,7 +30,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetAlphaTestFunc(const Cmp alphaFunc);
+                const bool          SetAlphaTestFunc(const Cmp alphaFunc);
 
         /**
          * @brief   Sets the reference value for alpha testing.
@@ -39,7 +39,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetAlphaTestRef(const float alphaRef);
+                const bool          SetAlphaTestRef(const float alphaRef);
 
 
 
@@ -50,7 +50,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetColorBlendEnabled(const bool enabled);
+                const bool          SetColorBlendEnabled(const bool enabled);
 
         /**
          * @brief   Sets source color blending operation.
@@ -59,7 +59,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetColorSrcBlend(const Blend colorSrc);
+                const bool          SetColorSrcBlend(const Blend colorSrc);
 
         /**
          * @brief   Sets destination color blending operation.
@@ -68,7 +68,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetColorDstBlend(const Blend colorDst);
+                const bool          SetColorDstBlend(const Blend colorDst);
 
         /**
          * @brief   Sets color blending factor.
@@ -80,7 +80,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetColorBlendFactor(const gmtl::Vec4f rgba);
+                const bool          SetColorBlendFactor(const gmtl::Vec4f rgba);
 
 
 
@@ -91,7 +91,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetCullMode(const Cull cullMode);
+                const bool          SetCullMode(const Cull cullMode);
 
 
 
@@ -102,7 +102,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetZEnabled(const ZBuffer enabled);
+                const bool          SetZEnabled(const ZBuffer enabled);
 
         /**
          * @brief   Sets depth comparison function.
@@ -111,7 +111,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetZFunc(const Cmp zFunc);
+                const bool          SetZFunc(const Cmp zFunc);
 
         /**
          * @brief   Enables depth writing.
@@ -120,7 +120,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetZWriteEnabled(const bool enabled);
+                const bool          SetZWriteEnabled(const bool enabled);
 
 
 
@@ -134,7 +134,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetColorWriteEnabled(const bool red, const bool green, const bool blue, const bool alpha);
+                const bool          SetColorWriteEnabled(const bool red, const bool green, const bool blue, const bool alpha);
 
 
 
@@ -145,7 +145,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetSlopeScaledDepthBias(const float scale);
+                const bool          SetSlopeScaledDepthBias(const float scale);
 
         /**
          * @brief   Sets depth bias.
@@ -154,7 +154,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetDepthBias(const float bias);
+                const bool          SetDepthBias(const float bias);
 
 
 
@@ -165,7 +165,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilEnabled(const bool enabled);
+                const bool          SetStencilEnabled(const bool enabled);
 
         /**
          * @brief   Sets stencil comparison function.
@@ -174,7 +174,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilFunc(const Cmp stencilFunc);
+                const bool          SetStencilFunc(const Cmp stencilFunc);
 
         /**
          * @brief   Sets stencil reference value.
@@ -183,7 +183,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilRef(const unsigned long stencilRef);
+                const bool          SetStencilRef(const unsigned long stencilRef);
 
         /**
          * @brief   Sets stencil mask.
@@ -192,7 +192,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilMask(const unsigned long stencilMask);
+                const bool          SetStencilMask(const unsigned long stencilMask);
 
         /**
          * @brief   Sets stencil write mask.
@@ -201,7 +201,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilWriteMask(const unsigned long stencilWriteMask);
+                const bool          SetStencilWriteMask(const unsigned long stencilWriteMask);
 
         /**
          * @brief   Sets stencil fail operation.
@@ -210,7 +210,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilFail(const StencilOp stencilFail);
+                const bool          SetStencilFail(const StencilOp stencilFail);
 
         /**
          * @brief   Sets stencil pass / depth fail operation.
@@ -219,7 +219,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilZFail(const StencilOp stencilZFail);
+                const bool          SetStencilZFail(const StencilOp stencilZFail);
 
         /**
          * @brief   Sets stencil pass operation.
@@ -228,7 +228,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetStencilPass(const StencilOp stencilPass);
+                const bool          SetStencilPass(const StencilOp stencilPass);
 
 
 
@@ -239,7 +239,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetFillMode(const Fill fillMode);
+                const bool          SetFillMode(const Fill fillMode);
 
 
 
@@ -250,7 +250,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetScissorEnabled(const bool enabled);
+                const bool          SetScissorEnabled(const bool enabled);
 
         /**
          * @brief   Sets scissor.
@@ -260,7 +260,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        virtual SYNESTHESIA3D_DLL       const bool      SetScissor(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
+        virtual const bool          SetScissor(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
 
 
 
@@ -271,70 +271,70 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL       const bool      SetSRGBWriteEnabled(const bool enabled);
+                const bool          SetSRGBWriteEnabled(const bool enabled);
 
 
 
         /**
          * @brief   Retrieves alpha testing state.
          */
-                SYNESTHESIA3D_DLL       const bool      GetAlphaTestEnabled() const;
+                const bool          GetAlphaTestEnabled() const;
         
         /**
          * @brief   Retrieves alpha testing reference value.
          */
-                SYNESTHESIA3D_DLL       const float     GetAlphaTestRef() const;
+                const float         GetAlphaTestRef() const;
 
         /**
          * @brief   Retrieves alpha testing comparison function.
          */
-                SYNESTHESIA3D_DLL       const Cmp       GetAlphaTestFunc() const;
+                const Cmp           GetAlphaTestFunc() const;
 
 
 
         /**
          * @brief   Retrieves color blending state.
          */
-                SYNESTHESIA3D_DLL       const bool      GetColorBlendEnabled() const;
+                const bool          GetColorBlendEnabled() const;
         
         /**
          * @brief   Retrieves source color blending operation.
          */
-                SYNESTHESIA3D_DLL       const Blend     GetColorSrcBlend() const;
+                const Blend         GetColorSrcBlend() const;
         
         /**
          * @brief   Retrieves destination color blending operation.
          */
-                SYNESTHESIA3D_DLL       const Blend     GetColorDstBlend() const;
+                const Blend         GetColorDstBlend() const;
         
         /**
          * @brief   Retrieves color blending factor.
          */
-                SYNESTHESIA3D_DLL   const gmtl::Vec4f   GetColorBlendFactor() const;
+                const gmtl::Vec4f   GetColorBlendFactor() const;
 
 
 
         /**
          * @brief   Retrieves culling mode.
          */
-                SYNESTHESIA3D_DLL       const Cull      GetCullMode() const;
+                const Cull          GetCullMode() const;
 
 
 
         /**
          * @brief   Retrieves Z buffering mode.
          */
-                SYNESTHESIA3D_DLL       const ZBuffer   GetZEnabled() const;
+                const ZBuffer       GetZEnabled() const;
         
         /**
          * @brief   Retrieves depth comparison function.
          */
-                SYNESTHESIA3D_DLL       const Cmp       GetZFunc() const;
+                const Cmp           GetZFunc() const;
         
         /**
          * @brief   Retrieves Z buffering mode.
          */
-                SYNESTHESIA3D_DLL       const bool      GetZWriteEnabled() const;
+                const bool          GetZWriteEnabled() const;
 
 
         
@@ -346,109 +346,109 @@ namespace Synesthesia3D
          * @param[out]  blue    Color writing state for the blue channel.
          * @param[out]  alpha   Color writing state for the alpha channel.
          */
-                SYNESTHESIA3D_DLL           void        GetColorWriteEnabled(bool& red, bool& green, bool& blue, bool& alpha) const;
+                void                GetColorWriteEnabled(bool& red, bool& green, bool& blue, bool& alpha) const;
         
         /**
          * @brief   Retrieves color writing states for the red channel.
          */
-                SYNESTHESIA3D_DLL       const bool      GetColorWriteRedEnabled() const;
+                const bool          GetColorWriteRedEnabled() const;
         
         /**
          * @brief   Retrieves color writing states for the green channel.
          */
-                SYNESTHESIA3D_DLL       const bool      GetColorWriteGreenEnabled() const;
+                const bool          GetColorWriteGreenEnabled() const;
         
         /**
          * @brief   Retrieves color writing states for the blue channel.
          */
-                SYNESTHESIA3D_DLL       const bool      GetColorWriteBlueEnabled() const;
+                const bool          GetColorWriteBlueEnabled() const;
         
         /**
          * @brief   Retrieves color writing states for the alpha channel.
          */
-                SYNESTHESIA3D_DLL       const bool      GetColorWriteAlphaEnabled() const;
+                const bool          GetColorWriteAlphaEnabled() const;
 
 
 
         /**
          * @brief   Retrieves slope scaled depth bias value.
          */
-                SYNESTHESIA3D_DLL       const float     GetSlopeScaledDepthBias() const;
+                const float         GetSlopeScaledDepthBias() const;
         
         /**
          * @brief   Retrieves depth bias value.
          */
-                SYNESTHESIA3D_DLL       const float     GetDepthBias() const;
+                const float         GetDepthBias() const;
 
 
 
         /**
          * @brief   Retrieves stencil buffering state.
          */
-                SYNESTHESIA3D_DLL       const bool      GetStencilEnabled() const;
+                const bool          GetStencilEnabled() const;
         
         /**
          * @brief   Retrieves stencil comparison function.
          */
-                SYNESTHESIA3D_DLL       const Cmp       GetStencilFunc() const;
+                const Cmp           GetStencilFunc() const;
         
         /**
          * @brief   Retrieves stencil reference value.
          */
-                SYNESTHESIA3D_DLL   const unsigned long GetStencilRef() const;
+                const unsigned long GetStencilRef() const;
         
         /**
          * @brief   Retrieves stencil mask.
          */
-                SYNESTHESIA3D_DLL   const unsigned long GetStencilMask() const;
+                const unsigned long GetStencilMask() const;
         
         /**
          * @brief   Retrieves stencil write mask.
          */
-                SYNESTHESIA3D_DLL   const unsigned long GetStencilWriteMask() const;
+                const unsigned long GetStencilWriteMask() const;
         
         /**
          * @brief   Retrieves stencil fail operation.
          */
-                SYNESTHESIA3D_DLL   const StencilOp     GetStencilFail() const;
+                const StencilOp     GetStencilFail() const;
         
         /**
          * @brief   Retrieves stencil pass / depth fail operation.
          */
-                SYNESTHESIA3D_DLL   const StencilOp     GetStencilZFail() const;
+                const StencilOp     GetStencilZFail() const;
         
         /**
          * @brief   Retrieves stencil pass operation.
          */
-                SYNESTHESIA3D_DLL   const StencilOp     GetStencilPass() const;
+                const StencilOp     GetStencilPass() const;
 
 
 
         /**
          * @brief   Retrieves triangle rasterization fill mode.
          */
-                SYNESTHESIA3D_DLL       const Fill      GetFillMode() const;
+                const Fill          GetFillMode() const;
 
 
 
         /**
          * @brief   Retrieves scissor state.
          */
-                SYNESTHESIA3D_DLL       const bool      GetScissorEnabled() const;
+                const bool          GetScissorEnabled() const;
 
 
 
         /**
          * @brief   Retrieves sRGB writing state.
          */
-                SYNESTHESIA3D_DLL       const bool      GetSRGBWriteEnabled() const;
+                const bool          GetSRGBWriteEnabled() const;
 
 
 
         /**
          * @brief   Resets render states to their default values.
          */
-        virtual SYNESTHESIA3D_DLL           void        Reset();
+        virtual void                Reset();
 
     protected:
 

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <Synesthesia3D/Export.h>
 
 #include <vector>
 #include <mutex>
@@ -62,10 +61,10 @@ namespace Synesthesia3D
             GPMRS_VALID
         };
 
-        SYNESTHESIA3D_DLL   const char* const   GetLabel() const;
-        SYNESTHESIA3D_DLL   const float         GetTiming() const;
-        SYNESTHESIA3D_DLL   const float         GetStart() const;
-        SYNESTHESIA3D_DLL   const float         GetEnd() const;
+        const char* const   GetLabel() const;
+        const float         GetTiming() const;
+        const float         GetStart() const;
+        const float         GetEnd() const;
 
     protected:
         GPUProfileMarkerResult(const char* const label);
@@ -94,56 +93,56 @@ namespace Synesthesia3D
         * @see Profiler::RetrieveGPUProfileMarker() @see Profiler::RetrieveGPUProfileMarkerResult() 
         * @see Profiler::RetrieveGPUProfileMarkerStart() @see Profiler::RetrieveGPUProfileMarkerEnd()
         */
-        virtual SYNESTHESIA3D_DLL                   void                PushProfileMarker(const char* const label, const bool issueGPUQuery = false);
+        virtual void                PushProfileMarker(const char* const label, const bool issueGPUQuery = false);
 
         /**
         * @brief    Marks the end of a user-defined event.
         *
         * @note Must be paried with a corresponding @ref PushProfileMarker().
         */
-        virtual SYNESTHESIA3D_DLL                   void                PopProfileMarker();
+        virtual void                PopProfileMarker();
         
         /**
         * @brief    Retrieves the GPU absolute start time, in seconds, for the specified profile marker label.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                SYNESTHESIA3D_DLL               const float             RetrieveGPUProfileMarkerStart(const char* const label) const;
+                const float         RetrieveGPUProfileMarkerStart(const char* const label) const;
 
         /**
         * @brief    Retrieves the GPU absolute end time, in seconds, for the specified profile marker label.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                SYNESTHESIA3D_DLL               const float             RetrieveGPUProfileMarkerEnd(const char* const label) const;
+                const float         RetrieveGPUProfileMarkerEnd(const char* const label) const;
 
         /**
         * @brief    Retrieves the GPU timing, in miliseconds, for the specified profile marker label.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                SYNESTHESIA3D_DLL               const float             RetrieveGPUProfileMarkerResult(const char* const label) const;
+                const float         RetrieveGPUProfileMarkerResult(const char* const label) const;
 
         /**
         * @brief    Retrieves the GPU profile marker result for the specified profile marker handle.
         *
         * @note Returns nullptr if marker is still in flight, non-existant or handle is invalid.
         */
-                SYNESTHESIA3D_DLL   const GPUProfileMarkerResult* const RetrieveGPUProfileMarker(const unsigned int handle) const;
+                const GPUProfileMarkerResult* const RetrieveGPUProfileMarker(const unsigned int handle) const;
                 
         /**
         * @brief    Retrieves the GPU profile marker result for the specified profile marker label.
         *
         * @note Returns nullptr if marker is still in flight, non-existant or handle is invalid.
         */
-                SYNESTHESIA3D_DLL   const GPUProfileMarkerResult* const RetrieveGPUProfileMarker(const char* const label) const;
+                const GPUProfileMarkerResult* const RetrieveGPUProfileMarker(const char* const label) const;
 
         /**
         * @brief    Retrieves the number of GPU profile markers.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                SYNESTHESIA3D_DLL           const unsigned int          GetGPUProfileMarkerCount() const;
+                const unsigned int  GetGPUProfileMarkerCount() const;
 
     protected:
         Profiler();

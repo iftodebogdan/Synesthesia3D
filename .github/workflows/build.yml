@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - { configuration: Debug, build: Synesthesia3D.sln }
-          # Only applications use Profile, so the solution does not have it. The project of the DLL does.
+          # Only applications use Profile, so the solution does not have it. The project of the library does.
           - { configuration: Profile, build: 'build\projects\Synesthesia3D.vcxproj' }
           - { configuration: Release, build: Synesthesia3D.sln }
     steps:

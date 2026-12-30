@@ -48,7 +48,7 @@ namespace Synesthesia3D
      * @brief   Compiles shaders for the NVRHI backends.
      *
      * @details DXBC is compiled with FXC (d3dcompiler_47.dll, part of Windows). DXIL is compiled with DXC, from
-     *          dxcompiler.dll, which is loaded from the directory of the Synesthesia3D DLL on first use. DXC signs DXIL
+     *          dxcompiler.dll, which is loaded from the directory of the program on first use. DXC signs DXIL
      *          through dxil.dll, which must be in the same directory. The build puts both there.
      *
      *          The build of an application compiles its shaders too, to find errors early. ShaderBuildStep in

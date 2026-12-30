@@ -58,17 +58,19 @@ namespace Synesthesia
                 SourceFilesExcludeRegex.Add(@"\\backends\\nvrhi\\");
         }
 
+        // For programs: loads D3DX on demand, because only Direct3D 9 needs it
+        public static void ConfigureProgram(Configuration conf)
+        {
+            conf.Options.Add(new Options.Vc.Linker.DelayLoadDLLs("d3dx9_43.dll"));
+        }
+
         public override void ConfigureAll(Configuration conf, Target target)
         {
             base.ConfigureAll(conf, target);
-            conf.Output = Configuration.OutputType.Dll;
-            conf.TargetFileSuffix = "_[target.Optimization]";
+            conf.Output = Configuration.OutputType.Lib;
             conf.SolutionFolder = "Synesthesia";
-            OptimizeWholeProgram(conf, target);
             AddPrecompiledHeader(conf);
-            conf.PrecompSourceExclude.Add("dllmain.cpp");
             conf.AdditionalCompilerOptions.Add("/sdl");
-            conf.Defines.Add("SYNESTHESIA3D_EXPORTS");
             conf.Defines.AddRange(_backends.Select(backend => "ENABLE_" + backend));
 
             conf.IncludePaths.Add(Path.Combine(Folders.Synesthesia3D, "include"));
@@ -78,7 +80,6 @@ namespace Synesthesia
             if (_backends.Contains("D3D9"))
             {
                 conf.AddPrivateDependency<Direct3D9>(target);
-                conf.Options.Add(new Options.Vc.Linker.DelayLoadDLLs("d3dx9_43.dll")); // no other API needs it
             }
             if (UsesNVRHI)
             {

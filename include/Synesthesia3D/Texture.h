@@ -31,21 +31,21 @@ namespace Synesthesia3D
          *
          * @return  The texture's pixel format.
          */
-                SYNESTHESIA3D_DLL   const   PixelFormat     GetPixelFormat() const;
+                const PixelFormat           GetPixelFormat() const;
 
         /**
          * @brief   Retrieves the type of texture.
          *
          * @return  The type of the texture.
          */
-                SYNESTHESIA3D_DLL   const   TextureType     GetTextureType() const;
+                const TextureType           GetTextureType() const;
 
         /**
          * @brief   Retrieves the number of mip levels.
          *
          * @return  The number of mip levels.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetMipCount() const;
+                const unsigned int          GetMipCount() const;
 
 
 
@@ -56,7 +56,7 @@ namespace Synesthesia3D
          *
          * @return  The width of the specified mip level.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetWidth(const unsigned int mipmapLevel = 0) const;
+                const unsigned int          GetWidth(const unsigned int mipmapLevel = 0) const;
 
         /**
          * @brief   Retrieves the height of the specified mip level
@@ -65,7 +65,7 @@ namespace Synesthesia3D
          *
          * @return  The height of the specified mip level.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetHeight(const unsigned int mipmapLevel = 0) const;
+                const unsigned int          GetHeight(const unsigned int mipmapLevel = 0) const;
 
         /**
          * @brief   Retrieves the depth of the specified mip level.
@@ -74,14 +74,14 @@ namespace Synesthesia3D
          *
          * @return  The depth of the specified mip level.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetDepth(const unsigned int mipmapLevel = 0) const;
+                const unsigned int          GetDepth(const unsigned int mipmapLevel = 0) const;
 
         /**
          * @brief   Retrieves the number of dimensions (width/height/depth) that the texture supports (texture type dependent).
          *
          * @return  The number of dimensions supported by the texture type.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetDimensionCount() const;
+                const unsigned int          GetDimensionCount() const;
 
 
 
@@ -92,7 +92,7 @@ namespace Synesthesia3D
          *
          * @return  The size, in bytes, of the specified mip level.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetMipSizeBytes(const unsigned int mipmapLevel = 0) const;
+                const unsigned int          GetMipSizeBytes(const unsigned int mipmapLevel = 0) const;
 
         /**
          * @brief   Retrieves the offset in bytes from the beginning of the memory buffer in which the texture is stored to the specified mip level.
@@ -101,7 +101,7 @@ namespace Synesthesia3D
          *
          * @return  The offset, in bytes, of a mip level.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetMipOffset(const unsigned int mipmapLevel = 0) const;
+                const unsigned int          GetMipOffset(const unsigned int mipmapLevel = 0) const;
 
 
 
@@ -110,7 +110,7 @@ namespace Synesthesia3D
          *
          * @return  The offset, in bytes, of a cube face.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int    GetCubeFaceOffset() const;
+                const unsigned int          GetCubeFaceOffset() const;
 
         /**
          * @brief   Retrieves the index in the texture array of the specified cubemap face.
@@ -119,7 +119,7 @@ namespace Synesthesia3D
          *
          * @return  The index in the texture array of the specified cubemap face.
          */
-        virtual SYNESTHESIA3D_DLL   const   unsigned int    GetCubeFaceIndex(const CubeFace cubeFace) const PURE_VIRTUAL;
+        virtual const unsigned int          GetCubeFaceIndex(const CubeFace cubeFace) const PURE_VIRTUAL;
 
         
 
@@ -128,14 +128,14 @@ namespace Synesthesia3D
          *
          * @return  Whether the texture is compressed.
          */
-                SYNESTHESIA3D_DLL   const   bool            IsCompressed() const;
+                const bool                  IsCompressed() const;
 
         /**
          * @brief   Returns true if the format of the texture is of a floating point format.
          *
          * @return  Whether the texture is of a floating point format.
          */
-                SYNESTHESIA3D_DLL   const   bool            IsFloatingPoint() const;
+                const bool                  IsFloatingPoint() const;
 
 
 
@@ -144,14 +144,14 @@ namespace Synesthesia3D
          *
          * @return  Whether the texture is of a depth-stencil format.
          */
-                SYNESTHESIA3D_DLL   const   bool            IsDepthStencil() const;
+                const bool                  IsDepthStencil() const;
 
         /**
          * @brief   Returns true if the texture is a render target.
          *
          * @return  Whether the texture is a render target.
          */
-                SYNESTHESIA3D_DLL   const   bool            IsRenderTarget() const;
+                const bool                  IsRenderTarget() const;
 
 
 
@@ -160,7 +160,7 @@ namespace Synesthesia3D
          *
          * @return  Whether the texture can have a mip chain.
          */
-                SYNESTHESIA3D_DLL   const   bool            IsMipmapable() const;
+                const bool                  IsMipmapable() const;
 
         /**
          * @brief   Retrieves a pointer to the start of the specified mip level in the memory buffer in which the texture is stored.
@@ -169,7 +169,7 @@ namespace Synesthesia3D
          *
          * @return  Pointer to the specified mip level data.
          */
-                SYNESTHESIA3D_DLL       s3dByte*    const   GetMipData(const unsigned int mipmapLevel = 0);
+                s3dByte* const              GetMipData(const unsigned int mipmapLevel = 0);
 
         /**
          * @brief   Retrieves a pointer to the start of the specified face and mip level in the memory buffer in which a cube texture is stored.
@@ -179,7 +179,7 @@ namespace Synesthesia3D
          *
          * @return  Pointer to the specified mip level data of the specified cube face.
          */
-                SYNESTHESIA3D_DLL       s3dByte*    const   GetMipData(const CubeFace cubeFace, const unsigned int mipmapLevel = 0) const;
+                s3dByte* const              GetMipData(const CubeFace cubeFace, const unsigned int mipmapLevel = 0) const;
 
 
 
@@ -188,14 +188,14 @@ namespace Synesthesia3D
          *
          * @param[in]   texUnit     The texture slot to which to bind the texture.
          */
-        virtual SYNESTHESIA3D_DLL void          Enable(const unsigned int texUnit) const PURE_VIRTUAL;
+        virtual void                        Enable(const unsigned int texUnit) const PURE_VIRTUAL;
 
         /**
          * @brief   Unbinds the texture from the specified slot.
          *
          * @param[in]   texUnit     The texture slot from which to unbind the texture.
          */
-        virtual SYNESTHESIA3D_DLL void          Disable(const unsigned int texUnit) const PURE_VIRTUAL;
+        virtual void                        Disable(const unsigned int texUnit) const PURE_VIRTUAL;
 
         /**
          * @brief   Locks the specified mipmap level for reading/writing.
@@ -206,7 +206,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        virtual SYNESTHESIA3D_DLL const bool    Lock(const unsigned int mipmapLevel, const BufferLocking lockMode);
+        virtual const bool                  Lock(const unsigned int mipmapLevel, const BufferLocking lockMode);
 
         /**
          * @brief   Lock the specified mipmap level of the specified cube face for reading/writing.
@@ -218,43 +218,43 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        virtual SYNESTHESIA3D_DLL const bool    Lock(const CubeFace cubeFace, const unsigned int mipmapLevel, const BufferLocking lockMode);
+        virtual const bool                  Lock(const CubeFace cubeFace, const unsigned int mipmapLevel, const BufferLocking lockMode);
 
         /**
          * @brief   Unlocks the texture, flushing the changes to memory.
          */
-        virtual SYNESTHESIA3D_DLL void          Unlock();
+        virtual void                        Unlock();
 
         /**
          * @brief   Update the locked mipmap level (of the locked face, if cube texture) with the changes made.
          * @note    This operates on a temporary buffer. Use @ref Unlock() to commit changes to memory.
          */
-        virtual SYNESTHESIA3D_DLL void          Update() PURE_VIRTUAL;
+        virtual void                        Update() PURE_VIRTUAL;
 
         /**
          * @brief   Creates a corresponding platform specific resource.
          */
-        virtual SYNESTHESIA3D_DLL void          Bind();
+        virtual void                        Bind();
 
         /**
          * @brief   Destroys the platform specific resource.
          */
-        virtual SYNESTHESIA3D_DLL void          Unbind() PURE_VIRTUAL;
+        virtual void                        Unbind() PURE_VIRTUAL;
 
         /**
          * @brief   Retrieves the lock status.
          */
-                SYNESTHESIA3D_DLL const bool            IsLocked() const;
+                const bool                  IsLocked() const;
 
         /**
          * @brief   Retrieves the mipmap level which has been locked.
          */
-                SYNESTHESIA3D_DLL const unsigned int    GetLockedMip() const;
+                const unsigned int          GetLockedMip() const;
 
         /**
          * @brief   Retrieves the cube face level which has been locked.
          */
-                SYNESTHESIA3D_DLL const CubeFace        GetLockedCubeFace() const;
+                const CubeFace              GetLockedCubeFace() const;
 
 
         /**
@@ -263,7 +263,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL const bool    GenerateMips();
+                const bool                  GenerateMips();
                 
 
 
@@ -272,14 +272,14 @@ namespace Synesthesia3D
          *
          * @param[in]   anisotropy  Anisotropic filtering level.
          */
-                SYNESTHESIA3D_DLL   void    SetAnisotropy(const unsigned int anisotropy);
+                void                        SetAnisotropy(const unsigned int anisotropy);
 
         /**
          * @brief   Sets the mip LOD bias.
          *
          * @param[in]   lodBias     Texture LOD bias.
          */
-                SYNESTHESIA3D_DLL   void    SetMipLodBias(const float lodBias);
+                void                        SetMipLodBias(const float lodBias);
 
         /**
          * @brief   Sets the texture filtering type.
@@ -288,7 +288,7 @@ namespace Synesthesia3D
          *
          * @see     SamplerFilter
          */
-                SYNESTHESIA3D_DLL   void    SetFilter(const SamplerFilter filter);
+                void                        SetFilter(const SamplerFilter filter);
 
         /**
          * @brief   Sets the color of the border.
@@ -296,35 +296,35 @@ namespace Synesthesia3D
          *
          * @param[in]   rgba        Color of border.
          */
-                SYNESTHESIA3D_DLL   void    SetBorderColor(const gmtl::Vec4f rgba);
+                void                        SetBorderColor(const gmtl::Vec4f rgba);
 
         /**
          * @brief   Sets the texture addressing mode on the U axis.
          *
          * @param[in]   samU        Addressing mode on the U axis.
          */
-                SYNESTHESIA3D_DLL   void    SetAddressingModeU(const SamplerAddressingMode samU);
+                void                        SetAddressingModeU(const SamplerAddressingMode samU);
 
         /**
          * @brief   Sets the texture addressing mode on the V axis.
          *
          * @param[in]   samV        Addressing mode on the V axis.
          */
-                SYNESTHESIA3D_DLL   void    SetAddressingModeV(const SamplerAddressingMode samV);
+                void                        SetAddressingModeV(const SamplerAddressingMode samV);
 
         /**
          * @brief   Sets the texture addressing mode on the W axis.
          *
          * @param[in]   samW        Addressing mode on the W axis.
          */
-                SYNESTHESIA3D_DLL   void    SetAddressingModeW(const SamplerAddressingMode samW);
+                void                        SetAddressingModeW(const SamplerAddressingMode samW);
 
         /**
          * @brief   Sets the texture addressing mode.
          *
          * @param[in]   samUVW      Addressing mode on all axes.
          */
-                SYNESTHESIA3D_DLL   void    SetAddressingMode(const SamplerAddressingMode samUVW);
+                void                        SetAddressingMode(const SamplerAddressingMode samUVW);
 
         /**
          * @brief   Enables gamma correction when sampling from the texture.
@@ -333,61 +333,61 @@ namespace Synesthesia3D
          *
          * @param[in]   enabled     Enable sRGB for texture.
          */
-                SYNESTHESIA3D_DLL   void    SetSRGBEnabled(const bool enabled);
+                void                        SetSRGBEnabled(const bool enabled);
 
 
 
         /**
          * @brief   Retrieves the anisotropic filter quality level.
          */
-                SYNESTHESIA3D_DLL const unsigned int            GetAnisotropy() const;
+                const unsigned int          GetAnisotropy() const;
 
         /**
          * @brief   Retrieves the mip LOD bias.
          */
-                SYNESTHESIA3D_DLL const float                   GetMipLodBias() const;
+                const float                 GetMipLodBias() const;
 
         /**
          * @brief   Retrieves the texture filtering type.
          */
-                SYNESTHESIA3D_DLL const SamplerFilter           GetFilter() const;
+                const SamplerFilter         GetFilter() const;
 
         /**
          * @brief   Retrieves the color of the border.
          */
-                SYNESTHESIA3D_DLL const gmtl::Vec4f             GetBorderColor() const;
+                const gmtl::Vec4f           GetBorderColor() const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the U axis.
          */
-                SYNESTHESIA3D_DLL const SamplerAddressingMode   GetAddressingModeU() const;
+                const SamplerAddressingMode GetAddressingModeU() const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the V axis.
          */
-                SYNESTHESIA3D_DLL const SamplerAddressingMode   GetAddressingModeV() const;
+                const SamplerAddressingMode GetAddressingModeV() const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the W axis.
          */
-                SYNESTHESIA3D_DLL const SamplerAddressingMode   GetAddressingModeW() const;
+                const SamplerAddressingMode GetAddressingModeW() const;
 
         /**
          * @brief   Retrieves the texture addressing mode.
          */
-                SYNESTHESIA3D_DLL const SamplerAddressingMode   GetAddressingMode() const;
+                const SamplerAddressingMode GetAddressingMode() const;
 
         /**
          * @brief   Checks whether the texture is sRGB encoded.
          */
-                SYNESTHESIA3D_DLL   const bool                  GetSRGBEnabled() const;
+                const bool                  GetSRGBEnabled() const;
 
 
 
         /**
          * @brief   Retrieves the path to the file from which the texture was loaded.
          */
-                SYNESTHESIA3D_DLL   const   char*   GetSourceFileName() const;
+                const char*                 GetSourceFileName() const;
 
 
 
@@ -398,7 +398,7 @@ namespace Synesthesia3D
          *
          * @return  The number of dimensions of the specified texture type.
          */
-        static  SYNESTHESIA3D_DLL const unsigned int    GetDimensionCount(const TextureType texType);
+        static  const unsigned int          GetDimensionCount(const TextureType texType);
 
         /**
          * @brief   Returns true if the specified texture format is mipmapable.
@@ -407,7 +407,7 @@ namespace Synesthesia3D
          *
          * @return  Whether the texture can have a mip chain.
          */
-        static  SYNESTHESIA3D_DLL const bool            IsMipmapable(const PixelFormat pixelFormat);
+        static  const bool                  IsMipmapable(const PixelFormat pixelFormat);
 
         /**
          * @brief   Retrieves the size in bytes of a pixel (or block, for compressed formats) from a texture of the specified format.
@@ -416,7 +416,7 @@ namespace Synesthesia3D
          *
          * @return  Number of bytes required to represent a single pixel of the specified pixel format.
          */
-        static  SYNESTHESIA3D_DLL const unsigned int    GetBytesPerPixel(const PixelFormat pixelFormat);
+        static  const unsigned int          GetBytesPerPixel(const PixelFormat pixelFormat);
 
         /**
          * @brief   Validates the supplied pixel format against the device's capabilities and attempts to find the closest match if not compatible
@@ -425,7 +425,7 @@ namespace Synesthesia3D
          * @param[in]   texType         The type of the texture. See @ref TextureType.
          * @param[in]   usage           The usage mode. See @ref BufferUsage.
          */
-        static  SYNESTHESIA3D_DLL void                  ValidatePixelFormat(PixelFormat& pixelFormat, const TextureType texType, const BufferUsage usage);
+        static  void                        ValidatePixelFormat(PixelFormat& pixelFormat, const TextureType texType, const BufferUsage usage);
 
     protected:
         
@@ -500,7 +500,7 @@ namespace Synesthesia3D
         /**
          * @brief   Serializes the texture object.
          */
-        SYNESTHESIA3D_DLL friend std::ostream& operator<<(std::ostream& output_out, Texture &tex_in);
+        friend std::ostream&        operator<<(std::ostream& output_out, Texture &tex_in);
         
         /**
          * @brief   Deserializes the texture object.

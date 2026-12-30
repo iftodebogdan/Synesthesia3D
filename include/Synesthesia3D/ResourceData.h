@@ -1,6 +1,5 @@
 #pragma once
 
-#include <Synesthesia3D/Export.h>
 
 #include <string>
 #include <vector>
@@ -809,7 +808,7 @@ namespace Synesthesia3D
         /**
          * @brief   Serializes a model object.
          */
-        SYNESTHESIA3D_DLL friend std::ostream& operator<<(std::ostream& output_out, const Model& model_in);
+        friend std::ostream&    operator<<(std::ostream& output_out, const Model& model_in);
         
         /**
          * @brief   Deserializes a model object.
@@ -818,7 +817,7 @@ namespace Synesthesia3D
 
         private:
             Model() {}
-            SYNESTHESIA3D_DLL ~Model();
+        ~Model();
             friend class ResourceManager;
             friend class Synesthesia3DTools::ModelCompiler;
     };

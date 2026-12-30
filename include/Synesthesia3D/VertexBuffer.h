@@ -21,53 +21,53 @@ namespace Synesthesia3D
          *
          * @param[in]   offset      An offset in the vertex list. Used to render only a subset of the contained vertices.
          */
-        virtual SYNESTHESIA3D_DLL       void        Enable(const unsigned int offset = 0) PURE_VIRTUAL;
+        virtual void            Enable(const unsigned int offset = 0) PURE_VIRTUAL;
 
         /**
          * @brief   Unbinds the vertex buffer.
          * @note    It also unbinds the proper vertex format and index buffer (if it exists) associated with the vertex buffer.
          */
-        virtual SYNESTHESIA3D_DLL       void        Disable() PURE_VIRTUAL;
+        virtual void            Disable() PURE_VIRTUAL;
 
         /**
          * @brief   Locks the buffer so that modifications can be made to its' contents. The general workflow is @ref Lock() -> @ref Update() -> @ref Unlock().
          */
-        virtual SYNESTHESIA3D_DLL       void        Lock(const BufferLocking lockMode) PURE_VIRTUAL;
+        virtual void            Lock(const BufferLocking lockMode) PURE_VIRTUAL;
 
         /**
          * @brief   Unlocks the buffer.
          */
-        virtual SYNESTHESIA3D_DLL       void        Unlock() PURE_VIRTUAL;
+        virtual void            Unlock() PURE_VIRTUAL;
 
         /**
          * @brief   Updates the underlying platform-specific resource's content.
          */
-        virtual SYNESTHESIA3D_DLL       void        Update() PURE_VIRTUAL;
+        virtual void            Update() PURE_VIRTUAL;
 
         /**
          * @brief   Creates a corresponding platform-specific resource.
          */
-        virtual SYNESTHESIA3D_DLL       void        Bind() PURE_VIRTUAL;
+        virtual void            Bind() PURE_VIRTUAL;
 
         /**
          * @brief   Destroys the platform-specific resource.
          */
-        virtual SYNESTHESIA3D_DLL       void        Unbind() PURE_VIRTUAL;
+        virtual void            Unbind() PURE_VIRTUAL;
 
         /**
          * @brief   Retrieves the associated vertex format object.
          */
-        SYNESTHESIA3D_DLL VertexFormat* GetVertexFormat() const;
+        VertexFormat*   GetVertexFormat() const;
 
         /**
          * @brief   Associates an index buffer object with this vertex buffer.
          */
-        SYNESTHESIA3D_DLL void          SetIndexBuffer(IndexBuffer* const indexBuffer);
+        void            SetIndexBuffer(IndexBuffer* const indexBuffer);
 
         /**
          * @brief   Retrieves the associated index buffer object, if one exists.
          */
-        SYNESTHESIA3D_DLL IndexBuffer*  GetIndexBuffer() const;
+        IndexBuffer*    GetIndexBuffer() const;
 
         /**
          * @brief   Position attribute accessor.
@@ -78,7 +78,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the position attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasPosition() const;
+        const bool      HasPosition() const;
         
         /**
          * @brief   Normal attribute accessor.
@@ -89,7 +89,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the normal attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasNormal() const;
+        const bool      HasNormal() const;
         
         /**
          * @brief   Tangent attribute accessor.
@@ -100,7 +100,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the tangent attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasTangent() const;
+        const bool      HasTangent() const;
 
         /**
          * @brief   Binormal attribute accessor.
@@ -111,7 +111,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the binormal attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasBinormal() const;
+        const bool      HasBinormal() const;
         
         /**
          * @brief   Texture coordinate attribute accessor.
@@ -122,7 +122,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the texture coordinate attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasTexCoord(const unsigned int semanticIdx) const;
+        const bool      HasTexCoord(const unsigned int semanticIdx) const;
         
         /**
          * @brief   Color attribute accessor.
@@ -133,7 +133,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the color attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasColor(const unsigned int semanticIdx) const;
+        const bool      HasColor(const unsigned int semanticIdx) const;
         
         /**
          * @brief   Blend indices attribute accessor.
@@ -144,7 +144,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the blend indices attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasBlendIndices() const;
+        const bool      HasBlendIndices() const;
         
         /**
          * @brief   Blend weights attribute accessor.
@@ -155,7 +155,7 @@ namespace Synesthesia3D
         /**
          * @brief   Checks for the existence of the blend weights attribute.
          */
-        SYNESTHESIA3D_DLL const bool    HasBlendWeight() const;
+        const bool      HasBlendWeight() const;
 
     protected:
 

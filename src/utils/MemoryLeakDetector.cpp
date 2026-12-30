@@ -9,7 +9,10 @@
 
 #pragma comment(lib, "dbghelp.lib")
 
-// Created before the DLL's other static objects, and destroyed after them
+// Nothing calls the detector. Renderer.cpp refers to this, so that the linker keeps it.
+extern "C" const int S3D_MemoryLeakDetector = 0;
+
+// Created before the program's other static objects, and destroyed after them
 #pragma warning(disable : 4073)
 #pragma init_seg(lib)
 

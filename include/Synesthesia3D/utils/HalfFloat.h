@@ -1,6 +1,5 @@
 #pragma once
 
-#include <Synesthesia3D/Export.h>
 
 namespace Synesthesia3D
 {
@@ -27,11 +26,11 @@ namespace Synesthesia3D
          *
          * @param[in]   value   Source 32 bit floating-point value to be encoded.
          */
-        SYNESTHESIA3D_DLL HalfFloat(const float value);
+        HalfFloat(const float value);
 
         /**
          * @brief Operator used for converting a 16 bit floating-point value into a 32 bit floating-point value.
          */
-        SYNESTHESIA3D_DLL operator float() const;
+        operator    float() const;
     };
 }

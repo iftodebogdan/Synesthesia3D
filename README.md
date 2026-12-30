@@ -4,7 +4,7 @@
 ![GITechDemo, a global illumination demo built on Synesthesia3D](https://cloud.githubusercontent.com/assets/3004291/15302439/a855f494-1bbb-11e6-85fa-7af9e1429357.png)
 *GITechDemo, a global illumination technical demo built on Synesthesia3D*
 
-Synesthesia3D is a thin graphics layer written in C++ and built as a DLL. An application uses the same API on Direct3D 12, Direct3D 11 and Vulkan (through NVIDIA's [NVRHI](https://github.com/NVIDIA-RTX/NVRHI)) as well as on Direct3D 9, and chooses one of them at startup. It provides:
+Synesthesia3D is a thin graphics layer written in C++ and built as a static library. An application uses the same API on Direct3D 12, Direct3D 11 and Vulkan (through NVIDIA's [NVRHI](https://github.com/NVIDIA-RTX/NVRHI)) as well as on Direct3D 9, and chooses one of them at startup. It provides:
 - Textures (1D, 2D, 3D and cube maps), render targets (including multiple render targets), vertex and index buffers
 - HLSL shaders compiled at run time, with shader constants set by name
 - Render and sampler state management which filters out redundant state changes
@@ -21,7 +21,7 @@ It is deliberately thin: scene management, cameras, materials and rendering tech
 You will need a PC running Windows 10 or newer, with the latest drivers for its video card installed. The card has to support the API that the application uses: Direct3D 12 with Shader Model 6.0, Direct3D 11, Vulkan 1.3, or Direct3D 9 with Shader Model 3.0.
 
 ###### Software requirements
-You will need Visual Studio 2026 in order to compile the code. You can [grab the free Community Edition](https://www.visualstudio.com/) from their official website. Make sure that all projects that link against Synesthesia3D are built with the same platform toolset as the latter, because of the presence of some STL objects on the DLL boundary (will be resolved at a later time).
+You will need Visual Studio 2026 in order to compile the code. You can [grab the free Community Edition](https://www.visualstudio.com/) from their official website. Make sure that all projects that link against Synesthesia3D are built with the same platform toolset, configuration and runtime library.
 
 What Direct3D 9 needs for compilation is included in the repository, and what the other graphics APIs need is part of Visual Studio or downloaded automatically. To run an application with Direct3D 9, you will also need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109).
 
@@ -40,7 +40,7 @@ This builds Synesthesia3D and the asset tools into "build\bin\\<configuration>".
 ###### Using Synesthesia3D in your project
 1. Add this repository to yours, for example as a git submodule.
 2. If you use Sharpmake, include "sharpmake\Synesthesia3D.sharpmake.cs" in your script and add a dependency on the project `Synesthesia3D`. The [architecture document](docs/ARCHITECTURE.md#consuming-synesthesia3d) shows how.
-3. Otherwise, run its "generate.bat", reference "build\projects\Synesthesia3D.vcxproj" from your project, add "include" and "external\gmtl\include" to your include directories, and copy the DLLs from "build\bin\\<configuration>" next to your executable.
+3. Otherwise, run its "generate.bat", reference "build\projects\Synesthesia3D.vcxproj" from your project, and add "include" and "external\gmtl\include" to your include directories. Link with the libraries in "build\libraries\synesthesia3d\x64-windows-static-md\lib" ("debug\lib" for Debug), add "external\d3d9\lib\x64" to your library directories, and copy "dxcompiler.dll" and "dxil.dll" from "bin" next to your executable. To start without the DirectX End-User Runtimes on other APIs than Direct3D 9, link with "/DELAYLOAD:d3dx9_43.dll".
 
 Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on.
 

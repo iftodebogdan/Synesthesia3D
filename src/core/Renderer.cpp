@@ -27,6 +27,10 @@ using namespace Synesthesia3D;
 
 using namespace Synesthesia3D;
 
+#ifdef _DEBUG
+#pragma comment(linker, "/include:S3D_MemoryLeakDetector")
+#endif
+
 Renderer* Renderer::ms_pInstance = nullptr;
 API Renderer::ms_eAPI = API_NONE;
 

@@ -25,42 +25,42 @@ namespace Synesthesia3D
         /**
          * @brief   Destroys all resources.
          */
-                SYNESTHESIA3D_DLL   void    ReleaseAll();
+                void                        ReleaseAll();
 
         /**
          * @brief   Creates all platform specific resources, except shader programs.
          *
          * @note    Not of much interest to the average user. Mainly used in the device reset mechanic.
          */
-                SYNESTHESIA3D_DLL   void    BindAll();
+                void                        BindAll();
 
         /**
          * @brief   Destroys all platform specific resources, except shader programs, which survive a device reset.
          *
          * @note    Not of much interest to the average user. Mainly used in the device reset mechanic.
          */
-        virtual SYNESTHESIA3D_DLL   void    UnbindAll();
+        virtual void                        UnbindAll();
 
         /**
          * @brief   Recreates the platform specific resources of the render targets that follow the size of the back buffer.
          *
          * @note    Not of much interest to the average user. Used when that size changes.
          */
-                SYNESTHESIA3D_DLL   void    RebindDynamicRenderTargets();
+                void                        RebindDynamicRenderTargets();
 
         /**
          * @brief   Creates the platform specific resources of all shader programs.
          *
          * @note    Not of much interest to the average user. Used when the device is replaced.
          */
-                SYNESTHESIA3D_DLL   void    BindShaderPrograms();
+                void                        BindShaderPrograms();
 
         /**
          * @brief   Destroys the platform specific resources of all shader programs.
          *
          * @note    Not of much interest to the average user. Used when the device is replaced.
          */
-                SYNESTHESIA3D_DLL   void    UnbindShaderPrograms();
+                void                        UnbindShaderPrograms();
 
         /**
          * @brief   Describes a vertex format.
@@ -72,7 +72,7 @@ namespace Synesthesia3D
          *
          * @see     VertexFormat
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<VertexFormat>  CreateVertexFormat(const unsigned int attributeCount) PURE_VIRTUAL;
+        virtual const Handle<VertexFormat>  CreateVertexFormat(const unsigned int attributeCount) PURE_VIRTUAL;
 
         /**
          * @brief   Describes a vertex format.
@@ -87,7 +87,7 @@ namespace Synesthesia3D
          *
          * @see     VertexFormat
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<VertexFormat>  CreateVertexFormat(const unsigned int attributeCount, const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx, ...) PURE_VIRTUAL;
+        virtual const Handle<VertexFormat>  CreateVertexFormat(const unsigned int attributeCount, const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx, ...) PURE_VIRTUAL;
 
         /**
          * @brief   Creates an index buffer.
@@ -100,7 +100,7 @@ namespace Synesthesia3D
          *
          * @see IndexBuffer
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<IndexBuffer>   CreateIndexBuffer(const unsigned int indexCount, const IndexBufferFormat indexFormat = IBF_INDEX16, const BufferUsage usage = BU_STATIC) PURE_VIRTUAL;
+        virtual const Handle<IndexBuffer>   CreateIndexBuffer(const unsigned int indexCount, const IndexBufferFormat indexFormat = IBF_INDEX16, const BufferUsage usage = BU_STATIC) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a vertex buffer.
@@ -114,7 +114,7 @@ namespace Synesthesia3D
          *
          * @see     VertexBuffer
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<VertexBuffer>  CreateVertexBuffer(VertexFormat* const vertexFormat, const unsigned int vertexCount, IndexBuffer* const indexBuffer = nullptr, const BufferUsage usage = BU_STATIC) PURE_VIRTUAL;
+        virtual const Handle<VertexBuffer>  CreateVertexBuffer(VertexFormat* const vertexFormat, const unsigned int vertexCount, IndexBuffer* const indexBuffer = nullptr, const BufferUsage usage = BU_STATIC) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a shader input object which allows for configuring shader constants.
@@ -125,7 +125,7 @@ namespace Synesthesia3D
          *
          * @see     ShaderInput
          */
-                SYNESTHESIA3D_DLL   const Handle<ShaderInput>   CreateShaderInput(ShaderProgram* const shaderProgram);
+                const Handle<ShaderInput>   CreateShaderInput(ShaderProgram* const shaderProgram);
 
         /**
          * @brief   Creates a shader program.
@@ -138,7 +138,7 @@ namespace Synesthesia3D
          *
          * @see     ShaderProgram
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<ShaderProgram> CreateShaderProgram(const char* filePath, const ShaderProgramType programType, const char* entryPoint = "") PURE_VIRTUAL;
+        virtual const Handle<ShaderProgram> CreateShaderProgram(const char* filePath, const ShaderProgramType programType, const char* entryPoint = "") PURE_VIRTUAL;
 
         /**
          * @brief   Creates a texture.
@@ -155,7 +155,7 @@ namespace Synesthesia3D
          *
          * @see     Texture
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<Texture>       CreateTexture(const PixelFormat pixelFormat, const TextureType texType, const unsigned int sizeX, const unsigned int sizeY = 1, const unsigned int sizeZ = 1, const unsigned int mipCount = 0, const BufferUsage usage = BU_TEXTURE) PURE_VIRTUAL;
+        virtual const Handle<Texture>       CreateTexture(const PixelFormat pixelFormat, const TextureType texType, const unsigned int sizeX, const unsigned int sizeY = 1, const unsigned int sizeZ = 1, const unsigned int mipCount = 0, const BufferUsage usage = BU_TEXTURE) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a texture and load data from an image file.
@@ -166,7 +166,7 @@ namespace Synesthesia3D
          *
          * @see     Texture
          */
-                SYNESTHESIA3D_DLL   const Handle<Texture>       CreateTexture(const char* pathToFile);
+                const Handle<Texture>       CreateTexture(const char* pathToFile);
 
         /**
          * @brief   Creates a render target.
@@ -183,7 +183,7 @@ namespace Synesthesia3D
          *
          * @see     RenderTarget
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormat, const unsigned int width, const unsigned int height, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
+        virtual const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormat, const unsigned int width, const unsigned int height, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a render target.
@@ -203,7 +203,7 @@ namespace Synesthesia3D
          *
          * @see     RenderTarget
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormat, const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
+        virtual const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormat, const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a render target.
@@ -223,7 +223,7 @@ namespace Synesthesia3D
          *
          * @see     RenderTarget
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1, PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3, const unsigned int width, const unsigned int height, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
+        virtual const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1, PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3, const unsigned int width, const unsigned int height, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
 
         /**
          * @brief   Creates a render target.
@@ -246,7 +246,7 @@ namespace Synesthesia3D
          *
          * @see     RenderTarget
          */
-        virtual SYNESTHESIA3D_DLL   const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1, PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3, const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
+        virtual const Handle<RenderTarget>  CreateRenderTarget(const unsigned int targetCount, PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1, PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3, const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat) PURE_VIRTUAL;
 
         /**
          * @brief   Loads a model file.
@@ -257,7 +257,7 @@ namespace Synesthesia3D
          *
          * @see Model
          */
-                SYNESTHESIA3D_DLL   const Handle<Model>         CreateModel(const char* pathToFile);
+                const Handle<Model>         CreateModel(const char* pathToFile);
 
         /**
          * @brief   Gets a vertex format.
@@ -268,7 +268,7 @@ namespace Synesthesia3D
          *
          * @see CreateVertexFormat()
          */
-                SYNESTHESIA3D_DLL VertexFormat*     const   GetVertexFormat(const Handle<VertexFormat> handle)   const;
+                VertexFormat* const         GetVertexFormat(const Handle<VertexFormat> handle)   const;
                 
         /**
          * @brief   Gets a index buffer.
@@ -279,7 +279,7 @@ namespace Synesthesia3D
          *
          * @see CreateIndexBuffer()
          */
-                SYNESTHESIA3D_DLL IndexBuffer*      const   GetIndexBuffer(const Handle<IndexBuffer> handle)     const;
+                IndexBuffer* const          GetIndexBuffer(const Handle<IndexBuffer> handle)     const;
                 
         /**
          * @brief   Gets a vertex buffer.
@@ -290,7 +290,7 @@ namespace Synesthesia3D
          *
          * @see CreateVertexBuffer()
          */
-                SYNESTHESIA3D_DLL VertexBuffer*     const   GetVertexBuffer(const Handle<VertexBuffer> handle)   const;
+                VertexBuffer* const         GetVertexBuffer(const Handle<VertexBuffer> handle)   const;
 
         /**
          * @brief   Gets a shader input.
@@ -301,7 +301,7 @@ namespace Synesthesia3D
          *
          * @see CreateShaderInput()
          */
-                SYNESTHESIA3D_DLL ShaderInput*      const   GetShaderInput(const Handle<ShaderInput> handle)     const;
+                ShaderInput* const          GetShaderInput(const Handle<ShaderInput> handle)     const;
 
         /**
          * @brief   Gets a shader program.
@@ -312,7 +312,7 @@ namespace Synesthesia3D
          *
          * @see CreateShaderProgram()
          */
-                SYNESTHESIA3D_DLL ShaderProgram*    const   GetShaderProgram(const Handle<ShaderProgram> handle) const;
+                ShaderProgram* const        GetShaderProgram(const Handle<ShaderProgram> handle) const;
 
         /**
          * @brief   Gets a texture.
@@ -323,7 +323,7 @@ namespace Synesthesia3D
          *
          * @see CreateTexture()
          */
-                SYNESTHESIA3D_DLL Texture*          const   GetTexture(const Handle<Texture> handle)             const;
+                Texture* const              GetTexture(const Handle<Texture> handle)             const;
                 
         /**
          * @brief   Gets a render target.
@@ -334,7 +334,7 @@ namespace Synesthesia3D
          *
          * @see CreateRenderTarget()
          */
-                SYNESTHESIA3D_DLL RenderTarget*     const   GetRenderTarget(const Handle<RenderTarget> handle)   const;
+                RenderTarget* const         GetRenderTarget(const Handle<RenderTarget> handle)   const;
                 
         /**
          * @brief   Gets a model.
@@ -345,7 +345,7 @@ namespace Synesthesia3D
          *
          * @see CreateModel()
          */
-                SYNESTHESIA3D_DLL Model*            const   GetModel(const Handle<Model> handle)                 const;
+                Model* const                GetModel(const Handle<Model> handle)                 const;
                 
         /**
          * @brief   Gets the number of vertex formats.
@@ -354,7 +354,7 @@ namespace Synesthesia3D
          *
          * @see GetVertexFormat()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetVertexFormatCount()      const;
+                const unsigned int          GetVertexFormatCount()      const;
                 
         /**
          * @brief   Gets the number of index buffers.
@@ -363,7 +363,7 @@ namespace Synesthesia3D
          *
          * @see GetIndexBuffer()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetIndexBufferCount()       const;
+                const unsigned int          GetIndexBufferCount()       const;
                 
         /**
          * @brief   Gets the number of vertex buffers.
@@ -372,7 +372,7 @@ namespace Synesthesia3D
          *
          * @see GetVertexBuffer()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetVertexBufferCount()      const;
+                const unsigned int          GetVertexBufferCount()      const;
                 
         /**
          * @brief   Gets the number of shader inputs.
@@ -381,7 +381,7 @@ namespace Synesthesia3D
          *
          * @see GetShaderInput()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetShaderInputCount()       const;
+                const unsigned int          GetShaderInputCount()       const;
                 
         /**
          * @brief   Gets the number of shader program.
@@ -390,7 +390,7 @@ namespace Synesthesia3D
          *
          * @see GetShaderProgram()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetShaderProgramCount()     const;
+                const unsigned int          GetShaderProgramCount()     const;
 
         /**
          * @brief   Gets the number of texture.
@@ -399,7 +399,7 @@ namespace Synesthesia3D
          *
          * @see GetTexture()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetTextureCount()           const;
+                const unsigned int          GetTextureCount()           const;
                 
         /**
          * @brief   Gets the number of render targets.
@@ -408,7 +408,7 @@ namespace Synesthesia3D
          *
          * @see GetRenderTarget()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetRenderTargetCount()      const;
+                const unsigned int          GetRenderTargetCount()      const;
                 
         /**
          * @brief   Gets the number of models.
@@ -417,7 +417,7 @@ namespace Synesthesia3D
          *
          * @see GetModel()
          */
-                SYNESTHESIA3D_DLL   const unsigned int      GetModelCount()             const;
+                const unsigned int          GetModelCount()             const;
 
         /**
          * @brief   Finds a texture by its original file name from which it was loaded.
@@ -431,7 +431,7 @@ namespace Synesthesia3D
          *
          * @return  Handle of the texture, or an empty one if there is none.
          */
-                SYNESTHESIA3D_DLL   const Handle<Texture>       FindTexture(const char* pathToFile, const bool strict = true);
+                const Handle<Texture>       FindTexture(const char* pathToFile, const bool strict = true);
                 
         /**
          * @brief   Finds a model by its original file name from which it was loaded.
@@ -445,7 +445,7 @@ namespace Synesthesia3D
          *
          * @return  Handle of the model, or an empty one if there is none.
          */
-                SYNESTHESIA3D_DLL   const Handle<Model>         FindModel(const char* pathToFile, const bool strict = true);
+                const Handle<Model>         FindModel(const char* pathToFile, const bool strict = true);
 
         /**
          * @brief   Destroys a vertex format.
@@ -454,10 +454,10 @@ namespace Synesthesia3D
          *
          * @see CreateVertexFormat()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseVertexFormat(const Handle<VertexFormat>& handle);
+                void                        ReleaseVertexFormat(const Handle<VertexFormat>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseVertexFormat(Handle<VertexFormat>& handle);
+                void                        ReleaseVertexFormat(Handle<VertexFormat>& handle);
                 
         /**
          * @brief   Destroys an index buffer.
@@ -466,10 +466,10 @@ namespace Synesthesia3D
          *
          * @see CreateIndexBuffer()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseIndexBuffer(const Handle<IndexBuffer>& handle);
+                void                        ReleaseIndexBuffer(const Handle<IndexBuffer>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseIndexBuffer(Handle<IndexBuffer>& handle);
+                void                        ReleaseIndexBuffer(Handle<IndexBuffer>& handle);
                 
         /**
          * @brief   Destroys a vertex buffer.
@@ -478,10 +478,10 @@ namespace Synesthesia3D
          *
          * @see CreateVertexBuffer()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseVertexBuffer(const Handle<VertexBuffer>& handle);
+                void                        ReleaseVertexBuffer(const Handle<VertexBuffer>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseVertexBuffer(Handle<VertexBuffer>& handle);
+                void                        ReleaseVertexBuffer(Handle<VertexBuffer>& handle);
                 
         /**
          * @brief   Destroys a shader input.
@@ -490,10 +490,10 @@ namespace Synesthesia3D
          *
          * @see CreateShaderInput()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseShaderInput(const Handle<ShaderInput>& handle);
+                void                        ReleaseShaderInput(const Handle<ShaderInput>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseShaderInput(Handle<ShaderInput>& handle);
+                void                        ReleaseShaderInput(Handle<ShaderInput>& handle);
                 
         /**
          * @brief   Destroys a shader program.
@@ -502,10 +502,10 @@ namespace Synesthesia3D
          *
          * @see CreateShaderProgram()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseShaderProgram(const Handle<ShaderProgram>& handle);
+                void                        ReleaseShaderProgram(const Handle<ShaderProgram>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseShaderProgram(Handle<ShaderProgram>& handle);
+                void                        ReleaseShaderProgram(Handle<ShaderProgram>& handle);
 
         /**
          * @brief   Destroys a texture.
@@ -514,10 +514,10 @@ namespace Synesthesia3D
          *
          * @see CreateTexture()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseTexture(const Handle<Texture>& handle);
+                void                        ReleaseTexture(const Handle<Texture>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseTexture(Handle<Texture>& handle);
+                void                        ReleaseTexture(Handle<Texture>& handle);
                 
         /**
          * @brief   Destroys a render target, together with its color and depth textures.
@@ -526,10 +526,10 @@ namespace Synesthesia3D
          *
          * @see CreateRenderTarget()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseRenderTarget(const Handle<RenderTarget>& handle);
+                void                        ReleaseRenderTarget(const Handle<RenderTarget>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseRenderTarget(Handle<RenderTarget>& handle);
+                void                        ReleaseRenderTarget(Handle<RenderTarget>& handle);
                 
         /**
          * @brief   Destroys a model.
@@ -540,10 +540,10 @@ namespace Synesthesia3D
          *
          * @see CreateModel()
          */
-                SYNESTHESIA3D_DLL           void            ReleaseModel(const Handle<Model>& handle);
+                void                        ReleaseModel(const Handle<Model>& handle);
 
         /** @overload */
-                SYNESTHESIA3D_DLL           void            ReleaseModel(Handle<Model>& handle);
+                void                        ReleaseModel(Handle<Model>& handle);
                 
     protected:
         

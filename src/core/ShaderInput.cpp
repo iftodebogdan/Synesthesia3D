@@ -537,7 +537,7 @@ const ShaderInputDesc& ShaderInput::GetInputDesc(const unsigned int handle) cons
     return m_pShaderProgram->m_arrInputDesc[handle];
 }
 
-inline void ShaderInput::SetStructArray(const unsigned int handle, const void* const data)
+void ShaderInput::SetStructArray(const unsigned int handle, const void* const data)
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];

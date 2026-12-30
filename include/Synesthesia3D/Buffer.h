@@ -15,27 +15,27 @@ namespace Synesthesia3D
         /**
          * @brief   Returns the number of elements (vertices, indices, pixels, etc.) in the buffer.
          */
-        SYNESTHESIA3D_DLL const unsigned int    GetElementCount() const;
+        const unsigned int  GetElementCount() const;
 
         /**
          * @brief   Returns the size, in bytes, of an element.
          */
-        SYNESTHESIA3D_DLL const unsigned int    GetElementSize() const;
+        const unsigned int  GetElementSize() const;
 
         /**
          * @brief   Returns the usage option of the buffer.
          */
-        SYNESTHESIA3D_DLL const BufferUsage     GetUsage() const;
+        const BufferUsage   GetUsage() const;
 
         /**
          * @brief   Returns the size, in bytes, of the entire buffer.
          */
-        SYNESTHESIA3D_DLL const unsigned int    GetSize() const;
+        const unsigned int  GetSize() const;
 
         /**
          * @brief   Returns a pointer to the beginning of the buffer.
          */
-        SYNESTHESIA3D_DLL       s3dByte*            GetData() const;
+        s3dByte*            GetData() const;
 
     protected:
 

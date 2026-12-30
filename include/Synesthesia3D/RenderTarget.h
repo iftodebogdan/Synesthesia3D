@@ -27,7 +27,7 @@ namespace Synesthesia3D
          *          can cause undefined behaviour. Make sure you always disable the <B>active</B> render target.
          *          In order to safely pop from the render target stack, use @ref GetActiveRenderTarget().
          */
-        virtual SYNESTHESIA3D_DLL           void        Enable();
+        virtual void                    Enable();
 
         /**
          * @brief   Disables rendering to this render target.
@@ -42,7 +42,7 @@ namespace Synesthesia3D
          *          can cause undefined behaviour. Make sure you always disable the <B>active</B> render target.
          *          In order to safely pop from the render target stack, use @ref GetActiveRenderTarget().
          */
-        virtual SYNESTHESIA3D_DLL           void        Disable();
+        virtual void                    Disable();
 
         /**
          * @brief   Copies the contents of the specified color buffer to a texture.
@@ -63,44 +63,44 @@ namespace Synesthesia3D
          * @param[in]       colorBufferIdx  The index of the render target's color buffer, for MRTs
          * @param[in,out]   texture         The texture in which the specified render target will be copied.
          */
-        virtual SYNESTHESIA3D_DLL           void        CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture) PURE_VIRTUAL;
+        virtual void                    CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture) PURE_VIRTUAL;
         
         /**
          * @brief   Creates the corresponding platform specific resource.
          * @note    Not really of much interest to the average user. Mainly used by the @ref ResourceManager or in the device reset flow.
          */
-        virtual SYNESTHESIA3D_DLL           void        Bind();
+        virtual void                    Bind();
         
         /**
          * @brief   Destroys the platform specific resource.
          * @note    Not really of much interest to the average user. Mainly used by the @ref ResourceManager or in the device reset flow.
          */
-        virtual SYNESTHESIA3D_DLL           void        Unbind();
+        virtual void                    Unbind();
 
         /**
          * @brief   Retrieves the number of color surfaces in this render target, as is the case with MRTs.
          */
-                SYNESTHESIA3D_DLL   const unsigned int  GetTargetCount() const;
+                const unsigned int      GetTargetCount() const;
 
         /**
          * @brief   Retrieves the pixel format of the color target.
          */
-                SYNESTHESIA3D_DLL   const PixelFormat   GetPixelFormat(const unsigned int colorBufferIdx = 0) const;
+                const PixelFormat       GetPixelFormat(const unsigned int colorBufferIdx = 0) const;
 
         /**
          * @brief   Retrieves the width of the render target.
          */
-                SYNESTHESIA3D_DLL   const unsigned int  GetWidth() const;
+                const unsigned int      GetWidth() const;
 
         /**
          * @brief   Retrieves the height of the render target.
          */
-                SYNESTHESIA3D_DLL   const unsigned int  GetHeight() const;
+                const unsigned int      GetHeight() const;
 
         /**
          * @brief   Retrieves the width and height of the render target.
          */
-                SYNESTHESIA3D_DLL   const gmtl::Vec2i   GetSize() const;
+                const gmtl::Vec2i       GetSize() const;
 
         /**
          * @brief   Retrieves the handle of the texture corresponding to the specified color buffer.
@@ -111,7 +111,7 @@ namespace Synesthesia3D
          *
          * @note    Use the @ref ResourceManager to retrieve a pointer to the texture.
          */
-                SYNESTHESIA3D_DLL   const Handle<Texture>   GetColorBuffer(const unsigned int colorBufferIdx = 0) const;
+                const Handle<Texture>   GetColorBuffer(const unsigned int colorBufferIdx = 0) const;
                 
         /**
          * @brief   Retrieves the handle of the texture corresponding to the depth buffer.
@@ -120,7 +120,7 @@ namespace Synesthesia3D
          *
          * @note    Use the @ref ResourceManager to retrieve a pointer to the texture.
          */
-                SYNESTHESIA3D_DLL   const Handle<Texture>   GetDepthBuffer() const;
+                const Handle<Texture>   GetDepthBuffer() const;
                 
         /**
          * @brief   Determines if the render target has mipmaps.
@@ -129,12 +129,12 @@ namespace Synesthesia3D
          *
          * @note    Use the @ref ResourceManager to retrieve a pointer to the texture.
          */
-                SYNESTHESIA3D_DLL       const bool      HasMipmaps() const;
+                const bool              HasMipmaps() const;
 
         /**
          * @brief   Determines if the render target has a depth buffer.
          */
-                SYNESTHESIA3D_DLL       const bool      HasDepthBuffer() const;
+                const bool              HasDepthBuffer() const;
 
         /**
          * @brief   Retrieves the currently active render target.
@@ -143,7 +143,7 @@ namespace Synesthesia3D
          *
          * @note    Returns nullptr if the current active render target is the back buffer.
          */
-        static  SYNESTHESIA3D_DLL       RenderTarget*   GetActiveRenderTarget();
+        static  RenderTarget*           GetActiveRenderTarget();
 
     protected:
 

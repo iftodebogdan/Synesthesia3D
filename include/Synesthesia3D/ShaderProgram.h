@@ -21,63 +21,63 @@ namespace Synesthesia3D
          *
          * @param[in]   shaderInput     Pointer to a @ref ShaderInput object matching this shader binary.
          */
-        virtual SYNESTHESIA3D_DLL void Enable(ShaderInput* const shaderInput);
+        virtual void                    Enable(ShaderInput* const shaderInput);
 
         /**
          * @brief   Binds the shader inputs and sets the shader to an active state.
          *
          * @param[in]   shaderInput     Reference to a @ref ShaderInput object matching this shader binary.
          */
-        virtual SYNESTHESIA3D_DLL void Enable(ShaderInput& shaderInput);
+        virtual void                    Enable(ShaderInput& shaderInput);
 
         /**
          * @brief   Sets the shader to an inactive state.
          */
-        virtual SYNESTHESIA3D_DLL void Disable();
+        virtual void                    Disable();
 
         /**
          * @brief   Invalidates the state of the constant tables on the GPU and uploads the updated data as provided via the @ref ShaderInput object
          *
          * @param[in]   shaderInput     Pointer to a @ref ShaderInput object matching this shader binary.
          */
-                SYNESTHESIA3D_DLL void CommitShaderInput(ShaderInput* const shaderInput);
+                void                    CommitShaderInput(ShaderInput* const shaderInput);
 
         /**
          * @brief   Invalidates the state of the constant tables on the GPU and uploads the updated data as provided via the @ref ShaderInput object
          *
          * @param[in]   shaderInput     Reference to a @ref ShaderInput object matching this shader binary.
          */
-                SYNESTHESIA3D_DLL void CommitShaderInput(ShaderInput& shaderInput);
+                void                    CommitShaderInput(ShaderInput& shaderInput);
 
         /**
          * @brief   Invalidates the state of the constant tables on the GPU and uploads the updated data as provided via the @ref ShaderInput object when calling @ref ShaderProgram::Enable()
          */
-                SYNESTHESIA3D_DLL void CommitShaderInput();
+                void                    CommitShaderInput();
 
         /**
          * @brief   Retrieves the constant table.
          */
-                SYNESTHESIA3D_DLL const std::vector<ShaderInputDesc> GetConstantTable();
+                const std::vector<ShaderInputDesc> GetConstantTable();
         
         /**
          * @brief   Retrieves the shader type.
          */
-                SYNESTHESIA3D_DLL const ShaderProgramType   GetProgramType() const;
+                const ShaderProgramType GetProgramType() const;
         
         /**
          * @brief   Retrieves the source file from which the shader was compiled.
          */
-                SYNESTHESIA3D_DLL const char* const GetFilePath() const;
+                const char* const       GetFilePath() const;
         
         /**
          * @brief   Retrieves the compilation errors.
          */
-                SYNESTHESIA3D_DLL const char* const GetCompilationErrors() const;
+                const char* const       GetCompilationErrors() const;
         
         /**
          * @brief   Retrieves the entry point function name.
          */
-                SYNESTHESIA3D_DLL const char* const GetEntryPoint() const;
+                const char* const       GetEntryPoint() const;
 
     protected:
         

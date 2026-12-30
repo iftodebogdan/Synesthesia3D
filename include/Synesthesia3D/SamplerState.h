@@ -22,7 +22,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetAnisotropy(const unsigned int slot, const unsigned int anisotropy);
+                const bool                  SetAnisotropy(const unsigned int slot, const unsigned int anisotropy);
 
         /**
          * @brief   Sets the mip LOD bias.
@@ -32,7 +32,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetMipLodBias(const unsigned int slot, const float lodBias);
+                const bool                  SetMipLodBias(const unsigned int slot, const float lodBias);
 
         /**
          * @brief   Sets the texture filtering type.
@@ -44,7 +44,7 @@ namespace Synesthesia3D
          *
          * @see     SamplerFilter
          */
-                SYNESTHESIA3D_DLL   const bool  SetFilter(const unsigned int slot, const SamplerFilter filter);
+                const bool                  SetFilter(const unsigned int slot, const SamplerFilter filter);
 
         /**
          * @brief   Sets the color of the border.
@@ -55,7 +55,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetBorderColor(const unsigned int slot, const gmtl::Vec4f& rgba);
+                const bool                  SetBorderColor(const unsigned int slot, const gmtl::Vec4f& rgba);
 
         /**
          * @brief   Sets the texture addressing mode on the U axis.
@@ -65,7 +65,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetAddressingModeU(const unsigned int slot, const SamplerAddressingMode samU);
+                const bool                  SetAddressingModeU(const unsigned int slot, const SamplerAddressingMode samU);
 
         /**
          * @brief   Sets the texture addressing mode on the V axis.
@@ -75,7 +75,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetAddressingModeV(const unsigned int slot, const SamplerAddressingMode samV);
+                const bool                  SetAddressingModeV(const unsigned int slot, const SamplerAddressingMode samV);
 
         /**
          * @brief   Sets the texture addressing mode on the W axis.
@@ -85,7 +85,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetAddressingModeW(const unsigned int slot, const SamplerAddressingMode samW);
+                const bool                  SetAddressingModeW(const unsigned int slot, const SamplerAddressingMode samW);
 
         /**
          * @brief   Sets the texture addressing mode.
@@ -95,7 +95,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetAddressingMode(const unsigned int slot, const SamplerAddressingMode samUVW);
+                const bool                  SetAddressingMode(const unsigned int slot, const SamplerAddressingMode samUVW);
 
         /**
          * @brief   Enables gamma correction when sampling from the texture.
@@ -107,7 +107,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                SYNESTHESIA3D_DLL   const bool  SetSRGBEnabled(const unsigned int slot, const bool enabled);
+                const bool                  SetSRGBEnabled(const unsigned int slot, const bool enabled);
 
 
 
@@ -118,7 +118,7 @@ namespace Synesthesia3D
          *
          * @return  The anisoptropy level for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const unsigned int          GetAnisotropy(const unsigned int slot) const;
+                const unsigned int          GetAnisotropy(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the mip LOD bias.
@@ -127,7 +127,7 @@ namespace Synesthesia3D
          *
          * @return  Mip LoD bias for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const float                 GetMipLodBias(const unsigned int slot) const;
+                const float                 GetMipLodBias(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture filtering type.
@@ -136,7 +136,7 @@ namespace Synesthesia3D
          *
          * @return  Filter type for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const SamplerFilter         GetFilter(const unsigned int slot) const;
+                const SamplerFilter         GetFilter(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the color of the border.
@@ -145,7 +145,7 @@ namespace Synesthesia3D
          *
          * @return  Border color for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const gmtl::Vec4f&          GetBorderColor(const unsigned int slot) const;
+                const gmtl::Vec4f&          GetBorderColor(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the U axis.
@@ -154,7 +154,7 @@ namespace Synesthesia3D
          *
          * @return  Sampler addressing mode on U axis for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const SamplerAddressingMode GetAddressingModeU(const unsigned int slot) const;
+                const SamplerAddressingMode GetAddressingModeU(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the V axis.
@@ -163,7 +163,7 @@ namespace Synesthesia3D
          *
          * @return  Sampler addressing mode on V axis for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const SamplerAddressingMode GetAddressingModeV(const unsigned int slot) const;
+                const SamplerAddressingMode GetAddressingModeV(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the W axis.
@@ -172,7 +172,7 @@ namespace Synesthesia3D
          *
          * @return  Sampler addressing mode on W axis for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const SamplerAddressingMode GetAddressingModeW(const unsigned int slot) const;
+                const SamplerAddressingMode GetAddressingModeW(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture addressing mode.
@@ -181,7 +181,7 @@ namespace Synesthesia3D
          *
          * @return  Sampler addressing mode for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const SamplerAddressingMode GetAddressingMode(const unsigned int slot) const;
+                const SamplerAddressingMode GetAddressingMode(const unsigned int slot) const;
 
         /**
          * @brief   Checks whether the texture is sRGB encoded.
@@ -190,13 +190,13 @@ namespace Synesthesia3D
          *
          * @return  sRGB for specified sampler slot.
          */
-                SYNESTHESIA3D_DLL   const bool                  GetSRGBEnabled(const unsigned int slot) const;
+                const bool                  GetSRGBEnabled(const unsigned int slot) const;
 
         /**
          * @brief   Reset the sampler states to their default values.
          * @note    Affects all @ref MAX_NUM_PSAMPLERS texture slots.
          */
-        virtual SYNESTHESIA3D_DLL       void    Reset();
+        virtual void                        Reset();
 
     protected:
 

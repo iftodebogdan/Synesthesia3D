@@ -70,8 +70,8 @@ namespace
     ////////////////////////////////////////
     // DXC (DXIL)
 
-    // dxcompiler.dll is loaded on first use, from the directory of the Synesthesia3D DLL (where the post-build step
-    // copies it), so that a different dxcompiler.dll on the search path can't be picked up instead
+    // dxcompiler.dll is loaded on first use, from the directory of the program (where the build copies it), so that a
+    // different dxcompiler.dll on the search path can't be picked up instead
     DxcCreateInstanceProc LoadDXC()
     {
         HMODULE thisModule = nullptr;

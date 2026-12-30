@@ -20,8 +20,8 @@ namespace Synesthesia
         }
     }
 
-    // The DLL for the tools, with nothing but the NULL backend. Applications always build the tools in Release, and a
-    // solution cannot build two configurations of the same project.
+    // Synesthesia3D for the tools, with nothing but the NULL backend. Applications always build the tools in Release,
+    // and a solution cannot build two configurations of the same project.
     [Sharpmake.Generate]
     public class Synesthesia3DForTools : Synesthesia3D
     {
@@ -32,14 +32,7 @@ namespace Synesthesia
         public override void ConfigureAll(Configuration conf, Target target)
         {
             base.ConfigureAll(conf, target);
-            conf.TargetFileSuffix = "";
             conf.SolutionFolder = "Tools";
-            if (AssetTool.IsForApplication)
-                conf.TargetPath = Folders.Tools;
-
-            // Whole program optimization would slow down every build after an edit
-            conf.Options.Add(Options.Vc.General.WholeProgramOptimization.Disable);
-            conf.Options.Add(Options.Vc.Linker.LinkTimeCodeGeneration.Default);
         }
     }
 

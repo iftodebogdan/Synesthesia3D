@@ -49,23 +49,23 @@ namespace Synesthesia3D
          *
          * @todo    Add support for multiple rendering contexts for multithreaded rendering.
          */
-        static  SYNESTHESIA3D_DLL       const Result    CreateInstance(API api, void* hWnd = nullptr, const RendererSettings& settings = RendererSettings());
+        static  const Result            CreateInstance(API api, void* hWnd = nullptr, const RendererSettings& settings = RendererSettings());
 
         /**
          * @brief   Destroys the current rendering context.
          */
-        static  SYNESTHESIA3D_DLL           void        DestroyInstance();
+        static  void                    DestroyInstance();
 
         /**
          * @brief   Retrieves the rendering context.
          */
-        static  SYNESTHESIA3D_DLL   Renderer* const     GetInstance();
+        static  Renderer* const         GetInstance();
 
         /**
          * @brief   Retrieves the API/platform of the current render context.
          */
-        static  SYNESTHESIA3D_DLL       const API       GetAPI();
-        static  SYNESTHESIA3D_DLL   const char* const   GetAPIName();
+        static  const API               GetAPI();
+        static  const char* const       GetAPIName();
 
         /**
          * @brief   Sets backbuffer size, window offset and fullscreen mode.
@@ -81,7 +81,7 @@ namespace Synesthesia3D
          * @note    The window offset parameter is useful when the user wants to display the backbuffer in a part of the window.
          * @note    When in fullscreen mode, the window offset parameter has no effect.
          */
-        virtual SYNESTHESIA3D_DLL       const bool      SetDisplayResolution(
+        virtual const bool              SetDisplayResolution(
             const gmtl::Vec2i size,
             const gmtl::Vec2i offset = gmtl::Vec2i(0, 0),
             const bool fullscreen = false,
@@ -91,32 +91,32 @@ namespace Synesthesia3D
         /**
          * @brief   Returns the size of the backbuffer.
          */
-        virtual SYNESTHESIA3D_DLL   const gmtl::Vec2i   GetDisplayResolution() const PURE_VIRTUAL;
+        virtual const gmtl::Vec2i       GetDisplayResolution() const PURE_VIRTUAL;
 
         /**
          * @brief   Returns the window offset.
          */
-        virtual SYNESTHESIA3D_DLL   const gmtl::Vec2i   GetDisplayOffset() const;
+        virtual const gmtl::Vec2i       GetDisplayOffset() const;
         
         /**
          * @brief   Checks VSync status
          */
-        virtual SYNESTHESIA3D_DLL       const bool      GetVSyncStatus() const PURE_VIRTUAL;
+        virtual const bool              GetVSyncStatus() const PURE_VIRTUAL;
 
         /**
          * @brief   Retrieves display refresh rate.
          */
-        virtual SYNESTHESIA3D_DLL   const unsigned int  GetDisplayRefreshRate() const PURE_VIRTUAL;
+        virtual const unsigned int      GetDisplayRefreshRate() const PURE_VIRTUAL;
 
         /**
          * @brief   Returns the backbuffer pixel format.
          */
-        virtual SYNESTHESIA3D_DLL   const PixelFormat   GetBackBufferFormat() const PURE_VIRTUAL;
+        virtual const PixelFormat       GetBackBufferFormat() const PURE_VIRTUAL;
 
         /**
          * @brief   Returns whether the application is in fullscreen mode.
          */
-        virtual SYNESTHESIA3D_DLL       const bool      IsFullscreen() const PURE_VIRTUAL;
+        virtual const bool              IsFullscreen() const PURE_VIRTUAL;
 
         /**
          * @brief   Validates the supplied backbuffer size, searching for the highest resolution lower than it.
@@ -131,7 +131,7 @@ namespace Synesthesia3D
          *
          * @see     GetDeviceCaps()
          */
-                SYNESTHESIA3D_DLL           void        ValidateDisplayResolution(gmtl::Vec2i& size, unsigned int& refreshRate) const;
+                void                    ValidateDisplayResolution(gmtl::Vec2i& size, unsigned int& refreshRate) const;
 
         /**
          * @brief   Sets viewport size and offset.
@@ -142,7 +142,7 @@ namespace Synesthesia3D
          * @note    This function differs from @ref SetDisplayResolution() since the viewport transformation is
          *          applied when the geometry in clip space is converted to pixel coordinates (screen space).
          */
-        virtual SYNESTHESIA3D_DLL           void        SetViewport(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
+        virtual void                    SetViewport(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
 
         /**
          * @brief   Begins a new frame.
@@ -156,7 +156,7 @@ namespace Synesthesia3D
          *          Instead, periodically call @ref BeginFrame() until it succeeds.
          *          Then call @ref SetDisplayResolution() again, because a new device starts in windowed mode.
          */
-        virtual SYNESTHESIA3D_DLL       const bool      BeginFrame();
+        virtual const bool              BeginFrame();
 
         /**
          * @brief   Ends the current frame.
@@ -164,7 +164,7 @@ namespace Synesthesia3D
          * @details An application must call @ref BeginFrame() before performing any rendering and must call
          *          @ref EndFrame() when rendering is complete and before calling @ref BeginFrame() again.
          */
-        virtual SYNESTHESIA3D_DLL           void        EndFrame();
+        virtual void                    EndFrame();
 
         /**
          * @brief   Presents the contents of the backbuffer to the display.
@@ -172,7 +172,7 @@ namespace Synesthesia3D
          * @note    @ref SwapBuffers() must be called after @ref EndFrame() and before @ref BeginFrame().
          *          It will also apply the window offset set by @ref SetDisplayResolution() if the application is in windowed mode.
          */
-        virtual SYNESTHESIA3D_DLL           void        SwapBuffers();
+        virtual void                    SwapBuffers();
 
         /**
          * @brief   Clears the currently set render target(s) / stencil buffer / depth buffer.
@@ -181,7 +181,7 @@ namespace Synesthesia3D
          * @param[in]   z           Value for clearing depth buffer.
          * @param[in]   stencil     Value for clearing stencil buffer.
          */
-        virtual SYNESTHESIA3D_DLL           void        Clear(const gmtl::Vec4f rgba, const float z, const unsigned int stencil) PURE_VIRTUAL;
+        virtual void                    Clear(const gmtl::Vec4f rgba, const float z, const unsigned int stencil) PURE_VIRTUAL;
 
         /**
          * @brief   Renders the specified vertex buffer - index buffer pair.
@@ -194,44 +194,44 @@ namespace Synesthesia3D
          * @param[in]   vtxCount    Number of vertices used during this call. The first vertex is located at vtxOffset
          * @param[in]   idxOffset   Index of the first index to use when accesssing the vertex buffer.
          */
-        virtual SYNESTHESIA3D_DLL           void        DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0);
+        virtual void                    DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0);
 
         /**
          * @brief   Retrieves a pointer to the resource manager.
          */
-                SYNESTHESIA3D_DLL   ResourceManager* const  GetResourceManager() const;
+                ResourceManager* const  GetResourceManager() const;
 
         /**
          * @brief   Retrieves a pointer to the render state manager.
          */
-                SYNESTHESIA3D_DLL   RenderState* const      GetRenderStateManager() const;
+                RenderState* const      GetRenderStateManager() const;
 
         /**
          * @brief   Retrieves a pointer to the texture sampler state manager.
          */
-                SYNESTHESIA3D_DLL   SamplerState* const     GetSamplerStateManager() const;
+                SamplerState* const     GetSamplerStateManager() const;
 
         /**
          * @brief   Retrieves a pointer to the profiler, which allows for managing profile markers.
          */
-                SYNESTHESIA3D_DLL   Profiler* const         GetProfiler() const;
+                Profiler* const         GetProfiler() const;
 
         /**
          * @brief   Retrieves the device's capabilities.
          */
-                SYNESTHESIA3D_DLL   const DeviceCaps&       GetDeviceCaps() const;
+                const DeviceCaps&       GetDeviceCaps() const;
 
-                SYNESTHESIA3D_DLL   const DeviceState       GetDeviceState() const;
-                SYNESTHESIA3D_DLL           void            SetDeviceState(const DeviceState deviceState);
+                const DeviceState       GetDeviceState() const;
+                void                    SetDeviceState(const DeviceState deviceState);
 
         /**
          * @brief   Get text corresponding to enum value
          */
-                SYNESTHESIA3D_DLL   static const char*      GetEnumString(PixelFormat val);
-                SYNESTHESIA3D_DLL   static const char*      GetEnumString(TextureType val);
-                SYNESTHESIA3D_DLL   static const char*      GetEnumString(SamplerFilter val);
-                SYNESTHESIA3D_DLL   static const char*      GetEnumString(SamplerAddressingMode val);
-                SYNESTHESIA3D_DLL   static const char*      GetEnumString(CubeFace val);
+                static const char*      GetEnumString(PixelFormat val);
+                static const char*      GetEnumString(TextureType val);
+                static const char*      GetEnumString(SamplerFilter val);
+                static const char*      GetEnumString(SamplerAddressingMode val);
+                static const char*      GetEnumString(CubeFace val);
 
     protected:
 

@@ -21,7 +21,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref ShaderInput::GetInputHandleByName().
          * @param[in]   texture Texture handle obtained from @ref ResourceManager::CreateTexture(), or an empty one for no texture.
          */
-        SYNESTHESIA3D_DLL void  SetTexture(const unsigned int handle, const Handle<Texture> texture);
+        void                        SetTexture(const unsigned int handle, const Handle<Texture> texture);
         
         /**
          * @brief   Sets a bool array using a shader constant handle.
@@ -29,7 +29,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of bool values.
          */
-        SYNESTHESIA3D_DLL void  SetBoolArray(const unsigned int handle, const bool* const data);
+        void                        SetBoolArray(const unsigned int handle, const bool* const data);
         
         /**
          * @brief   Sets a bool2 array using a shader constant handle.
@@ -37,7 +37,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of bool2 values.
          */
-        SYNESTHESIA3D_DLL void  SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 2>* const data);
+        void                        SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 2>* const data);
         
         /**
          * @brief   Sets a bool3 array using a shader constant handle.
@@ -45,7 +45,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of bool3 values.
          */
-        SYNESTHESIA3D_DLL void  SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 3>* const data);
+        void                        SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 3>* const data);
         
         /**
          * @brief   Sets a bool4 array using a shader constant handle.
@@ -53,7 +53,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of bool4 values.
          */
-        SYNESTHESIA3D_DLL void  SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 4>* const data);
+        void                        SetBoolArray(const unsigned int handle, const gmtl::Vec<bool, 4>* const data);
         
         /**
          * @brief   Sets a bool value using a shader constant handle.
@@ -61,7 +61,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Bool value.
          */
-        SYNESTHESIA3D_DLL void  SetBool(const unsigned int handle, const bool data);
+        void                        SetBool(const unsigned int handle, const bool data);
         
         /**
          * @brief   Sets a bool2 value using a shader constant handle.
@@ -69,7 +69,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Bool2 value.
          */
-        SYNESTHESIA3D_DLL void  SetBool2(const unsigned int handle, const gmtl::Vec<bool, 2> data);
+        void                        SetBool2(const unsigned int handle, const gmtl::Vec<bool, 2> data);
         
         /**
          * @brief   Sets a bool3 value using a shader constant handle.
@@ -77,7 +77,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Bool3 value.
          */
-        SYNESTHESIA3D_DLL void  SetBool3(const unsigned int handle, const gmtl::Vec<bool, 3> data);
+        void                        SetBool3(const unsigned int handle, const gmtl::Vec<bool, 3> data);
         
         /**
          * @brief   Sets a bool4 value using a shader constant handle.
@@ -85,7 +85,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Bool4 value.
          */
-        SYNESTHESIA3D_DLL void  SetBool4(const unsigned int handle, const gmtl::Vec<bool, 4> data);
+        void                        SetBool4(const unsigned int handle, const gmtl::Vec<bool, 4> data);
         ///////////////////////////////////////////////////
         
         /**
@@ -94,7 +94,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of float values.
          */
-        SYNESTHESIA3D_DLL void  SetFloatArray(const unsigned int handle, const float* const data);
+        void                        SetFloatArray(const unsigned int handle, const float* const data);
 
         /**
          * @brief   Sets a float2 array using a shader constant handle.
@@ -102,7 +102,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of float2 values.
          */
-        SYNESTHESIA3D_DLL void  SetFloatArray(const unsigned int handle, const gmtl::Vec2f* const data);
+        void                        SetFloatArray(const unsigned int handle, const gmtl::Vec2f* const data);
         
         /**
          * @brief   Sets a float3 array using a shader constant handle.
@@ -110,7 +110,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of float3 values.
          */
-        SYNESTHESIA3D_DLL void  SetFloatArray(const unsigned int handle, const gmtl::Vec3f* const data);
+        void                        SetFloatArray(const unsigned int handle, const gmtl::Vec3f* const data);
         
         /**
          * @brief   Sets a float4 array using a shader constant handle.
@@ -118,7 +118,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of float4 values.
          */
-        SYNESTHESIA3D_DLL void  SetFloatArray(const unsigned int handle, const gmtl::Vec4f* const data);
+        void                        SetFloatArray(const unsigned int handle, const gmtl::Vec4f* const data);
         
         /**
          * @brief   Sets a float value using a shader constant handle.
@@ -126,7 +126,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Float value.
          */
-        SYNESTHESIA3D_DLL void  SetFloat(const unsigned int handle, const float data);
+        void                        SetFloat(const unsigned int handle, const float data);
         
         /**
          * @brief   Sets a float2 value using a shader constant handle.
@@ -134,7 +134,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Float2 value.
          */
-        SYNESTHESIA3D_DLL void  SetFloat2(const unsigned int handle, const gmtl::Vec2f data);
+        void                        SetFloat2(const unsigned int handle, const gmtl::Vec2f data);
         
         /**
          * @brief   Sets a float3 value using a shader constant handle.
@@ -142,7 +142,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Float3 value.
          */
-        SYNESTHESIA3D_DLL void  SetFloat3(const unsigned int handle, const gmtl::Vec3f data);
+        void                        SetFloat3(const unsigned int handle, const gmtl::Vec3f data);
         
         /**
          * @brief   Sets a float4 value using a shader constant handle.
@@ -150,7 +150,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Float4 value.
          */
-        SYNESTHESIA3D_DLL void  SetFloat4(const unsigned int handle, const gmtl::Vec4f data);
+        void                        SetFloat4(const unsigned int handle, const gmtl::Vec4f data);
         ////////////////////////////////////////////////////
         
         /**
@@ -159,7 +159,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of integer values.
          */
-        SYNESTHESIA3D_DLL void  SetIntArray(const unsigned int handle, const int* const data);
+        void                        SetIntArray(const unsigned int handle, const int* const data);
         
         /**
          * @brief   Sets an integer2 array using a shader constant handle.
@@ -167,7 +167,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of integer2 values.
          */
-        SYNESTHESIA3D_DLL void  SetIntArray(const unsigned int handle, const gmtl::Vec2i* const data);
+        void                        SetIntArray(const unsigned int handle, const gmtl::Vec2i* const data);
         
         /**
          * @brief   Sets an integer3 array using a shader constant handle.
@@ -175,7 +175,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of integer3 values.
          */
-        SYNESTHESIA3D_DLL void  SetIntArray(const unsigned int handle, const gmtl::Vec3i* const data);
+        void                        SetIntArray(const unsigned int handle, const gmtl::Vec3i* const data);
         
         /**
          * @brief   Sets an integer4 array using a shader constant handle.
@@ -183,7 +183,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Pointer to an array of integer4 values.
          */
-        SYNESTHESIA3D_DLL void  SetIntArray(const unsigned int handle, const gmtl::Vec4i* const data);
+        void                        SetIntArray(const unsigned int handle, const gmtl::Vec4i* const data);
         
         /**
          * @brief   Sets an integer value using a shader constant handle.
@@ -191,7 +191,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Integer value.
          */
-        SYNESTHESIA3D_DLL void  SetInt(const unsigned int handle, const int data);
+        void                        SetInt(const unsigned int handle, const int data);
         
         /**
          * @brief   Sets an integer2 value using a shader constant handle.
@@ -199,7 +199,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Integer2 value.
          */
-        SYNESTHESIA3D_DLL void  SetInt2(const unsigned int handle, const gmtl::Vec2i data);
+        void                        SetInt2(const unsigned int handle, const gmtl::Vec2i data);
         
         /**
          * @brief   Sets an integer3 value using a shader constant handle.
@@ -207,7 +207,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Integer3 value.
          */
-        SYNESTHESIA3D_DLL void  SetInt3(const unsigned int handle, const gmtl::Vec3i data);
+        void                        SetInt3(const unsigned int handle, const gmtl::Vec3i data);
         
         /**
          * @brief   Sets an integer4 value using a shader constant handle.
@@ -215,7 +215,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    Integer4 value.
          */
-        SYNESTHESIA3D_DLL void  SetInt4(const unsigned int handle, const gmtl::Vec4i data);
+        void                        SetInt4(const unsigned int handle, const gmtl::Vec4i data);
         /////////////////////////////////////////////////////
         
         /**
@@ -261,7 +261,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    3x3 matrix of floats.
          */
-        SYNESTHESIA3D_DLL void  SetMatrix3x3(const unsigned int handle, const gmtl::Matrix33f data);
+        void                        SetMatrix3x3(const unsigned int handle, const gmtl::Matrix33f data);
         
         /**
          * @brief   Sets a 4x4 matrix of floats using a shader constant handle.
@@ -269,7 +269,7 @@ namespace Synesthesia3D
          * @param[in]   handle  Handle for the shader constant obtained from @ref GetInputHandleByName().
          * @param[in]   data    4x4 matrix of floats.
          */
-        SYNESTHESIA3D_DLL void  SetMatrix4x4(const unsigned int handle, const gmtl::Matrix44f data);
+        void                        SetMatrix4x4(const unsigned int handle, const gmtl::Matrix44f data);
         //////////////////////////////////////////////////////////////////
 
         /**
@@ -299,7 +299,7 @@ namespace Synesthesia3D
          *
          * @note This can be used with a generic buffer when you don't have type information (e.g. received a void pointer to an already populated struct from external code and passing it on)
          */
-        SYNESTHESIA3D_DLL void    SetStructArray(const unsigned int handle, const void* const data);
+        void                        SetStructArray(const unsigned int handle, const void* const data);
         //////////////////////////////////////////////////////////////////
 
         /**
@@ -309,7 +309,7 @@ namespace Synesthesia3D
          *
          * @return  Texture bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL Texture* const        GetTexture(const unsigned int handle) const;
+        Texture* const              GetTexture(const unsigned int handle) const;
         
         /**
          * @brief   Retrieves the bool value that is set in the shader constant corresponding to the supplied handle.
@@ -319,7 +319,7 @@ namespace Synesthesia3D
          *
          * @return  Bool value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const bool                GetBool(const unsigned int handle, const unsigned int idx = 0) const;
+        const bool                  GetBool(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the bool2 value that is set in the shader constant corresponding to the supplied handle.
@@ -329,7 +329,7 @@ namespace Synesthesia3D
          *
          * @return  Bool2 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec<bool, 2>  GetBool2(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec<bool, 2>    GetBool2(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the bool3 value that is set in the shader constant corresponding to the supplied handle.
@@ -339,7 +339,7 @@ namespace Synesthesia3D
          *
          * @return  Bool3 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec<bool, 3>  GetBool3(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec<bool, 3>    GetBool3(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the bool4 value that is set in the shader constant corresponding to the supplied handle.
@@ -349,7 +349,7 @@ namespace Synesthesia3D
          *
          * @return  Bool4 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec<bool, 4>  GetBool4(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec<bool, 4>    GetBool4(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the float value that is set in the shader constant corresponding to the supplied handle.
@@ -359,7 +359,7 @@ namespace Synesthesia3D
          *
          * @return  Float value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const float       GetFloat(const unsigned int handle, const unsigned int idx = 0) const;
+        const float                 GetFloat(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the float2 value that is set in the shader constant corresponding to the supplied handle.
@@ -369,7 +369,7 @@ namespace Synesthesia3D
          *
          * @return  Float2 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec2f GetFloat2(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec2f           GetFloat2(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the float3 value that is set in the shader constant corresponding to the supplied handle.
@@ -379,7 +379,7 @@ namespace Synesthesia3D
          *
          * @return  Float3 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec3f GetFloat3(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec3f           GetFloat3(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the float4 value that is set in the shader constant corresponding to the supplied handle.
@@ -389,7 +389,7 @@ namespace Synesthesia3D
          *
          * @return  Float4 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec4f GetFloat4(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec4f           GetFloat4(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the integer value that is set in the shader constant corresponding to the supplied handle.
@@ -399,7 +399,7 @@ namespace Synesthesia3D
          *
          * @return  Int value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const int         GetInt(const unsigned int handle, const unsigned int idx = 0) const;
+        const int                   GetInt(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the integer2 value that is set in the shader constant corresponding to the supplied handle.
@@ -409,7 +409,7 @@ namespace Synesthesia3D
          *
          * @return  Int2 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec2i GetInt2(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec2i           GetInt2(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the integer3 value that is set in the shader constant corresponding to the supplied handle.
@@ -419,7 +419,7 @@ namespace Synesthesia3D
          *
          * @return  Int3 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec3i GetInt3(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec3i           GetInt3(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the integer4 value that is set in the shader constant corresponding to the supplied handle.
@@ -429,7 +429,7 @@ namespace Synesthesia3D
          *
          * @return  Int4 value bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Vec4i GetInt4(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Vec4i           GetInt4(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the matrix with ROWS rows and COLS columns that is set in the shader constant corresponding to the supplied handle.
@@ -461,7 +461,7 @@ namespace Synesthesia3D
          *
          * @return  3x3 matrix of float values bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Matrix33f     GetMatrix3x3(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Matrix33f       GetMatrix3x3(const unsigned int handle, const unsigned int idx = 0) const;
         
         /**
          * @brief   Retrieves the 4x4 matrix of floats with ROWS rows and COLS columns that is set in the shader constant corresponding to the supplied handle.
@@ -471,7 +471,7 @@ namespace Synesthesia3D
          *
          * @return  4x4 matrix of float values bound to specified shader input handle.
          */
-        SYNESTHESIA3D_DLL const gmtl::Matrix44f     GetMatrix4x4(const unsigned int handle, const unsigned int idx = 0) const;
+        const gmtl::Matrix44f       GetMatrix4x4(const unsigned int handle, const unsigned int idx = 0) const;
 
         /**
          * @brief   Retrieves the structure that is set in the shader constant corresponding to the supplied handle.
@@ -489,7 +489,7 @@ namespace Synesthesia3D
          *
          * @return  Number of shader inputs.
          */
-        SYNESTHESIA3D_DLL const unsigned int        GetInputCount() const;
+        const unsigned int          GetInputCount() const;
         
         /**
          * @brief   Retrieves the handle of the shader constant which matches the supplied name.
@@ -499,7 +499,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        SYNESTHESIA3D_DLL const bool                GetInputHandleByName(const char* const inputName, unsigned int& inputHandle) const;
+        const bool                  GetInputHandleByName(const char* const inputName, unsigned int& inputHandle) const;
         
         /**
          * @brief   Retrieves the handle of the shader constant which matches the supplied name hash.
@@ -510,7 +510,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        SYNESTHESIA3D_DLL const bool                GetInputHandleByNameHash(const unsigned int inputNameHash, unsigned int& inputHandle) const;
+        const bool                  GetInputHandleByNameHash(const unsigned int inputNameHash, unsigned int& inputHandle) const;
 
         /**
          * @brief   Retrieves a detailed description of a shader constant.
@@ -519,7 +519,7 @@ namespace Synesthesia3D
          *
          * @return  Description of shader inputs.
          */
-        SYNESTHESIA3D_DLL const ShaderInputDesc&    GetInputDesc(const unsigned int handle) const;
+        const ShaderInputDesc&      GetInputDesc(const unsigned int handle) const;
         //////////////////////////////////////////////////////////////////
 
         /**
@@ -527,7 +527,7 @@ namespace Synesthesia3D
          *
          * @return  Pointer to the @ref ShaderProgram corresponding to this @ref ShaderInput object
          */
-        SYNESTHESIA3D_DLL ShaderProgram* const      GetAssociatedShaderProgram() const;
+        ShaderProgram* const        GetAssociatedShaderProgram() const;
 
     protected:
         

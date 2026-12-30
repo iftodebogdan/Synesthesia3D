@@ -19,7 +19,7 @@ namespace Synesthesia3D
          * @param[in]   type        The data type of the attribute.
          * @param[in]   semanticIdx The attribute's semantic index. For example, there can be multiple @ref VAS_TEXCOORD attributes, but they must have different indices.
          */
-                SYNESTHESIA3D_DLL           void                Initialize(const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx, ...);
+                void                            Initialize(const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx, ...);
 
         /**
          * @brief   Sets a single attribute's properties.
@@ -31,7 +31,7 @@ namespace Synesthesia3D
          * @param[in]   type        The data type of the attribute.
          * @param[in]   semanticIdx The attribute's semantic index. For example, there can be multiple @ref VAS_TEXCOORD attributes, but they must have different indices.
          */
-                SYNESTHESIA3D_DLL           void                SetAttribute(const unsigned int attrIdx, const unsigned int offset, const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx);
+                void                            SetAttribute(const unsigned int attrIdx, const unsigned int offset, const VertexAttributeSemantic semantic, const VertexAttributeType type, const unsigned int semanticIdx);
 
         /**
          * @brief   Sets the vertex format stride.
@@ -39,42 +39,42 @@ namespace Synesthesia3D
          *
          * @param[in]   stride      The stride of the vertex format.
          */
-                SYNESTHESIA3D_DLL           void                SetStride(const unsigned int stride);
+                void                            SetStride(const unsigned int stride);
 
         /**
          * @brief   Calculates the correct vertex format stride based on the current attribute configuration.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int        CalculateStride() const;
+                const unsigned int              CalculateStride() const;
 
         /**
          * @brief   Retrives the number of attributes contained in this vertex format object.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int        GetAttributeCount() const;
+                const unsigned int              GetAttributeCount() const;
 
         /**
          * @brief   Retrieves the offset, in bytes, in the vertex format buffer of the attribute with the specified index.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int        GetOffset(const unsigned int attrIdx) const;
+                const unsigned int              GetOffset(const unsigned int attrIdx) const;
 
         /**
          * @brief   Retrieves the data type of the attribute with the specified index.
          */
-                SYNESTHESIA3D_DLL const VertexAttributeType     GetAttributeType(const unsigned int attrIdx) const;
+                const VertexAttributeType       GetAttributeType(const unsigned int attrIdx) const;
 
         /**
          * @brief   Retrieves the semantic of the attribute with the specified index.
          */
-                SYNESTHESIA3D_DLL const VertexAttributeSemantic GetAttributeSemantic(const unsigned int attrIdx) const;
+                const VertexAttributeSemantic   GetAttributeSemantic(const unsigned int attrIdx) const;
 
         /**
          * @brief   Retrieves the semantic index of the attributes with the specified index.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int        GetSemanticIndex(const unsigned int attrIdx) const;
+                const unsigned int              GetSemanticIndex(const unsigned int attrIdx) const;
 
         /**
          * @brief   Retrieves the vertex format's stride.
          */
-                SYNESTHESIA3D_DLL   const   unsigned int        GetStride() const;
+                const unsigned int              GetStride() const;
 
         /**
          * @brief   Retrieves the size of a specified attribute type.
@@ -83,7 +83,7 @@ namespace Synesthesia3D
          *
          * @return  The size of the specified attribute type.
          */
-        static  SYNESTHESIA3D_DLL   const   unsigned int        GetAttributeTypeSize(const VertexAttributeType type);
+        static  const unsigned int              GetAttributeTypeSize(const VertexAttributeType type);
 
 
 
@@ -91,28 +91,28 @@ namespace Synesthesia3D
          * @brief   Binds the vertex format object.
          * @note    Vertex format object are automatically bound by their respective vertex buffer objects.
          */
-        virtual SYNESTHESIA3D_DLL void  Enable() PURE_VIRTUAL;
+        virtual void                            Enable() PURE_VIRTUAL;
 
         /**
          * @brief   Unbinds the vertex format object.
          */
-        virtual SYNESTHESIA3D_DLL void  Disable() PURE_VIRTUAL;
+        virtual void                            Disable() PURE_VIRTUAL;
 
         /**
          * @brief   Updates the vertex format object with the changes made.
          * @note    Unlike other buffer types, vertex formats do not have a lock-unlock mechanic.
          */
-        virtual SYNESTHESIA3D_DLL void  Update() PURE_VIRTUAL;
+        virtual void                            Update() PURE_VIRTUAL;
 
         /**
          * @brief   Creates a corresponding platform specific resource.
          */
-        virtual SYNESTHESIA3D_DLL void  Bind() PURE_VIRTUAL;
+        virtual void                            Bind() PURE_VIRTUAL;
 
         /**
          * @brief   Destroys the platform specific resource.
          */
-        virtual SYNESTHESIA3D_DLL void  Unbind() PURE_VIRTUAL;
+        virtual void                            Unbind() PURE_VIRTUAL;
 
     protected:
 

@@ -29,7 +29,7 @@ Synesthesia3D's structure, contracts and pitfalls, so that a change can start he
 
 ## 2. Overview
 
-Synesthesia3D is a small C++ graphics layer, built as a Windows DLL. It runs on **Direct3D 12, Direct3D 11 and Vulkan**, through NVIDIA's [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), and on **Direct3D 9**, whose concepts still shape its API. It is licensed under the GPL, version 3 or later.
+Synesthesia3D is a small C++ graphics layer for Windows, built as a static library. It runs on **Direct3D 12, Direct3D 11 and Vulkan**, through NVIDIA's [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), and on **Direct3D 9**, whose concepts still shape its API. It is licensed under the GPL, version 3 or later.
 
 It provides a thin abstraction over the graphics API:
 
@@ -63,25 +63,24 @@ src/backends/nvrhi/           Direct3D 11, 12 and Vulkan
 src/backends/d3d9/            Direct3D 9 and 9On12
 src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
-src/                          DLL entry point, precompiled header
+src/                          precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl
 external/vcpkg-ports/         vcpkg recipes of our own: NVRHI
 tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
-.github/workflows/            builds the DLL and the tools for every pull request on GitHub, and merges it
+.github/workflows/            builds the library and the tools for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 
-At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs`, which is the solution of this repository, and `vcpkg.json` with the libraries of the DLL.
+At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs`, which is the solution of this repository, and `vcpkg.json` with the libraries it needs itself.
 
 ### The boundary
 
 - Consumers get `include/` and `external/gmtl/include` only, and write `#include <Synesthesia3D/Renderer.h>`.
 - A public header may include only other public headers, GMTL and the standard library. `src/` headers are private.
-- Exported symbols carry `SYNESTHESIA3D_DLL` (`Export.h`): `dllexport` while the DLL builds (`SYNESTHESIA3D_EXPORTS`), `dllimport` for consumers.
-- STL types cross the DLL boundary, so Synesthesia3D and its consumers must be built with the same toolset, configuration and runtime.
-- Public headers write GMTL names in full (`gmtl::Vec4f`) and contain no using-directives. The sources of the DLL and the tools get `using namespace gmtl;` from their precompiled headers.
+- Synesthesia3D and its consumers must be built with the same toolset, configuration and runtime, like any static library.
+- Public headers write GMTL names in full (`gmtl::Vec4f`) and contain no using-directives. The sources of Synesthesia3D and the tools get `using namespace gmtl;` from their precompiled headers.
 
 ### Public headers
 
@@ -102,7 +101,6 @@ At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs`, which is the 
 | `RenderState.h` | `RenderState` | `src/core/RenderState.cpp` |
 | `SamplerState.h` | `SamplerState` | `src/core/SamplerState.cpp` |
 | `Profiler.h` | `Profiler`, profiler macros | `src/core/Profiler.cpp` |
-| `Export.h` | `SYNESTHESIA3D_DLL` | - |
 
 Public utilities are in section 11.
 
@@ -127,7 +125,7 @@ In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `
 
 ## 4. Build
 
-`generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug` and `Release`. The project of the DLL also has `Profile`, for applications, and GitHub builds that too. Everything is built for 64-bit Windows 10 or newer, because the C++ runtime of Visual Studio 2026 does not support older versions.
+`generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug` and `Release`. The project of the library also has `Profile`, for applications, and GitHub builds that too. Everything is built for 64-bit Windows 10 or newer, because the C++ runtime of Visual Studio 2026 does not support older versions.
 
 ```text
 generate.bat
@@ -140,7 +138,7 @@ It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the pro
 |---|---|
 | `Synesthesia3DSolution.sharpmake.cs` | the solution of this repository. Consumers do not include it |
 | `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `VcpkgLibraries`, `BuildStep` |
-| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL, with the list of its backends, and `ShaderBuildStep`, which compiles a shader of an application for every graphics API, to find errors early |
+| `sharpmake/Synesthesia3D.sharpmake.cs` | the library, with the list of its backends, and `ShaderBuildStep`, which compiles a shader of an application for every graphics API, to find errors early |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
@@ -148,8 +146,8 @@ A project takes every source file in its folders. **Run `generate.bat` again aft
 
 | Output | Path |
 |---|---|
-| the DLL (`Synesthesia3D_<Configuration>.dll`) and the tools | `build/bin/<configuration>/` |
-| intermediates | `build/obj/<configuration>/<project>/` |
+| programs, and the DLLs of DXC | `build/bin/<configuration>/` |
+| static libraries and intermediates | `build/obj/<configuration>/<project>/` |
 | projects | `build/projects/` |
 | libraries from vcpkg | `build/libraries/` |
 
@@ -167,23 +165,23 @@ Things to know about Sharpmake:
 | | Debug | Profile | Release |
 |---|---|---|---|
 | defines | `_DEBUG`, `D3D_DEBUG_INFO` | `_PROFILE`, `NDEBUG` | `NDEBUG` |
-| optimisation | off | on, whole program | on, whole program |
+| optimisation | off | on | on |
 | extra libraries | `dxerr.lib`, `dbghelp.lib` | - | - |
 | lists leaked memory at exit | yes | no | no |
 | profile markers | yes | yes | no |
 
-All configurations define `SYNESTHESIA3D_EXPORTS` and use C++17 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. D3DX is loaded on demand (`DelayLoadDLLs`).
+All configurations use C++17 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. Whole program optimization is off, because it would slow down linking every application.
 
 Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`, and the one of the libraries from vcpkg.
 
-Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`.
+Every `.cpp` uses the precompiled header `src/stdafx.h`.
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of the DLL: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
-- DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to the DLL and to every program, and `ShaderCompilerNVRHI` loads them from there.
+- DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to every program, and `ShaderCompilerNVRHI` loads them from there.
 - **NVRHI is built with a recipe of our own**, `external/vcpkg-ports/nvrhi` (vcpkg calls recipes "ports"). Like vcpkg's own ones, it only says where to download the source and how to build it. It takes a certain commit of [NVIDIA's repository](https://github.com/NVIDIA-RTX/NVRHI), because later ones have dropped Direct3D 11, and patches it, see [Device loss](#device-loss-and-display-modes-nvrhi). `configuration` in `vcpkg.json` names the folder. Any other library can get a recipe there as well, for a patch or a fork.
 - `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
 - **To update a library**, change its version and run `generate.bat`. If it says that it does not know the version, use a newer commit as the baseline.
@@ -199,11 +197,11 @@ These are in the repository instead:
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 
-At run time, Direct3D 9 also needs the DirectX End-User Runtimes (June 2010) for D3DX. The other APIs do not, because `RendererD3D9` loads the DLL when it is created.
+At run time, Direct3D 9 also needs the DirectX End-User Runtimes (June 2010) for D3DX. The other APIs do not, because `RendererD3D9` loads the DLL when it is created. For that, a program needs the linker option that `Synesthesia3D.ConfigureProgram()` sets. Without it, Windows wants the DLL as soon as the program starts.
 
 ### Consuming Synesthesia3D
 
-A consumer with Sharpmake includes `sharpmake/Synesthesia3D.sharpmake.cs` in its script. A dependency then brings the include paths and the import library:
+A consumer with Sharpmake includes `sharpmake/Synesthesia3D.sharpmake.cs` in its script. A dependency then brings the include paths and all libraries:
 
 ```cs
 [Sharpmake.Generate]
@@ -218,18 +216,18 @@ public class MyApplication : CommonProject
         base.ConfigureAll(conf, target);
         conf.Output = Configuration.OutputType.Exe;
         conf.AddPrivateDependency<Synesthesia3D>(target);
+        Synesthesia3D.ConfigureProgram(conf);
     }
 }
 ```
 
-`Synesthesia3DSolution.sharpmake.cs` shows the rest: a solution, and a `SharpmakeMain()` that sets `Folders.Root`. A project that derives from `CommonProject` ends up in the same folder as the DLL, so nothing has to be copied.
+`Synesthesia3DSolution.sharpmake.cs` shows the rest: a solution, and a `SharpmakeMain()` that sets `Folders.Root`. The DLLs of DXC are copied next to the program.
 
 ### Preprocessor switches
 
 | Macro | Set in | Effect |
 |---|---|---|
-| `SYNESTHESIA3D_EXPORTS` | the DLL's project | export instead of import |
-| `ENABLE_D3D9`, `ENABLE_D3D9_ON_12`, `ENABLE_NVRHI_D3D11`, `ENABLE_NVRHI_D3D12`, `ENABLE_NVRHI_VULKAN` | `Synesthesia3D.sharpmake.cs`, from the list of backends | the DLL contains this backend |
+| `ENABLE_D3D9`, `ENABLE_D3D9_ON_12`, `ENABLE_NVRHI_D3D11`, `ENABLE_NVRHI_D3D12`, `ENABLE_NVRHI_VULKAN` | `Synesthesia3D.sharpmake.cs`, from the list of backends | the library contains this backend |
 | `ENABLE_PROFILE_MARKERS` | `Profiler.h`, from `_DEBUG` / `_PROFILE` | profiler macros |
 
 ### API documentation
@@ -638,7 +636,7 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 
 `Debug.h` also defines `assert` as a no-op if nothing else has defined it.
 
-The memory leak detector needs no setup: whatever loads the Debug DLL is covered, including the application's own allocations. When the program ends, the debugger's output window lists each place that leaked, with its call stack; a double click opens the source file. It sees `new` and `malloc` in all modules built with the Debug runtime, not what Windows or a driver allocates. For memory that is freed at exit but grows until then, compare snapshots in Visual Studio's Memory Usage tool.
+The memory leak detector needs no setup: every Debug program that links with Synesthesia3D is covered, including its own allocations. Nothing calls the detector, so `Renderer.cpp` tells the linker to keep it. When the program ends, the debugger's output window lists each place that leaked, with its call stack; a double click opens the source file. It sees `new` and `malloc` in all modules built with the Debug runtime, not what Windows or a driver allocates. For memory that is freed at exit but grows until then, compare snapshots in Visual Studio's Memory Usage tool.
 
 ## 12. Tools
 
@@ -656,7 +654,7 @@ Shared code is `tools/common/Logging.h` (`Synesthesia3DTools::mstream`, which wr
 
 - A step runs again when the asset changes, or one of the few files that decide what the tools write. `AssetProject.Compile()` lists those; add a file there if it starts to matter. The tools themselves are not inputs, because they are new after every change in Synesthesia3D.
 - In an application, the tools and its `AssetProject` are always built in Release, so the assets are compiled once for all configurations. The Debug tools would need more than four times as long, too. The application depends on its assets with `Target.For(Optimization.Release)`.
-- A solution cannot build two configurations of the same project. That is why there is a second project for the DLL, `Synesthesia3DForTools`. Its only backend is the NULL one, so the tools need neither a graphics device nor the DirectX runtime. The DLL ends up next to the tools.
+- A solution cannot build two configurations of the same project. That is why there is a second project for the library, `Synesthesia3DForTools`. Its only backend is the NULL one, so the tools need neither a graphics device nor the DirectX runtime.
 - In the solution of this repository, the tools can also be built in Debug, to step through them.
 
 ### Command lines
@@ -714,7 +712,7 @@ General rules:
 
 ### Add to the public API
 
-1. Declare it in a header under `include/Synesthesia3D/`, marked `SYNESTHESIA3D_DLL`.
+1. Declare it in a header under `include/Synesthesia3D/`.
 2. Implement it in `src/core/`; add backend overrides if behaviour depends on the API.
 3. Keep private headers out of the public one.
 4. Build the client too.
@@ -750,7 +748,7 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Check it before 
 A port is intended. What currently ties the code to Windows and MSVC:
 
 - of the backends, only Vulkan's exists elsewhere. It needs a `VulkanPlatformNVRHI` for the platform, and `ShaderCompilerNVRHI` has to do without FXC. NVRHI supports Windows and Linux;
-- `__declspec(dllexport/dllimport)`, `__FUNCSIG__`, `_BitScanReverse`, `DllMain`;
+- `__FUNCSIG__`, `_BitScanReverse`;
 - `<windows.h>` in `src/stdafx.h`, and Win32 types and calls in core code and tools (`OutputDebugString`, `GetTickCount64`, `CreateDirectoryA`, `_splitpath_s`);
 - serialization writes raw memory, so file layout depends on type sizes and endianness;
 - `s3dDword` is `unsigned long`, which is 64 bits on 64-bit Linux;
