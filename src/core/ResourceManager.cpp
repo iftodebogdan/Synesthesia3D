@@ -17,7 +17,7 @@ using namespace Synesthesia3D;
 #include "utils/Debug.h"
 #include "utils/ResourcePool.h"
 
-#include <lz4/lz4hc.h>
+#include <lz4.h>
 
 struct membuf : std::streambuf {
     membuf(char const* base, size_t size) {
@@ -208,9 +208,9 @@ const Handle<Texture> ResourceManager::CreateTexture(const char* pathToFile)
                     char* const compressedBuffer = new char[compressedBufferSize];
                     char* const decompressedBuffer = new char[decompressedBufferSize];
                     texFile.read(compressedBuffer, compressedBufferSize);
-                    const int readBytes = LZ4_decompress_fast(compressedBuffer, decompressedBuffer, decompressedBufferSize);
+                    const int decompressedBytes = LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize);
 
-                    if (readBytes == compressedBufferSize)
+                    if (decompressedBytes == decompressedBufferSize)
                     {
                         imemstream  texBuffer(decompressedBuffer, decompressedBufferSize);
                         texHandle = CreateTexture(PF_NONE, TT_1D, 0, 0, 0, 0, BU_NONE);
@@ -282,9 +282,9 @@ const Handle<Model> ResourceManager::CreateModel(const char* pathToFile)
                     char* const compressedBuffer = new char[compressedBufferSize];
                     char* const decompressedBuffer = new char[decompressedBufferSize];
                     modelFile.read(compressedBuffer, compressedBufferSize);
-                    const int readBytes = LZ4_decompress_fast(compressedBuffer, decompressedBuffer, decompressedBufferSize);
+                    const int decompressedBytes = LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize);
 
-                    if (readBytes == compressedBufferSize)
+                    if (decompressedBytes == decompressedBufferSize)
                     {
                         imemstream  modelBuffer(decompressedBuffer, decompressedBufferSize);
                         Model* const mdl = new Model;

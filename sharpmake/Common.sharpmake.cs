@@ -85,7 +85,7 @@ namespace Synesthesia
             conf.Options.Add(Options.Vc.General.CharacterSet.Default);
             conf.Options.Add(Options.Vc.General.WarningLevel.Level3);
             conf.Options.Add(Options.Vc.General.TreatWarningsAsErrors.Enable);
-            conf.Options.Add(Options.Vc.Compiler.CppLanguageStandard.CPP14);
+            conf.Options.Add(Options.Vc.Compiler.CppLanguageStandard.CPP17);
             conf.Options.Add(Options.Vc.Compiler.Exceptions.Enable);
             conf.Options.Add(Options.Vc.Compiler.RTTI.Enable);
             conf.Options.Add(Options.Vc.Compiler.FloatingPointModel.Precise);
@@ -233,12 +233,12 @@ namespace Synesthesia
 
     public abstract class CommonSolution : Solution
     {
-        protected CommonSolution(string name) : base(typeof(Target))
+        protected CommonSolution(string name, Target targets = null) : base(typeof(Target))
         {
             Name = name;
             IsFileNameToLower = false;
             ExtraItems.Add("Build", new Strings(Directory.GetFiles(Folders.Root, "*.sharpmake.cs", SearchOption.AllDirectories)));
-            AddTargets(Target.All);
+            AddTargets(targets ?? Target.All);
         }
     }
 

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Sharpmake;
 
 [module: Sharpmake.Include("Common.sharpmake.cs")]
@@ -20,18 +21,33 @@ namespace Synesthesia
         }
     }
 
+    // LZ4
+    [Sharpmake.Export]
+    public class Synesthesia3DLibraries : VcpkgLibraries
+    {
+        public Synesthesia3DLibraries() : base(Folders.Synesthesia3D)
+        {
+        }
+    }
+
     [Sharpmake.Generate]
     public class Synesthesia3D : CommonProject
     {
-        public Synesthesia3D() : this("Synesthesia3D", Target.All)
+        private readonly string[] _backends;
+
+        public Synesthesia3D() : this("Synesthesia3D", Target.All, "D3D9", "D3D9_ON_12")
         {
         }
 
-        protected Synesthesia3D(string name, Target targets) : base(name, Folders.Synesthesia3D, targets)
+        // Each backend becomes a define, such as ENABLE_D3D9. The NULL backend is always there.
+        protected Synesthesia3D(string name, Target targets, params string[] backends) : base(name, Folders.Synesthesia3D, targets)
         {
+            _backends = backends;
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, "include"));
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, "external"));
-            SourceFilesCompileAsCPPRegex.Add(@"\\lz4\\.*\.c$");
+            NoneFiles.Add(Path.Combine(Folders.Synesthesia3D, "vcpkg.json"));
+            if (!backends.Contains("D3D9"))
+                SourceFilesExcludeRegex.Add(@"\\backends\\d3d9\\");
         }
 
         public override void ConfigureAll(Configuration conf, Target target)
@@ -45,12 +61,14 @@ namespace Synesthesia
             conf.PrecompSourceExclude.Add("dllmain.cpp");
             conf.AdditionalCompilerOptions.Add("/sdl");
             conf.Defines.Add("SYNESTHESIA3D_EXPORTS");
+            conf.Defines.AddRange(_backends.Select(backend => "ENABLE_" + backend));
 
             conf.IncludePaths.Add(Path.Combine(Folders.Synesthesia3D, "include"));
             conf.IncludePaths.Add(Path.Combine(Folders.Synesthesia3D, @"external\gmtl\include"));
             conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "src"));
-            conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "external"));
-            conf.AddPrivateDependency<Direct3D9>(target);
+            conf.AddPrivateDependency<Synesthesia3DLibraries>(target);
+            if (_backends.Contains("D3D9"))
+                conf.AddPrivateDependency<Direct3D9>(target);
 
             if (target.Optimization == Optimization.Debug)
             {

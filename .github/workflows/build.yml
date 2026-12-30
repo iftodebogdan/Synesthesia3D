@@ -22,7 +22,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Profile, Release]
+        include:
+          - { configuration: Debug, build: Synesthesia3D.sln }
+          # Only applications use Profile, so the solution does not have it. The project of the DLL does.
+          - { configuration: Profile, build: 'build\projects\Synesthesia3D.vcxproj' }
+          - { configuration: Release, build: Synesthesia3D.sln }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -31,7 +35,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/libraries
-          key: libraries-${{ hashFiles('tools/vcpkg.json', 'sharpmake/generate.ps1') }}
+          key: libraries-${{ hashFiles('vcpkg.json', 'tools/vcpkg.json', 'sharpmake/generate.ps1') }}
 
       - name: Generate the solution
         run: .\generate.bat
@@ -40,7 +44,7 @@ jobs:
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe'
-          & $msbuild Synesthesia3D.sln -m -v:m -nologo -p:Configuration=${{ matrix.configuration }}
+          & $msbuild ${{ matrix.build }} -m -v:m -nologo -p:Configuration=${{ matrix.configuration }} -p:Platform=x64
 
   # The rules for main ask for this one result, not for every job above
   ready:

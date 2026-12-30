@@ -64,15 +64,15 @@ src/backends/d3d9/            Direct3D 9 and 9On12
 src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
 src/                          DLL entry point, precompiled header
-external/                     vendored: d3d9, d3d9on12, gmtl, lz4
-tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with their libraries
+external/                     vendored: d3d9, d3d9on12, gmtl
+tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
 .github/workflows/            builds the DLL and the tools for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 
-At the root: `generate.bat` and `Synesthesia3DSolution.sharpmake.cs`, the solution of this repository.
+At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs`, which is the solution of this repository, and `vcpkg.json` with the libraries of the DLL.
 
 ### The boundary
 
@@ -116,7 +116,7 @@ In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `
 
 ## 4. Build
 
-`generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug`, `Profile` and `Release`, for 64-bit Windows only. `Profile` leaves out the asset tools.
+`generate.bat` writes `Synesthesia3D.sln` for Visual Studio 2026, with the configurations `Debug` and `Release`. The project of the DLL also has `Profile`, for applications, and GitHub builds that too. Everything is built for 64-bit Windows 10 or newer, because the C++ runtime of Visual Studio 2026 does not support older versions.
 
 ```text
 generate.bat
@@ -129,7 +129,7 @@ It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the pro
 |---|---|
 | `Synesthesia3DSolution.sharpmake.cs` | the solution of this repository. Consumers do not include it |
 | `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `VcpkgLibraries`, `BuildStep` |
-| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL |
+| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL, with the list of its backends |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
@@ -161,15 +161,15 @@ Things to know about Sharpmake:
 | lists leaked memory at exit | yes | no | no |
 | profile markers | yes | yes | no |
 
-All configurations define `SYNESTHESIA3D_EXPORTS`, use warning level 3 with **warnings as errors**, and link `d3d9.lib` and `d3dx9.lib`.
+All configurations define `SYNESTHESIA3D_EXPORTS`, use C++17 and warning level 3 with **warnings as errors**, and link `d3d9.lib` and `d3dx9.lib`.
 
-Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`. `external/` is there too, which is how `<lz4/lz4hc.h>` resolves.
+Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`, and the one of the libraries from vcpkg.
 
 Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`.
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. `tools/vcpkg.json` lists those of the asset tools, assimp and DevIL. The class `AssetToolLibraries` installs them when a project that uses it is generated, so an application only gets what it needs.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of the DLL (LZ4), `tools/vcpkg.json` those that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
@@ -185,7 +185,6 @@ These are in the repository instead:
 | `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build scripts call to compile an application's shaders at build time, into assembly listings (Synesthesia3D compiles them again at run time): moving this folder means updating the framework |
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
-| `external/lz4` | compiled into the DLL **as C++**, because `stdafx.h` was added to the `.c` files; exported from the DLL, which is where the tools get `LZ4_compress_HC` |
 
 At run time, applications also need the DirectX End-User Runtime (June 2010) for D3DX.
 
@@ -217,7 +216,7 @@ public class MyApplication : CommonProject
 | Macro | Set in | Effect |
 |---|---|---|
 | `SYNESTHESIA3D_EXPORTS` | the DLL's project | export instead of import |
-| `ENABLE_D3D9_ON_12` | `ResourceData.h`, default 1 | compiles the 9On12 backend and adds `API_D3D9On12` |
+| `ENABLE_D3D9`, `ENABLE_D3D9_ON_12` | `Synesthesia3D.sharpmake.cs`, from the list of backends | the DLL contains this backend |
 | `ENABLE_PROFILE_MARKERS` | `Profiler.h`, from `_DEBUG` / `_PROFILE` | profiler macros |
 
 ### API documentation
@@ -472,7 +471,7 @@ Each backend provides a subclass of `Renderer`, `ResourceManager`, `RenderState`
 - `CreateDriver()`: picks the first DXGI hardware adapter with feature level 11_0, creates a D3D12 device (with the debug layer in `_DEBUG`) and passes it to `Direct3DCreate9On12`, loaded from `d3d9.dll` at run time;
 - `ValidateDevice()`: checks for `IDirect3DDevice9On12`.
 
-Everything else is inherited. Because `d3d12.lib` is linked normally, the DLL requires Windows 10 even when this backend is not used. It is compiled when `ENABLE_D3D9_ON_12` (default 1, `ResourceData.h`) is set. That macro also changes the values in the public `API` enum, so Synesthesia3D and the client must agree on it.
+Everything else is inherited.
 
 ### NULL
 
@@ -520,7 +519,7 @@ Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `Res
 | decompressed size | u32 | | |
 | payload | compressed size | one LZ4 block | one LZ4 block |
 
-The tools compress with `LZ4_compress_HC`; Synesthesia3D decompresses with `LZ4_decompress_fast`. That function trusts the stored size, so only load asset files you produced.
+The tools compress with `LZ4_compress_HC`; Synesthesia3D decompresses with `LZ4_decompress_safe`, which refuses damaged data. What comes out of it is not checked any further, so only load asset files you produced.
 
 All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `Vec3f` is 12 bytes. Strings are a u32 length followed by the characters, without a terminator.
 
@@ -575,7 +574,7 @@ The memory leak detector needs no setup: whatever loads the Debug DLL is covered
 
 ## 12. Tools
 
-Two offline converters turn source assets into Synesthesia3D's binary formats (section 10). Both link to the DLL and run it with the NULL backend.
+Two offline converters turn source assets into Synesthesia3D's binary formats (section 10). Both use the NULL backend.
 
 | | `ModelCompiler` | `TextureCompiler` |
 |---|---|---|
@@ -589,7 +588,8 @@ Shared code is `tools/common/Logging.h` (`Synesthesia3DTools::mstream`, which wr
 
 - A step runs again when the asset changes, or one of the few files that decide what the tools write. `AssetProject.Compile()` lists those; add a file there if it starts to matter. The tools themselves are not inputs, because they are new after every change in Synesthesia3D.
 - In an application, the tools and its `AssetProject` are always built in Release, so the assets are compiled once for all configurations. The Debug tools would need more than four times as long, too. The application depends on its assets with `Target.For(Optimization.Release)`.
-- A solution cannot build two configurations of the same project. That is why the tools of an application have a second project for the DLL, `Synesthesia3DForTools`. It builds the same sources, and its DLL ends up next to the tools.
+- A solution cannot build two configurations of the same project. That is why there is a second project for the DLL, `Synesthesia3DForTools`. Its only backend is the NULL one, so the tools need neither a graphics device nor the DirectX runtime. The DLL ends up next to the tools.
+- In the solution of this repository, the tools can also be built in Debug, to step through them.
 
 ### Command lines
 
@@ -659,7 +659,7 @@ General rules:
 
 ### Add a backend
 
-1. Add a value to `API` (`ResourceData.h`) and cases to `Renderer::CreateInstance()` and `GetAPIName()`.
+1. Add a value to `API` (`ResourceData.h`), cases to `Renderer::CreateInstance()` and `GetAPIName()`, and a name to the list of backends in `Synesthesia3D.sharpmake.cs`.
 2. Subclass all the classes listed in section 8.
 3. Review the `API_NULL` special cases in `src/core/`, and the code assumptions that are D3D shaped: constant register layout in `ShaderInput`, HLSL reflection types, the pixel format list.
 

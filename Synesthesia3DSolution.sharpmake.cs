@@ -7,7 +7,7 @@ namespace Synesthesia
     [Sharpmake.Generate]
     public class Synesthesia3DSolution : CommonSolution
     {
-        public Synesthesia3DSolution() : base("Synesthesia3D")
+        public Synesthesia3DSolution() : base("Synesthesia3D", Target.For(Optimization.Debug | Optimization.Release))
         {
         }
 
@@ -15,12 +15,8 @@ namespace Synesthesia
         public void ConfigureAll(Configuration conf, Target target)
         {
             conf.AddProject<Synesthesia3D>(target);
-
-            if (target.Optimization != Optimization.Profile)
-            {
-                conf.AddProject<ModelCompiler>(target);
-                conf.AddProject<TextureCompiler>(target);
-            }
+            conf.AddProject<ModelCompiler>(target);
+            conf.AddProject<TextureCompiler>(target);
         }
 
         [Sharpmake.Main]

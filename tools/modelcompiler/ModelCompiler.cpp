@@ -1,6 +1,6 @@
 #include "stdafx.h"
 
-#include <external/lz4/lz4hc.h>
+#include <lz4hc.h>
 
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ResourceManager.h>

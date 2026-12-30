@@ -60,11 +60,7 @@ namespace Synesthesia3D
         virtual void            ValidateDevice();
 
     public:
-#if ENABLE_D3D9_ON_12
         static  RendererD3D9* const  GetInstance() { assert(ms_eAPI == API_D3D9 || ms_eAPI == API_D3D9On12); return (RendererD3D9*)ms_pInstance; };
-#else
-        static  RendererD3D9* const  GetInstance() { assert(ms_eAPI == API_D3D9); return (RendererD3D9*)ms_pInstance; };
-#endif
 
         const bool  Initialize(void* hWnd);
 

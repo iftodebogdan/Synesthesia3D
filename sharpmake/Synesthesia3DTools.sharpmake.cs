@@ -20,21 +20,22 @@ namespace Synesthesia
         }
     }
 
-    // The DLL for the tools of an application. They are always built in Release, but a solution cannot build two
-    // configurations of the same project.
+    // The DLL for the tools, with nothing but the NULL backend. Applications always build the tools in Release, and a
+    // solution cannot build two configurations of the same project.
     [Sharpmake.Generate]
     public class Synesthesia3DForTools : Synesthesia3D
     {
-        public Synesthesia3DForTools() : base("Synesthesia3D_Tools", Target.For(Optimization.Release))
+        public Synesthesia3DForTools() : base("Synesthesia3D_Tools", AssetTool.AllTargets)
         {
         }
 
         public override void ConfigureAll(Configuration conf, Target target)
         {
             base.ConfigureAll(conf, target);
-            conf.TargetPath = Folders.Tools;
             conf.TargetFileSuffix = "";
             conf.SolutionFolder = "Tools";
+            if (AssetTool.IsForApplication)
+                conf.TargetPath = Folders.Tools;
 
             // Whole program optimization would slow down every build after an edit
             conf.Options.Add(Options.Vc.General.WholeProgramOptimization.Disable);
@@ -44,11 +45,12 @@ namespace Synesthesia
 
     public abstract class AssetTool : CommonProject
     {
-        // The solution of this repository turns this off. There, the tools use the normal DLL, also in Debug.
+        // The solution of this repository turns this off. There, the tools can also be built in Debug.
         public static bool IsForApplication = true;
 
-        protected AssetTool(string name) : base(name, Path.Combine(Folders.Synesthesia3D, "tools"),
-            Target.For(IsForApplication ? Optimization.Release : Optimization.Debug | Optimization.Release))
+        public static Target AllTargets => Target.For(IsForApplication ? Optimization.Release : Optimization.Debug | Optimization.Release);
+
+        protected AssetTool(string name) : base(name, Path.Combine(Folders.Synesthesia3D, "tools"), AllTargets)
         {
             SourceRootPath = Path.Combine(Folders.Synesthesia3D, "tools", name.ToLowerInvariant());
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Synesthesia3D, @"tools\common"));
@@ -61,21 +63,13 @@ namespace Synesthesia
             conf.Output = Configuration.OutputType.Exe;
             conf.SolutionFolder = "Tools";
             conf.Options.Add(Options.Vc.Linker.SubSystem.Console);
-            conf.Options.Add(Options.Vc.Compiler.CppLanguageStandard.CPP17); // for assimp's headers
             AddPrecompiledHeader(conf);
             conf.IncludePrivatePaths.Add("[project.SourceRootPath]");
-            conf.IncludePrivatePaths.Add(Folders.Synesthesia3D);
             conf.AddPrivateDependency<AssetToolLibraries>(target);
-
+            conf.AddPrivateDependency<Synesthesia3DLibraries>(target); // LZ4
+            conf.AddPrivateDependency<Synesthesia3DForTools>(target);
             if (IsForApplication)
-            {
                 conf.TargetPath = Folders.Tools;
-                conf.AddPrivateDependency<Synesthesia3DForTools>(target);
-            }
-            else
-            {
-                conf.AddPrivateDependency<Synesthesia3D>(target);
-            }
         }
     }
 

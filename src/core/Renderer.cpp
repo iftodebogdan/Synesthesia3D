@@ -7,7 +7,7 @@
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
 
-#ifdef _WINDOWS
+#if ENABLE_D3D9
 #include "backends/d3d9/RendererD3D9.h"
 #include "backends/d3d9/RendererD3D9On12.h"
 #endif
@@ -53,10 +53,12 @@ void Renderer::CreateInstance(API api)
 
     switch (api)
     {
+#if ENABLE_D3D9
         case API_D3D9:
             ms_pInstance = new RendererD3D9;
             ms_eAPI = API_D3D9;
             break;
+#endif
 #if ENABLE_D3D9_ON_12
         case API_D3D9On12:
             ms_pInstance = new RendererD3D9On12;
@@ -102,10 +104,8 @@ const char* const Renderer::GetAPIName()
         return "Null";
     case API_D3D9:
         return "Direct3D 9";
-#if ENABLE_D3D9_ON_12
     case API_D3D9On12:
         return "Direct3D 9On12";
-#endif
     default:
         assert(false);
         return "";

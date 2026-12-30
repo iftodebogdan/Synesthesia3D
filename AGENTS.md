@@ -28,7 +28,8 @@ Synesthesia3D: a thin graphics layer over Direct3D 9 (C++, Windows DLL), with tw
 
 ```text
 generate.bat
-MSBuild.exe Synesthesia3D.sln -m -p:Configuration=<Debug|Profile|Release>
+MSBuild.exe Synesthesia3D.sln -m -p:Configuration=<Debug|Release>
+MSBuild.exe build\projects\Synesthesia3D.vcxproj -m -p:Configuration=Profile -p:Platform=x64
 ```
 
 - A change to the scripts, headers or folders needs all three configurations, here and in the client.

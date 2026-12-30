@@ -26,14 +26,14 @@ You will need Visual Studio 2026 in order to compile the code. You can [grab the
 The DirectX headers and libraries needed for compilation are included in the repository. To run anything built on Synesthesia3D, you will need the [DirectX End-User Runtimes (June 2010)](https://www.microsoft.com/en-us/download/confirmation.aspx?id=8109).
 
 ###### Compiling from source code guide
-Run "generate.bat", which writes the solution. It downloads [Sharpmake](https://github.com/ubisoft/Sharpmake), and [vcpkg](https://github.com/microsoft/vcpkg), which builds the libraries of the asset tools from source. The first time on a PC, this takes a few minutes and up to 4 GB, and "generate.bat" asks where to keep them. Then open "Synesthesia3D.sln", choose a configuration ('Debug', 'Profile' or 'Release') and build the solution. Alternatively, from a Developer Command Prompt:
+Run "generate.bat", which writes the solution. It downloads [Sharpmake](https://github.com/ubisoft/Sharpmake), and [vcpkg](https://github.com/microsoft/vcpkg), which builds the external libraries from source. The first time on a PC, this takes a few minutes and up to 4 GB, and "generate.bat" asks where to keep them. Then open "Synesthesia3D.sln", choose a configuration ('Debug' or 'Release') and build the solution. Alternatively, from a Developer Command Prompt:
 
 ```
 generate.bat
 msbuild Synesthesia3D.sln -m -p:Configuration=Release
 ```
 
-This builds Synesthesia3D and the asset tools into "build\bin\\<configuration>". 'Profile' leaves out the tools. 'Debug' and 'Profile' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
+This builds Synesthesia3D and the asset tools into "build\bin\\<configuration>". Applications can also build Synesthesia3D in 'Profile'. 'Debug' and 'Profile' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
 
 ###### Using Synesthesia3D in your project
 1. Add this repository to yours, for example as a git submodule.
