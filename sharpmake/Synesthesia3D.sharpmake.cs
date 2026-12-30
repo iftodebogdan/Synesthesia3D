@@ -21,10 +21,12 @@ namespace Synesthesia
         }
     }
 
-    // LZ4
+    // DXC and LZ4
     [Sharpmake.Export]
     public class Synesthesia3DLibraries : VcpkgLibraries
     {
+        public static string Dxc => Path.Combine(Folders.Build, "libraries", "synesthesia3d", Triplet, @"tools\directx-dxc\dxc.exe");
+
         public Synesthesia3DLibraries() : base(Folders.Synesthesia3D)
         {
         }
@@ -75,6 +77,41 @@ namespace Synesthesia
                 conf.Defines.Add("D3D_DEBUG_INFO");
                 conf.LibraryFiles.Add("dbghelp"); // for the memory leak detector
             }
+        }
+    }
+
+    // Compiles a shader for every graphics API, with the compiler and the options that Synesthesia3D uses for it at run
+    // time, to find errors early. Nothing reads the listings.
+    public class ShaderBuildStep : BuildStep
+    {
+        public ShaderBuildStep(string shader, string includeFolder, string listing) : base("Compiling shader " + Path.GetFileName(shader), shader)
+        {
+            string fxcD3D9 = Path.Combine(Folders.Synesthesia3D, @"external\d3d9\bin\x64\fxc.exe");
+            string fxcD3D11 = "fxc.exe"; // of the Windows SDK, which is on the path during a build
+            string dxc = Synesthesia3DLibraries.Dxc;
+
+            foreach (string stage in new[] { "vs", "ps" })
+            {
+                Compile(fxcD3D9, stage + "_3_0", "D3D9", "-D D3D9");
+                Compile(fxcD3D11, stage + "_5_0", "D3D11", "-D NVRHI -D D3D11");
+                Compile(dxc, stage + "_6_0", "D3D12", "-D NVRHI -D D3D12 -fdiagnostics-format=msvc");
+                Compile(dxc, stage + "_6_0", "Vulkan", "-D NVRHI -D VULKAN -fdiagnostics-format=msvc -spirv -fspv-target-env=vulkan1.2 " +
+                    "-fvk-use-dx-layout -auto-binding-space " + (stage == "vs" ? "0" : "1"));
+
+                void Compile(string compiler, string profile, string api, string options)
+                {
+                    string output = $"{listing}.{api}.{stage}.txt";
+                    Run(Shorten(compiler), $"-nologo -O3 -T {profile} -E {stage}main -D HLSL -D {(stage == "vs" ? "VERTEX" : "PIXEL")} {options} " +
+                        $"-I \"{Shorten(includeFolder)}\" -Fc \"{Shorten(output)}\" \"{shader}\" >nul");
+                    Outputs.Add(output);
+                }
+            }
+        }
+
+        // Relative paths keep the command below Windows' limit of 8191 characters
+        private static string Shorten(string path)
+        {
+            return Path.IsPathRooted(path) ? Path.GetRelativePath(Path.Combine(Folders.Build, "projects"), path) : path;
         }
     }
 }

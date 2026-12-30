@@ -1,7 +1,8 @@
 {
   "name": "synesthesia3d",
-  "dependencies": [ "lz4" ],
+  "dependencies": [ "directx-dxc", "lz4" ],
   "overrides": [
+    { "name": "directx-dxc", "version-date": "2026-11-26" },
     { "name": "lz4", "version": "1.11.1" }
   ],
   "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81"

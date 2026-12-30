@@ -129,7 +129,7 @@ It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the pro
 |---|---|
 | `Synesthesia3DSolution.sharpmake.cs` | the solution of this repository. Consumers do not include it |
 | `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `VcpkgLibraries`, `BuildStep` |
-| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL, with the list of its backends |
+| `sharpmake/Synesthesia3D.sharpmake.cs` | the DLL, with the list of its backends, and `ShaderBuildStep`, which compiles a shader of an application for every graphics API, to find errors early |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
@@ -169,7 +169,7 @@ Every `.cpp` uses the precompiled header `src/stdafx.h` except `src/dllmain.cpp`
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of the DLL (LZ4), `tools/vcpkg.json` those that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists LZ4 for the DLL and DXC, the shader compiler for Direct3D 12 and Vulkan, for `ShaderBuildStep`. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that the DLL reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
@@ -182,7 +182,7 @@ These are in the repository instead:
 
 | Directory | Use |
 |---|---|
-| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which the framework's build scripts call to compile an application's shaders at build time, into assembly listings (Synesthesia3D compiles them again at run time): moving this folder means updating the framework |
+| `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which `ShaderBuildStep` uses for Direct3D 9 |
 | `external/d3d9on12` | 9On12 headers |
 | `external/gmtl` | header-only math library; part of the public API |
 

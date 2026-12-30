@@ -157,7 +157,7 @@ namespace Synesthesia
     // The libraries of a vcpkg.json. vcpkg builds them from source, as static libraries for Debug and Release.
     public abstract class VcpkgLibraries : ExternalLibrary
     {
-        private const string Triplet = "x64-windows-static-md";
+        protected const string Triplet = "x64-windows-static-md";
         private static readonly object InstallLock = new object();
 
         private readonly string _manifestFolder;
