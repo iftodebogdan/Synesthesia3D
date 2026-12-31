@@ -11,7 +11,7 @@ namespace Synesthesia3D
     public:
         void    Enable();
         void    Disable();
-        void    CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture);
+        const bool CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture);
 
         void    Bind();
         void    Unbind();

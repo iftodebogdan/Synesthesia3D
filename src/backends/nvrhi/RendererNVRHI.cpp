@@ -737,6 +737,72 @@ void RendererNVRHI::EndFrame()
         PurgeCaches();
 }
 
+const bool RendererNVRHI::CopyBackBuffer(Texture* const texture)
+{
+    assert(GetDeviceState() == DS_PRESENTING);
+    if (GetDeviceState() != DS_PRESENTING)
+        return false;
+
+    nvrhi::IFramebuffer* const framebuffer = GetBackBufferFramebuffer(false);
+    return framebuffer && ReadTexture(framebuffer->getDesc().colorAttachments[0].texture, texture);
+}
+
+const bool RendererNVRHI::ReadTexture(nvrhi::ITexture* const source, Texture* const destination)
+{
+    assert(!IsRecordingFrame());
+    if (IsRecordingFrame() || !source || IsDeviceLost())
+        return false;
+
+    const nvrhi::TextureDesc& sourceDesc = source->getDesc();
+
+    // PF_R8G8B8 has 32 bits on the GPU, so its size does not match
+    const bool fits =
+        destination->GetTextureType() == TT_2D &&
+        destination->GetWidth() == sourceDesc.width &&
+        destination->GetHeight() == sourceDesc.height &&
+        GetTextureFormatNVRHI(destination->GetPixelFormat()) == sourceDesc.format &&
+        destination->GetElementSize() == nvrhi::getFormatInfo(sourceDesc.format).bytesPerBlock;
+    assert(fits);
+    if (!fits)
+        return false;
+
+    nvrhi::TextureDesc stagingDesc;
+    stagingDesc.setWidth(sourceDesc.width)
+        .setHeight(sourceDesc.height)
+        .setFormat(sourceDesc.format)
+        .setDebugName("Readback");
+    const nvrhi::StagingTextureHandle staging = m_pDevice->createStagingTexture(stagingDesc, nvrhi::CpuAccessMode::Read);
+    if (!staging)
+        return false;
+
+    ExecuteCommands(
+        [&](nvrhi::ICommandList* commandList)
+        {
+            commandList->copyTexture(staging, nvrhi::TextureSlice(), source, nvrhi::TextureSlice());
+        }
+    );
+
+    if (IsDeviceLost())
+        return false;
+
+    WaitForGPUIdle();
+
+    size_t rowPitch = 0;
+    const s3dByte* const pixels = static_cast<const s3dByte*>(
+        m_pDevice->mapStagingTexture(staging, nvrhi::TextureSlice(), nvrhi::CpuAccessMode::Read, &rowPitch));
+    if (!pixels)
+        return false;
+
+    s3dByte* const data = destination->GetMipData(0);
+    const size_t rowSize = (size_t)sourceDesc.width * destination->GetElementSize();
+    for (unsigned int y = 0; y < sourceDesc.height; y++)
+        memcpy(data + y * rowSize, pixels + y * rowPitch, rowSize);
+
+    m_pDevice->unmapStagingTexture(staging);
+
+    return true;
+}
+
 void RendererNVRHI::PurgeCaches()
 {
     for (auto it = m_tBindingSetCache.begin(); it != m_tBindingSetCache.end();)

@@ -16,6 +16,7 @@ namespace Synesthesia3D
         bool bGPUValidation = false;    /**< @brief Finds more mistakes than the normal debug layers, but is many times slower. Only in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. */
         bool bRenderDoc = false;        /**< @brief Loads RenderDoc, if it is installed, so that it can attach to this process later. It does not support Direct3D 9. */
         bool bPIX = false;              /**< @brief Loads PIX, if it is installed, so that it can attach to this process later. It only supports Direct3D 12. */
+        bool bSoftwareRenderer = false; /**< @brief Draws on the processor (Microsoft's WARP) instead of the graphics card. Slow, but the result is the same on every PC. Only on Direct3D 11, 12 and 9On12. */
     };
 
     /**
@@ -173,6 +174,20 @@ namespace Synesthesia3D
          *          It will also apply the window offset set by @ref SetDisplayResolution() if the application is in windowed mode.
          */
         virtual void                    SwapBuffers();
+
+        /**
+         * @brief   Copies the finished picture from the backbuffer to a texture's shadow copy, for example to save it to a file.
+         *
+         * @details This waits for the graphics card, so it is slow.
+         *
+         * @param[in,out]   texture     A 2D texture with the size and format of the backbuffer. Only mip 0 of its shadow
+         *                              copy changes, see @ref Texture::GetMipData().
+         *
+         * @return  Success of operation. It fails if the texture does not fit, if the device is lost, and always on @ref API_NULL.
+         *
+         * @note    Must be called after @ref EndFrame() and before @ref SwapBuffers().
+         */
+        virtual const bool              CopyBackBuffer(Texture* const texture) PURE_VIRTUAL;
 
         /**
          * @brief   Clears the currently set render target(s) / stencil buffer / depth buffer.

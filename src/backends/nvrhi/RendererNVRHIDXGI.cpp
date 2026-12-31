@@ -420,11 +420,15 @@ void RendererNVRHIDXGI::SelectAdapter()
             });
     }
 
-    // Pick the first hardware adapter which supports the graphics API
+    // Pick the first adapter which supports the graphics API
     for (const nvrhi::RefCountPtr<IDXGIAdapter1>& adapter : candidates)
     {
         DXGI_ADAPTER_DESC1 desc;
-        if (FAILED(adapter->GetDesc1(&desc)) || (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE))
+        if (FAILED(adapter->GetDesc1(&desc)))
+            continue;
+
+        const bool isSoftware = (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
+        if (isSoftware != m_tSettings.bSoftwareRenderer)
             continue;
 
         if (IsAdapterSupported(adapter))

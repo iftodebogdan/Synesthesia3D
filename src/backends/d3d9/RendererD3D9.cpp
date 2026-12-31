@@ -630,6 +630,66 @@ void RendererD3D9::SwapBuffers()
     POP_PROFILE_MARKER();
 }
 
+const bool RendererD3D9::CopyBackBuffer(Texture* const texture)
+{
+    assert(GetDeviceState() == DS_PRESENTING);
+    if (GetDeviceState() != DS_PRESENTING)
+        return false;
+
+    IDirect3DSurface9* backBuffer = nullptr;
+    if (FAILED(m_pd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer)))
+        return false;
+
+    const bool success = ReadSurface(backBuffer, texture);
+    backBuffer->Release();
+
+    return success;
+}
+
+const bool RendererD3D9::ReadSurface(IDirect3DSurface9* const source, Texture* const destination)
+{
+    assert(GetDeviceState() != DS_RENDERING);
+    if (GetDeviceState() == DS_RENDERING || !source || FAILED(m_pd3dDevice->TestCooperativeLevel()))
+        return false;
+
+    D3DSURFACE_DESC desc;
+    HRESULT hr = source->GetDesc(&desc);
+    S3D_VALIDATE_HRESULT(hr);
+
+    const bool fits =
+        destination->GetTextureType() == TT_2D &&
+        destination->GetWidth() == desc.Width &&
+        destination->GetHeight() == desc.Height &&
+        PixelFormatD3D9[destination->GetPixelFormat()] == desc.Format;
+    assert(fits);
+    if (!fits)
+        return false;
+
+    IDirect3DSurface9* systemMemory = nullptr;
+    hr = m_pd3dDevice->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &systemMemory, nullptr);
+    if (FAILED(hr))
+        return false;
+
+    D3DLOCKED_RECT rect;
+    hr = m_pd3dDevice->GetRenderTargetData(source, systemMemory);
+    if (SUCCEEDED(hr))
+        hr = systemMemory->LockRect(&rect, nullptr, D3DLOCK_READONLY);
+
+    if (SUCCEEDED(hr))
+    {
+        s3dByte* const data = destination->GetMipData(0);
+        const unsigned int rowSize = desc.Width * destination->GetElementSize();
+        for (unsigned int y = 0; y < desc.Height; y++)
+            memcpy(data + y * rowSize, (const s3dByte*)rect.pBits + y * rect.Pitch, rowSize);
+
+        systemMemory->UnlockRect();
+    }
+
+    systemMemory->Release();
+
+    return SUCCEEDED(hr);
+}
+
 void RendererD3D9::DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset, const unsigned int primCount, const unsigned int vtxCount, const unsigned int idxOffset)
 {
     PUSH_PROFILE_MARKER(__FUNCSIG__);

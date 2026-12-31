@@ -94,6 +94,7 @@ namespace Synesthesia3D
 
         const bool BeginFrame() override;
         void EndFrame() override;
+        const bool CopyBackBuffer(Texture* const texture) override;
 
         void Clear(const Vec4f rgba, const float z, const unsigned int stencil) override;
 
@@ -117,6 +118,9 @@ namespace Synesthesia3D
         // Records some commands (e.g. resource uploads). If a frame is currently being recorded, the commands
         // are recorded in the frame command list, otherwise a dedicated command list is used and submitted immediately.
         void ExecuteCommands(const std::function<void(nvrhi::ICommandList*)>& recordFn);
+
+        // Copies a render target or the back buffer to the texture's shadow copy. Only between two frames.
+        const bool ReadTexture(nvrhi::ITexture* const source, Texture* const destination);
 
         // Monotonically increasing counter, incremented at every BeginFrame()
         const unsigned long long GetFrameIndex() const { return m_nFrameIndex; }

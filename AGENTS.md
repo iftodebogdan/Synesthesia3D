@@ -33,7 +33,9 @@ MSBuild.exe build\projects\Synesthesia3D.vcxproj -m -p:Configuration=Profile -p:
 ```
 
 - A change to the scripts, headers or folders needs all three configurations, here and in the client.
-- There are no automated tests. A change in behaviour is verified by running the client.
+- Run the tests, `build\bin\<configuration>\Synesthesia3DTests.exe`, in Debug and Release. GitHub only runs those that need no graphics card.
+- A fix or a new feature comes with a test that fails without it, if a test can show it.
+- The tests do not cover everything (section 13 of the architecture document), so also run the client after a change in behaviour.
 
 ## Git
 

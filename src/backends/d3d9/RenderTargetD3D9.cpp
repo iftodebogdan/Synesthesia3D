@@ -164,99 +164,13 @@ void RenderTargetD3D9::Disable()
     }
 }
 
-void RenderTargetD3D9::CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture)
+const bool RenderTargetD3D9::CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture)
 {
-    assert(ms_pBBColorSurfBkp == nullptr);
-    assert(colorBufferIdx >= 0 && colorBufferIdx < m_nTargetCount);
-    if (colorBufferIdx < 0 && colorBufferIdx >= m_nTargetCount)
-        return;
+    assert(colorBufferIdx < m_nTargetCount);
+    if (colorBufferIdx >= m_nTargetCount)
+        return false;
 
-    IDirect3DDevice9* device = RendererD3D9::GetInstance()->GetDevice();
-    HRESULT hr;
-
-    // Validate texture
-    if (texture->GetWidth() != GetWidth() ||
-        texture->GetHeight() != GetHeight() ||
-        texture->GetPixelFormat() != GetPixelFormat() ||
-        texture->GetTextureType() != TT_2D)
-    {
-        assert(false);
-        return;
-    }
-
-    PUSH_PROFILE_MARKER(__FUNCSIG__);
-
-    // Back up our current render target, if required
-    if (colorBufferIdx == 0)
-    {
-        hr = device->GetRenderTarget(0, &ms_pBBColorSurfBkp);
-        assert(SUCCEEDED(hr));
-    }
-    
-    hr = device->SetRenderTarget((DWORD)colorBufferIdx, m_pColorSurface[colorBufferIdx]);
-    assert(SUCCEEDED(hr));
-
-    // Create a temporary texture in system memory
-    IDirect3DTexture9* tempTex = nullptr;
-    hr = device->CreateTexture(GetWidth(), GetHeight(), 0, 0, PixelFormatD3D9[GetPixelFormat()], D3DPOOL_SYSTEMMEM, &tempTex, NULL);
-    assert(SUCCEEDED(hr));
-
-    // Get the surface
-    IDirect3DSurface9* tempSurf = nullptr;
-    hr = tempTex->GetSurfaceLevel(0, &tempSurf);
-    assert(SUCCEEDED(hr));
-
-    // Copy the render target
-    hr = device->GetRenderTargetData(m_pColorSurface[colorBufferIdx], tempSurf);
-    assert(SUCCEEDED(hr));
-
-    // Lock data
-    D3DLOCKED_RECT rect;
-    hr = tempSurf->LockRect(&rect, 0, 0);
-    assert(SUCCEEDED(hr));
-
-    // Write data to texture
-    //memcpy(texture->GetMipData(0), rect.pBits, texture->GetMipSizeBytes(0));
-    for (unsigned int i = 0; i < texture->GetHeight(); i++)
-    {
-        memcpy(
-            texture->GetMipData(0) + i * texture->GetWidth() * texture->GetElementSize(),
-            (s3dByte*)rect.pBits + i * rect.Pitch,
-            texture->GetWidth() * texture->GetElementSize()
-            );
-    }
-
-    hr = tempSurf->UnlockRect();
-    assert(SUCCEEDED(hr));
-
-    tempSurf->Release();
-    tempTex->Release();
-
-    // Restore previous RT, if necesary
-    if (colorBufferIdx == 0)
-    {
-        hr = device->SetRenderTarget(0, ms_pBBColorSurfBkp);
-        assert(SUCCEEDED(hr));
-        if(ms_pBBColorSurfBkp)
-            ms_pBBColorSurfBkp->Release();
-        ms_pBBColorSurfBkp = nullptr;
-    }
-
-    //for (unsigned int i = 0, n = texture->GetMipCount(); i < n; i++)
-    //{
-    //  IDirect3DSurface9* destSurface = 0;
-    //  hr = ((IDirect3DTexture9*)((TextureD3D9*)texture)->GetTextureD3D9())->GetSurfaceLevel(i, &destSurface);
-    //  assert(SUCCEEDED(hr));
-    //
-    //  hr = device->StretchRect(m_pColorSurface[colorBufferIdx], NULL, destSurface, NULL, D3DTEXF_LINEAR);
-    //  assert(SUCCEEDED(hr));
-    //
-    //  unsigned int refCount = 1;
-    //  refCount = destSurface->Release();
-    //  assert(refCount == 1);
-    //}
-
-    POP_PROFILE_MARKER();
+    return RendererD3D9::GetInstance()->ReadSurface(m_pColorSurface[colorBufferIdx], texture);
 }
 
 void RenderTargetD3D9::Bind()

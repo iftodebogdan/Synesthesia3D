@@ -75,11 +75,15 @@ namespace Synesthesia3D
         const bool  BeginFrame();
         void        EndFrame();
         void        SwapBuffers();
+        const bool  CopyBackBuffer(Texture* const texture);
         void        Clear(const Vec4f rgba, const float z, const unsigned int stencil);
         void        DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0);
 
         IDirect3DDevice9* const GetDevice() const { return m_pd3dDevice; };
         IDirect3D9* const       GetDriver() const { return m_pD3D; }
+
+        // Copies a render target or the back buffer to the texture's shadow copy. Only between two frames.
+        const bool  ReadSurface(IDirect3DSurface9* const source, Texture* const destination);
 
         ProfilerD3D9* const      GetProfiler() const { return (ProfilerD3D9*)m_pProfiler; }
 

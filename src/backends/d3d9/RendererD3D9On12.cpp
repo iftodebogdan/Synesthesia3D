@@ -42,7 +42,8 @@ IDXGIAdapter1* RendererD3D9On12::CreateD3D12Adapter()
         DXGI_ADAPTER_DESC1 desc;
         adapter->GetDesc1(&desc);
 
-        if (!(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) &&
+        const bool isSoftware = (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
+        if (isSoftware == m_tSettings.bSoftwareRenderer &&
             SUCCEEDED(D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_11_0, _uuidof(ID3D12Device), nullptr)))
         {
             S3D_DBGPRINT("Adapter description: %ls\n", desc.Description);

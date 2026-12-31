@@ -1,0 +1,10 @@
+{
+  "name": "synesthesia3d-tests",
+  "dependencies": [
+    "gtest"
+  ],
+  "overrides": [
+    { "name": "gtest", "version": "1.18.0" }
+  ],
+  "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81"
+}

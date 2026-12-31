@@ -35,7 +35,7 @@ generate.bat
 msbuild Synesthesia3D.sln -m -p:Configuration=Release
 ```
 
-This builds Synesthesia3D and the asset tools into "build\bin\\<configuration>". Applications can also build Synesthesia3D in 'Profile'. 'Debug' and 'Profile' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
+This builds Synesthesia3D, the asset tools and the tests into "build\bin\\<configuration>". Applications can also build Synesthesia3D in 'Profile'. 'Debug' and 'Profile' have profiling markers enabled, which aid tools such as [PIX for Windows](https://devblogs.microsoft.com/pix/) or [Intel GPA](https://www.intel.com/content/www/us/en/developer/tools/graphics-performance-analyzers/overview.html) in organizing captured draw calls.
 
 ###### Using Synesthesia3D in your project
 1. Add this repository to yours, for example as a git submodule.

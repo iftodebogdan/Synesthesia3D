@@ -45,11 +45,15 @@ namespace Synesthesia3D
         virtual void                    Disable();
 
         /**
-         * @brief   Copies the contents of the specified color buffer to a texture.
+         * @brief   Copies the contents of the specified color buffer to a texture's shadow copy.
+         *
+         * @details This waits for the graphics card, so it is slow.
+         *
+         * @note    Must be called between two frames, so after @ref Renderer::EndFrame() and before @ref Renderer::BeginFrame().
          *
          * @note    The provided texture must be a 2D texture and have the same width, height
-         *          and pixel format as the render target. Otherwise, nothing will be copied.
-         *          For render targets with automatic mip generation only mip 0 is copied.
+         *          and pixel format as the color buffer. Otherwise, nothing will be copied.
+         *          Only mip 0 is copied, and the texture's contents on the graphics card do not change.
          *
          * @warning As an optimization for memory footprint, render targets do not allocate
          *          memory for their shadow copy when they are created. Instead, that memory
@@ -62,8 +66,10 @@ namespace Synesthesia3D
          *
          * @param[in]       colorBufferIdx  The index of the render target's color buffer, for MRTs
          * @param[in,out]   texture         The texture in which the specified render target will be copied.
+         *
+         * @return  Success of operation. It fails if the texture does not fit, if the device is lost, and always on @ref API_NULL.
          */
-        virtual void                    CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture) PURE_VIRTUAL;
+        virtual const bool              CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture) PURE_VIRTUAL;
         
         /**
          * @brief   Creates the corresponding platform specific resource.

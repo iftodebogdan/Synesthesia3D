@@ -30,6 +30,7 @@ namespace Synesthesia3D
         const bool  BeginFrame() { return Renderer::BeginFrame(); }
         void        EndFrame() { Renderer::EndFrame(); }
         void        SwapBuffers() { Renderer::SwapBuffers(); }
+        const bool  CopyBackBuffer(Texture* const /*texture*/) { return false; }
         void        Clear(const Vec4f /*rgba*/, const float /*z*/, const unsigned int /*stencil*/) {}
         void        DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset, const unsigned int primCount, const unsigned int vtxCount, const unsigned int idxOffset) { Renderer::DrawVertexBuffer(vb, vtxOffset, primCount, vtxCount, idxOffset); }
 

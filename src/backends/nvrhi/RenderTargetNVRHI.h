@@ -13,7 +13,7 @@ namespace Synesthesia3D
     public:
         void Enable() override;
         void Disable() override;
-        void CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture) override;
+        const bool CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture) override;
 
         void Bind() override;
         void Unbind() override;

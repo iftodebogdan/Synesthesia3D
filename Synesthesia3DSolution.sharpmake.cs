@@ -1,6 +1,7 @@
 using Sharpmake;
 
 [module: Sharpmake.Include(@"sharpmake\Synesthesia3DTools.sharpmake.cs")]
+[module: Sharpmake.Include(@"sharpmake\Synesthesia3DTests.sharpmake.cs")]
 
 namespace Synesthesia
 {
@@ -17,6 +18,7 @@ namespace Synesthesia
             conf.AddProject<Synesthesia3D>(target);
             conf.AddProject<ModelCompiler>(target);
             conf.AddProject<TextureCompiler>(target);
+            conf.AddProject<Synesthesia3DTests>(target);
         }
 
         [Sharpmake.Main]

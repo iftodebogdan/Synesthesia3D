@@ -1,7 +1,6 @@
 #include "stdafx.h"
 
 #include "RenderTargetNVRHI.h"
-#include "utils/Debug.h"
 using namespace Synesthesia3D;
 
 #include "RendererNVRHI.h"
@@ -69,18 +68,13 @@ void RenderTargetNVRHI::Disable()
         RendererNVRHI::GetInstance()->OnRenderTargetChanged();
 }
 
-void RenderTargetNVRHI::CopyColorBuffer(const unsigned int colorBufferIdx, Texture* texture)
+const bool RenderTargetNVRHI::CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture)
 {
-    // Not supported on NVRHI. D3D9's version is a synchronous readback into the texture's CPU copy, which can be called
-    // in the middle of a frame. Matching that would mean submitting the frame command list early (re-writing the
-    // volatile constant buffers in the next command list, splitting open profile markers, and on Vulkan, waiting for
-    // the acquired swap chain image in the first submission). Not used by the client.
-    // For a CPU copy of a render target, copy it to a staging texture (nvrhi::ICommandList::copyTexture()) and read
-    // that back (nvrhi::IDevice::mapStagingTexture()) once the GPU has finished.
-    (void)colorBufferIdx;
-    (void)texture;
-    S3D_DBGPRINT("Error: RenderTarget::CopyColorBuffer() is not supported by the NVRHI backends\n");
-    assert(false);
+    assert(colorBufferIdx < m_nTargetCount);
+    if (colorBufferIdx >= m_nTargetCount)
+        return false;
+
+    return RendererNVRHI::GetInstance()->ReadTexture(static_cast<TextureNVRHI*>(m_pColorBuffer[colorBufferIdx])->GetTextureNVRHI(), texture);
 }
 
 const unsigned int RenderTargetNVRHI::GetAlphaEmulatedAttachmentMask() const

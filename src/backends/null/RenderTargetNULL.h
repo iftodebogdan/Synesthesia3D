@@ -9,7 +9,7 @@ namespace Synesthesia3D
     public:
         void    Enable() { RenderTarget::Enable(); }
         void    Disable() { RenderTarget::Disable(); }
-        void    CopyColorBuffer(const unsigned int /*colorBufferIdx*/, Texture* /*texture*/) {}
+        const bool CopyColorBuffer(const unsigned int /*colorBufferIdx*/, Texture* const /*texture*/) { return false; }
 
         void    Bind() {}
         void    Unbind() {}

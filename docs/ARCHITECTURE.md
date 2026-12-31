@@ -67,9 +67,10 @@ src/                          precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl
 external/vcpkg-ports/         vcpkg recipes of our own: NVRHI
 tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
+tests/                        the test program, and vcpkg.json with Google Test
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
-.github/workflows/            builds the library and the tools for every pull request on GitHub, and merges it
+.github/workflows/            builds everything and runs the tests for every pull request on GitHub, and merges it
 build/                        generated, ignored by git
 ```
 
@@ -140,6 +141,7 @@ It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the pro
 | `sharpmake/Common.sharpmake.cs` | target, folders, and the settings of every project: `CommonProject`, `CommonSolution`, `ExternalLibrary`, `VcpkgLibraries`, `BuildStep` |
 | `sharpmake/Synesthesia3D.sharpmake.cs` | the library, with the list of its backends, and `ShaderBuildStep`, which compiles a shader of an application for every graphics API, to find errors early |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
+| `sharpmake/Synesthesia3DTests.sharpmake.cs` | the test program. Consumers do not include it |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
 A project takes every source file in its folders. **Run `generate.bat` again after adding, moving or deleting files**, and never edit a generated project.
@@ -178,7 +180,7 @@ Every `.cpp` uses the precompiled header `src/stdafx.h`.
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL). The classes `Synesthesia3DLibraries` and `AssetToolLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL), and `tests/vcpkg.json` Google Test. The classes `Synesthesia3DLibraries`, `AssetToolLibraries` and `TestLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to every program, and `ShaderCompilerNVRHI` loads them from there.
@@ -240,7 +242,7 @@ public class MyApplication : CommonProject
 
 `Renderer` (`include/Synesthesia3D/Renderer.h`, `src/core/Renderer.cpp`) is the root object. There is at most one.
 
-- `Renderer::CreateInstance(API, hWnd, RendererSettings)` creates the renderer class of that API (section 8), its device and the managers below. `RendererSettings` has what cannot be changed later: GPU-based validation, and whether to load RenderDoc or PIX.
+- `Renderer::CreateInstance(API, hWnd, RendererSettings)` creates the renderer class of that API (section 8), its device and the managers below. `RendererSettings` has what cannot be changed later: drawing in software, GPU-based validation, and whether to load RenderDoc or PIX.
 - If the `Result` is not `OK`, nothing has changed. `ALREADY_EXISTS` means that the previous renderer is still there; call `DestroyInstance()` first. After `API_NOT_SUPPORTED`, `DEVICE_FAILED` or `D3DX_NOT_FOUND`, there is no renderer, and another API can be tried.
 - `Renderer::GetInstance()`, `GetAPI()` and `GetAPIName()` are static.
 - `Renderer::DestroyInstance()` calls `ResourceManager::ReleaseAll()` while the instance pointer is still set, then clears the pointer and deletes the renderer. Keep that order: releasing resources reaches back into `Renderer::GetInstance()`.
@@ -320,7 +322,7 @@ Render targets and depth textures (`BU_RENDERTAGET`, spelled that way in `Buffer
 - Sizes are either fixed, or ratios of the back buffer. Ratio-based ("dynamic") targets are recomputed when rebound, for example after a resolution change.
 - `targetCount = 0` (depth only) creates one `PF_NONE` color target (the D3D9 `NULL` FourCC), because D3D9 cannot bind a depth buffer alone.
 - `Enable()` pushes onto a static stack and `Disable()` pops and re-enables the previous target; with an empty stack the back buffer is current. Pair them strictly, and disable only the active target (`GetActiveRenderTarget()`).
-- `CopyColorBuffer()` reads a color buffer back into a 2D texture of the same size and format. Only Direct3D 9 has it.
+- `CopyColorBuffer()` reads a color buffer back into the shadow copy of a 2D texture with the same size and format. It only fills mip 0 and does not upload it. Call it between two frames. It waits for the GPU, so it is slow. `Renderer::CopyBackBuffer()` does the same for the finished picture, between `EndFrame()` and `SwapBuffers()`.
 
 ### Shader programs and shader inputs
 
@@ -490,7 +492,7 @@ NVRHI is a common interface over the three APIs. It keeps track of the states an
 
 **Profiler** (`ProfilerNVRHI`). Markers show up in PIX and RenderDoc. NVRHI can only measure durations, so each API implements `GPUTimestampQueriesNVRHI` with its own timestamps.
 
-**Direct3D 11 and 12** (`RendererNVRHIDXGI`) prefer the fastest graphics card, and present with a flip model swap chain. Direct3D 11 has a single command list for everything, see section 9.
+**Direct3D 11 and 12** (`RendererNVRHIDXGI`) prefer the fastest graphics card, and present with a flip model swap chain. With `RendererSettings::bSoftwareRenderer`, they draw on the processor instead, with WARP, which is part of Windows. So does Direct3D 9On12. Direct3D 9 and Vulkan return `API_NOT_SUPPORTED`. Direct3D 11 has a single command list for everything, see section 9.
 
 **Vulkan** (`RendererNVRHIVulkan`):
 
@@ -524,7 +526,7 @@ NVRHI is a common interface over the three APIs. It keeps track of the states an
 
 - enabling the first target saves the back buffer's color and depth surfaces; disabling the last one restores them;
 - 2D render targets with `mipCount != 1` use `D3DUSAGE_AUTOGENMIPMAP`;
-- `CopyColorBuffer()` goes through `GetRenderTargetData()` into system memory (it stalls the GPU). It fills only mip 0 of the destination texture's **shadow copy**, without uploading it, and must be called with no render target active.
+- `CopyColorBuffer()` goes through `GetRenderTargetData()` into system memory.
 
 **Profiler** (`ProfilerD3D9`). Markers are `D3DPERF_BeginEvent` / `EndEvent` (visible in graphics debuggers). GPU timing uses timestamp queries inside a per-frame disjoint query; disjoint results are dropped.
 
@@ -716,6 +718,17 @@ General rules:
 2. Implement it in `src/core/`; add backend overrides if behaviour depends on the API.
 3. Keep private headers out of the public one.
 4. Build the client too.
+
+### Test a change
+
+`Synesthesia3DTests` draws small pictures into render targets, reads them back and compares pixels with calculated numbers. There are no stored pictures. Its window stays hidden. Visual Studio's Test Explorer lists the tests, and can run and debug a single one.
+
+- `RendererTest` is the base class of a test that draws. `INSTANTIATE_FOR_ALL_APIS` runs it on every API, and a second time on Direct3D 11 and 12 in software. The name says where: `Vulkan/DrawTest.UsesIndices/0`. To run one API, use `--gtest_filter=Vulkan*`.
+- The tests of an API share one renderer, because creating it takes longest. A test that fails or changes the size gets it replaced.
+- In Debug, a test also fails if a debug layer complains (`ExpectNoProblems()`), and the program fails if memory leaks. A missing debug layer is reported once.
+- GitHub runs the tests without an API and those in software, in Debug and Release. Vulkan, Direct3D 9 and graphics cards are only tested on a developer's PC.
+- The asset tools are tested with a tiny model and a tiny image. The test program starts them from its own folder.
+- Not covered: exclusive fullscreen, Alt+Tab, Remote Desktop and a real reset of the graphics card.
 
 ### Add a resource type
 

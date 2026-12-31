@@ -16,7 +16,6 @@ namespace Synesthesia3D
         const bool  SetAddressingModeW(const unsigned int slot, const SamplerAddressingMode samW);
         const bool  SetAddressingMode(const unsigned int slot, const SamplerAddressingMode samUVW);
 
-        void        Reset() {}
         const bool  Flush() { return true; }
 
     protected:
