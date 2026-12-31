@@ -24,9 +24,10 @@ namespace
                     end = strchr(end, '\n') + 1;
                 while (*end == ' ');
 
-                // Google Test never frees what it keeps for each thread
-                const char* const threadLocal = strstr(leak, "testing::internal::ThreadLocal");
-                if (!threadLocal || threadLocal >= end)
+                // Google Test never frees what it keeps for each thread. The detector leaves out functions whose source
+                // files are missing, and Google Test only has them on the PC that has built it, but always its headers.
+                const std::string_view text(leak, end - leak);
+                if (text.find("testing::internal::ThreadLocal") == text.npos && text.find("testing::ScopedTrace") == text.npos)
                 {
                     fprintf(stderr, "Memory leak: %.*s", (int)(end - leak), leak);
                     found = true;
