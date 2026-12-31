@@ -61,6 +61,22 @@ TEST_P(ShaderProgramTest, ReportsMistakes)
 }
 #endif
 
+TEST_P(ShaderProgramTest, ReportsMissingRegisters)
+{
+    const std::string path = CreateTemporaryFile();
+    std::ofstream(path) <<
+        "#ifdef D3D9\n#define SV_Position POSITION\n#endif\n"
+        "float4 Offsets[256];\n"
+        "float4 vsmain(float4 position : POSITION) : SV_Position { return position + Offsets[(int)position.x]; }\n";
+    const ShaderProgram& program = *GetResources().GetShaderProgram(GetResources().CreateShaderProgram(path.c_str(), SPT_VERTEX));
+    DeleteFileA(path.c_str());
+
+    // The half-pixel correction needs one of the 256 constants
+    EXPECT_EQ(std::string(program.GetCompilationErrors()).find("bD3D9HalfPixelCorrection") != std::string::npos, IsD3D9()) << program.GetCompilationErrors();
+    if (IsD3D9())
+        DebugOutput::Take(); // the same message
+}
+
 TEST_P(ShaderProgramTest, UsesOtherEntryPoint)
 {
     const std::string path = CreateTemporaryFile();

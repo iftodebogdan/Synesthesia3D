@@ -125,6 +125,8 @@ void RenderTargetD3D9::Enable()
     hr = device->SetDepthStencilSurface(m_pDepthSurface);
     assert(SUCCEEDED(hr));
 
+    RendererD3D9::GetInstance()->OnViewportChanged();
+
     RenderTarget::Enable();
 }
 
@@ -161,6 +163,8 @@ void RenderTargetD3D9::Disable()
             refCount = ms_pBBDepthSurfBkp->Release();
         assert(refCount == 0);
         ms_pBBDepthSurfBkp = nullptr;
+
+        RendererD3D9::GetInstance()->OnViewportChanged();
     }
 }
 

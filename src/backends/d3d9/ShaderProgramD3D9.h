@@ -17,6 +17,7 @@ namespace Synesthesia3D
         void Enable(ShaderInput* const shaderInput);
         void Disable();
         const bool Compile(const char* filePath, const char* entryPoint = "");
+        const bool AddHalfPixelCorrection();
         
         void Bind();
         void Unbind();

@@ -104,7 +104,7 @@ namespace Synesthesia
 
             foreach (string stage in new[] { "vs", "ps" })
             {
-                Compile(fxcD3D9, stage + "_3_0", "D3D9", "-D D3D9");
+                Compile(fxcD3D9, stage + "_3_0", "D3D9", "-D D3D9 -D D3D9_HALF_PIXEL_CORRECTION");
                 Compile(fxcD3D11, stage + "_5_0", "D3D11", "-D NVRHI -D D3D11");
                 Compile(dxc, stage + "_6_0", "D3D12", "-D NVRHI -D D3D12 -fdiagnostics-format=msvc");
                 Compile(dxc, stage + "_6_0", "Vulkan", "-D NVRHI -D VULKAN -fdiagnostics-format=msvc -spirv -fspv-target-env=vulkan1.2 " +

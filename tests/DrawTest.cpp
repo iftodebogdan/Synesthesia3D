@@ -60,6 +60,28 @@ protected:
         });
     }
 
+    // Shows its texture coordinates, and in blue whether shaders have to care about Direct3D 9's pixel centers
+    Shader CompileTexCoord() const
+    {
+        return CompilePixelShader(R"(
+            #if defined(D3D9) && !defined(D3D9_HALF_PIXEL_CORRECTION)
+                #define BLUE 1
+            #else
+                #define BLUE 0
+            #endif
+            float4 psmain(PIXEL_POSITION, float2 texCoord : TEXCOORD0) : OUT_COLOR(0) { return float4(texCoord, BLUE, 1); }
+        )");
+    }
+
+    // The coordinates go from 0 to 1 in this rectangle. A pixel shows them at its center.
+    static void ExpectTexCoords(const Image& image, const Rect& rect, const float center = 0.5f, const float blue = 0.f)
+    {
+        for (int y = rect.nTop; y < rect.nBottom; y++)
+            for (int x = rect.nLeft; x < rect.nRight; x++)
+                EXPECT_PIXEL(image, x, y, Vec4f((x - rect.nLeft + center) / (rect.nRight - rect.nLeft),
+                    (y - rect.nTop + center) / (rect.nBottom - rect.nTop), blue, 1.f));
+    }
+
     static void ExpectHalves(const Image& image, const bool left, const bool right)
     {
         for (const unsigned int y : { 0u, 15u })
@@ -258,6 +280,75 @@ TEST_P(DrawTest, FillsViewport)
     for (unsigned int y = 0; y < 16; y++)
         for (unsigned int x = 0; x < 16; x++)
             EXPECT_PIXEL(image, x, y, x >= 2 && x < 6 && y >= 3 && y < 11 ? White : Nothing);
+}
+
+TEST_P(DrawTest, HasSamePixelCenters)
+{
+    const Shader vertexShader = CompilePassThrough();
+    const Shader pixelShader = CompileTexCoord();
+    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
+    const auto draw = [&](const std::function<void()>& setViewport)
+    {
+        return DrawInto(CreateTarget(), [&]()
+        {
+            vertexShader.pProgram->Enable(vertexShader.pInput);
+            pixelShader.pProgram->Enable(pixelShader.pInput);
+            setViewport();
+            GetRenderer().DrawVertexBuffer(&vertices);
+            pixelShader.pProgram->Disable();
+            vertexShader.pProgram->Disable();
+        });
+    };
+    ExpectTexCoords(draw([]() {}), { 0, 0, 16, 16 });
+    ExpectTexCoords(draw([this]() { GetRenderer().SetViewport(Vec2i(4, 8), Vec2i(2, 3)); }), { 2, 3, 6, 11 });
+
+    // Disabling a render target returns to the viewport of the previous one
+    ExpectTexCoords(draw([this]()
+    {
+        RenderTarget& other = CreateTarget(PF_A8R8G8B8, 4, 4);
+        other.Enable();
+        other.Disable();
+    }), { 0, 0, 16, 16 });
+}
+
+TEST_P(DrawTest, HasSamePixelCentersWithBranches)
+{
+    const Shader vertexShader = Compile(SPT_VERTEX, R"(
+        float4 Scale;
+        void vsmain(float4 position : POSITION, float2 texCoord : TEXCOORD0,
+            out float4 outPosition : OUT_POSITION, out float2 outTexCoord : TEXCOORD0)
+        {
+            outTexCoord = texCoord;
+            outPosition = position;
+            [branch] if (texCoord.x > 0.5)
+                outPosition.xw *= Scale.xw;
+            else
+                outPosition *= Scale.y;
+            outPosition.y *= outPosition.w;
+        }
+    )");
+    vertexShader.pInput->SetFloat4(vertexShader["Scale"], Vec4f(2.f, 1.f, 0.f, 2.f));
+    const Shader pixelShader = CompileTexCoord();
+    const Image image = DrawInto(CreateTarget(), [&]() { Draw(vertexShader, pixelShader, CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16))); });
+
+    // The right side is twice as far away, so the texture coordinates in between are not linear
+    const auto getU = [](const float x) { return x / (2.f - x); };
+    for (unsigned int x = 0; x < 16; x++)
+        EXPECT_NEAR(image.At(x, 8)[0], getU((x + 0.5f) / 16.f), TOLERANCE_8BIT) << "at pixel " << x;
+}
+
+TEST_P(DrawTest, CanHaveOriginalPixelCenters)
+{
+    DestroyRenderer();
+    RendererSettings settings;
+    settings.bD3D9HalfPixelCorrection = false;
+    CreateRenderer(settings);
+    {
+        const Shader shader = CompileTexCoord();
+        const Image image = Render(shader);
+        ExpectTexCoords(image, { 0, 0, 16, 16 }, IsD3D9() ? 0.f : 0.5f, IsD3D9() ? 1.f : 0.f);
+    }
+    DestroyRenderer(); // The other tests need the default settings
 }
 
 TEST_P(DrawTest, WritesSelectedChannels)

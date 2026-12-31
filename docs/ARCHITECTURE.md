@@ -110,7 +110,8 @@ Public utilities are in section 11.
 In `src/backends/d3d9/`, each of `Renderer`, `ResourceManager`, `RenderState`, `SamplerState`, `Profiler`, `ShaderProgram`, `Texture`, `RenderTarget`, `VertexBuffer`, `IndexBuffer` and `VertexFormat` has a `<Name>D3D9.h` / `.cpp` pair. In addition:
 
 - `MappingsD3D9.h` / `.cpp`: tables from Synesthesia3D's enums to D3D9 values;
-- `RendererD3D9On12.h` / `.cpp`.
+- `RendererD3D9On12.h` / `.cpp`;
+- `HalfPixelCorrectionD3D9.h` / `.cpp`: changes compiled vertex shaders, see [Direct3D 9](#direct3d-9).
 
 `src/backends/null/` has the same set as `<Name>NULL.h` / `.cpp`, without mappings.
 
@@ -242,7 +243,7 @@ public class MyApplication : CommonProject
 
 `Renderer` (`include/Synesthesia3D/Renderer.h`, `src/core/Renderer.cpp`) is the root object. There is at most one.
 
-- `Renderer::CreateInstance(API, hWnd, RendererSettings)` creates the renderer class of that API (section 8), its device and the managers below. `RendererSettings` has what cannot be changed later: drawing in software, GPU-based validation, and whether to load RenderDoc or PIX.
+- `Renderer::CreateInstance(API, hWnd, RendererSettings)` creates the renderer class of that API (section 8), its device and the managers below. `RendererSettings` has what cannot be changed later: drawing in software, GPU-based validation, whether to load RenderDoc or PIX, and the half-pixel correction of Direct3D 9.
 - If the `Result` is not `OK`, nothing has changed. `ALREADY_EXISTS` means that the previous renderer is still there; call `DestroyInstance()` first. After `API_NOT_SUPPORTED`, `DEVICE_FAILED` or `D3DX_NOT_FOUND`, there is no renderer, and another API can be tried.
 - `Renderer::GetInstance()`, `GetAPI()` and `GetAPIName()` are static.
 - `Renderer::DestroyInstance()` calls `ResourceManager::ReleaseAll()` while the instance pointer is still set, then clears the pointer and deletes the renderer. Keep that order: releasing resources reaches back into `Renderer::GetInstance()`.
@@ -518,9 +519,17 @@ NVRHI is a common interface over the three APIs. It keeps track of the states an
 
 - compiled **at run time** from HLSL source with `D3DXCompileShaderFromFile`; the source files must ship with the application;
 - profiles `vs_3_0` and `ps_3_0`; default entry points `vsmain` and `psmain`;
-- predefined macros: `VERTEX` or `PIXEL`, `HLSL`, `D3D9`, plus `DEBUG` (with debug info) in `_DEBUG` and `_PROFILE` builds; full optimisation (`O3`) outside `_DEBUG`;
+- predefined macros: `VERTEX` or `PIXEL`, `HLSL`, `D3D9`, plus `DEBUG` (with debug info) in `_DEBUG` and `_PROFILE` builds, and `D3D9_HALF_PIXEL_CORRECTION` (see below); full optimisation (`O3`) outside `_DEBUG`;
 - the constant table comes from D3DX reflection. Constants inside structs must map to float registers;
 - compile errors are kept in `GetCompilationErrors()`. `CreateShaderProgram()` returns a handle even when compilation failed, so check that string.
+
+**Pixel centers** (`HalfPixelCorrectionD3D9`). Direct3D 9 has the centers of its pixels at whole coordinates, all newer APIs at half ones, so it draws everything half a pixel further to the right and down. With `RendererSettings::bD3D9HalfPixelCorrection`, which is the default, the backend makes up for it, and shaders don't have to care. The macro `D3D9_HALF_PIXEL_CORRECTION` is then defined in them:
+
+- `ShaderProgramD3D9::Compile()` adds two instructions to every vertex shader. The shader writes its position to the temporary register `r31`, and from there they move it by half a pixel. Graphics debuggers show them, although they are not in the source;
+- `RendererD3D9::OnViewportChanged()` keeps the constant `c255` at the size of half a pixel. Everything that changes the viewport has to call it: `SetViewport()`, a change of the render target, and `BeginFrame()`, because the device may be new or reset;
+- a vertex shader that uses all 256 constants or all 32 temporary registers does not compile, and `GetCompilationErrors()` says why.
+
+Without it, the rules of Direct3D 9 apply. A library whose shaders have to work either way can check for the macro and correct them itself.
 
 **Render targets** (`RenderTargetD3D9`):
 

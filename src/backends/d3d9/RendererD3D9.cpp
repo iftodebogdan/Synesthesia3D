@@ -10,6 +10,7 @@
 #include "RenderStateD3D9.h"
 #include "SamplerStateD3D9.h"
 #include "ProfilerD3D9.h"
+#include "HalfPixelCorrectionD3D9.h"
 #include "utils/Debug.h"
 using namespace Synesthesia3D;
 
@@ -527,6 +528,14 @@ void RendererD3D9::SetViewport(const Vec2i size, const Vec2i offset)
     
     HRESULT hr = m_pd3dDevice->SetViewport(&vp);
     assert(SUCCEEDED(hr));
+
+    OnViewportChanged();
+}
+
+void RendererD3D9::OnViewportChanged()
+{
+    if (HasHalfPixelCorrection())
+        HalfPixelCorrectionD3D9::Update(m_pd3dDevice);
 }
 
 const bool RendererD3D9::BeginFrame()
@@ -587,6 +596,9 @@ const bool RendererD3D9::BeginFrame()
 
     hr = m_pd3dDevice->BeginScene();
     S3D_VALIDATE_HRESULT(hr);
+
+    // The device may be new or reset
+    OnViewportChanged();
 
     GetProfiler()->IssueDisjointQueryBegin();
 

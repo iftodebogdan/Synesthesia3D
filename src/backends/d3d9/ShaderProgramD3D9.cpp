@@ -5,6 +5,7 @@
 #include "RendererD3D9.h"
 #include "TextureD3D9.h"
 #include "ProfilerD3D9.h"
+#include "HalfPixelCorrectionD3D9.h"
 using namespace Synesthesia3D;
 
 #define CONST_MAX_ARRAY_SIZE 16;
@@ -129,6 +130,10 @@ const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoi
 
     macroList.push_back({ "D3D9", "" });
 
+    const bool hasHalfPixelCorrection = RendererD3D9::GetInstance()->HasHalfPixelCorrection();
+    if (hasHalfPixelCorrection)
+        macroList.push_back({ "D3D9_HALF_PIXEL_CORRECTION", "" });
+
     HRESULT hr = D3DXCompileShaderFromFile(filePath, macroList.c_str(), NULL, entryPoint, profile,
         flags, &compiledData, &errorMsg, &m_pConstantTable);
 
@@ -161,12 +166,34 @@ const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoi
         refCount = errorMsg->Release();
     assert(refCount == 0);
 
+    if (m_eProgramType == SPT_VERTEX && hasHalfPixelCorrection && !AddHalfPixelCorrection())
+    {
+        m_szErrors += std::string(filePath) + ": RendererSettings::bD3D9HalfPixelCorrection needs a constant and a temporary register, "
+            "but this vertex shader uses all of them\n";
+        S3D_DBGPRINT("Error:\n%s", m_szErrors.c_str());
+        m_arrByteCode.clear();
+        m_pConstantTable->Release();
+        m_pConstantTable = nullptr;
+        return false;
+    }
+
     Unbind();
     Bind();
 
     DescribeShaderInputs();
 
     return true;
+}
+
+const bool ShaderProgramD3D9::AddHalfPixelCorrection()
+{
+    // The byte code does not show the size of an array, but the constant table does
+    for (unsigned int i = 0; i < GetConstantCount(); i++)
+        if (GetConstantRegisterType(i) == RT_FLOAT4 &&
+            GetConstantRegisterIndex(i) + GetConstantRegisterCount(i) > HalfPixelCorrectionD3D9::CONSTANT_REGISTER)
+            return false;
+
+    return HalfPixelCorrectionD3D9::AddTo(m_arrByteCode);
 }
 
 const unsigned int ShaderProgramD3D9::GetConstantCount() const

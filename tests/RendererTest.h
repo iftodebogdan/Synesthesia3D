@@ -77,7 +77,7 @@ protected:
     static Synesthesia3D::API GetAPI() { return GetParam().eAPI; }
     static bool IsD3D9() { return GetAPI() == Synesthesia3D::API_D3D9 || GetAPI() == Synesthesia3D::API_D3D9On12; }
 
-    static void CreateRenderer();
+    static void CreateRenderer(Synesthesia3D::RendererSettings settings = {});
 
     // Changes the size of the window, and then of the back buffer
     void Resize(const Vec2i& size) const;

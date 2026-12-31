@@ -80,6 +80,11 @@ namespace Synesthesia3D
         void        DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0);
 
         IDirect3DDevice9* const GetDevice() const { return m_pd3dDevice; };
+
+        const bool  HasHalfPixelCorrection() const { return m_tSettings.bD3D9HalfPixelCorrection; }
+        // Also when a new render target or device has changed the viewport
+        void        OnViewportChanged();
+
         IDirect3D9* const       GetDriver() const { return m_pD3D; }
 
         // Copies a render target or the back buffer to the texture's shadow copy. Only between two frames.

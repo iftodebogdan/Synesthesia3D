@@ -17,6 +17,16 @@ namespace Synesthesia3D
         bool bRenderDoc = false;        /**< @brief Loads RenderDoc, if it is installed, so that it can attach to this process later. It does not support Direct3D 9. */
         bool bPIX = false;              /**< @brief Loads PIX, if it is installed, so that it can attach to this process later. It only supports Direct3D 12. */
         bool bSoftwareRenderer = false; /**< @brief Draws on the processor (Microsoft's WARP) instead of the graphics card. Slow, but the result is the same on every PC. Only on Direct3D 11, 12 and 9On12. */
+
+        /**
+         * @brief   Lets Direct3D 9 draw the same picture as the newer APIs, although the centers of its pixels are elsewhere.
+         *
+         * @details On, the macro D3D9_HALF_PIXEL_CORRECTION is defined in shaders for Direct3D 9. Off, the rules of Direct3D 9 apply,
+         *          and it is up to the application to move its geometry by half a pixel where it matters.
+         *
+         * @note    On, vertex shaders for Direct3D 9 can use 255 constant and 31 temporary registers, one less than usual.
+         */
+        bool bD3D9HalfPixelCorrection = true;
     };
 
     /**

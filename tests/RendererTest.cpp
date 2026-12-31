@@ -107,7 +107,7 @@ void RendererTest::SetUp()
         CreateRenderer();
 }
 
-void RendererTest::CreateRenderer()
+void RendererTest::CreateRenderer(RendererSettings settings)
 {
     static const ATOM windowClass = []()
     {
@@ -124,7 +124,6 @@ void RendererTest::CreateRenderer()
     ASSERT_TRUE(ms_hWindow);
 
     ms_tBackend = GetParam();
-    RendererSettings settings;
     settings.bSoftwareRenderer = ms_tBackend.bSoftwareRenderer;
     ASSERT_EQ(Renderer::CreateInstance(ms_tBackend.eAPI, ms_hWindow, settings), Result::OK) << "This API does not work on this PC.";
     ASSERT_TRUE(Renderer::GetInstance()->SetDisplayResolution(Vec2i(SIZE, SIZE), Vec2i(0, 0), false, 0, false));
@@ -154,10 +153,13 @@ void RendererTest::ExpectNoProblems()
 
 void RendererTest::TearDown()
 {
+    if (!Renderer::GetInstance())
+        return; // The test has destroyed it
+
     // A test that failed in the middle of a frame
     while (RenderTarget* const target = RenderTarget::GetActiveRenderTarget())
         target->Disable();
-    if (Renderer::GetInstance() && GetRenderer().GetDeviceState() == DS_RENDERING)
+    if (GetRenderer().GetDeviceState() == DS_RENDERING)
         GetRenderer().EndFrame();
 
     ExpectNoProblems();
