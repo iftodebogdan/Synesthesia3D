@@ -269,8 +269,8 @@ void ProfilerNVRHI::UpdateGPUProfileMarkerResults()
 
                 // Same units as the D3D9 backend: start/end in microseconds (relative to the
                 // first timestamp), duration in milliseconds
-                result->m_fStart = begin > m_nFirstTimestamp ? (float)((double)(begin - m_nFirstTimestamp) * 1000000.0 / frequency) : 0.f;
-                result->m_fEnd = end > m_nFirstTimestamp ? (float)((double)(end - m_nFirstTimestamp) * 1000000.0 / frequency) : 0.f;
+                result->m_fStart = begin > m_nFirstTimestamp ? (double)(begin - m_nFirstTimestamp) * 1000000.0 / frequency : 0.0;
+                result->m_fEnd = end > m_nFirstTimestamp ? (double)(end - m_nFirstTimestamp) * 1000000.0 / frequency : 0.0;
                 result->m_fTime = end > begin ? (float)((double)(end - begin) * 1000.0 / frequency) : 0.f;
 
                 if (result->m_fTime < 0.0001f)

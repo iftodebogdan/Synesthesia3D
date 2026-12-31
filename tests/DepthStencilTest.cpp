@@ -237,8 +237,6 @@ TEST_P(DepthStencilTest, SlopeScaledBiasFollowsSlope)
         pixelShader.pInput->SetFloat4(pixelShader["Color"], White);
         Draw(vertexShader, pixelShader, createSlope({ 0, 0, 1, 4 }, 0.01f));
         GetStates().SetSlopeScaledDepthBias(-1.f);
-        if (GetAPI() == API_NVRHI_VULKAN)
-            GetStates().SetDepthBias(-0.0001f); // see docs/KNOWN_ISSUES.md
         Draw(vertexShader, pixelShader, createSlope({ 1, 0, 2, 4 }, 0.01f));
         Draw(vertexShader, pixelShader, createSlope({ 2, 0, 3, 4 }, 0.02f));
     });

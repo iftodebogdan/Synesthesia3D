@@ -268,8 +268,9 @@ namespace Synesthesia3D
      */
     enum
     {
+        MAX_NUM_PSAMPLERS = 16, /**< @brief Maximum number of pixel shader texture samplers: ps2.0 and ps3.0 have 16. */
         MAX_NUM_VSAMPLERS = 4,  /**< @brief Maximum number of vertex shader texture samplers: vs3.0 has 4, vs2.0 has 0. */
-        MAX_NUM_PSAMPLERS = 16  /**< @brief Maximum number of pixel shader texture samplers: ps2.0 and ps3.0 have 16. */
+        MAX_NUM_SAMPLERS = MAX_NUM_PSAMPLERS + MAX_NUM_VSAMPLERS    /**< @brief Number of texture slots: first those of the pixel shader, then those of the vertex shader. */
     };
 
     /**

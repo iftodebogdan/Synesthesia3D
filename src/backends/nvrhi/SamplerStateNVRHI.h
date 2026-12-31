@@ -28,8 +28,8 @@ namespace Synesthesia3D
 
         const bool  Flush();
 
-        SamplerStateDesc    m_tFlushedState[MAX_NUM_PSAMPLERS];
-        nvrhi::ISampler*    m_pSampler[MAX_NUM_PSAMPLERS];  // Owned by the renderer's sampler cache
+        SamplerStateDesc    m_tFlushedState[MAX_NUM_SAMPLERS];
+        nvrhi::ISampler*    m_pSampler[MAX_NUM_SAMPLERS];  // Owned by the renderer's sampler cache
 
         friend class RendererNVRHI;
     };

@@ -123,8 +123,10 @@ TEST_F(VertexDataTest, StoresIndices)
     small.SetIndex(5u, 40000);
     EXPECT_EQ(small.GetIndexFormat(), IBF_INDEX16);
     EXPECT_EQ(small.GetSize(), 12u);
-    const unsigned short* const stored = (const unsigned short*)small.GetData();
-    EXPECT_EQ(std::vector<unsigned int>(stored + 2, stored + 6), (std::vector<unsigned int> { 1, 65535, 3, 40000 }));
+    std::vector<unsigned int> stored;
+    for (unsigned int i = 2; i < 6; i++)
+        stored.push_back(small.GetIndex(i));
+    EXPECT_EQ(stored, (std::vector<unsigned int> { 1, 65535, 3, 40000 }));
 
     IndexBuffer& large = *GetResources().GetIndexBuffer(GetResources().CreateIndexBuffer(4, IBF_INDEX32));
     const unsigned int ints[] = { 70000, 5 };

@@ -108,6 +108,9 @@ const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoi
             entryPoint = "psmain";
     }
 
+    m_szSrcFile = filePath;
+    m_szEntryPoint = entryPoint;
+
     LPD3DXBUFFER compiledData = nullptr;
     LPD3DXBUFFER errorMsg = nullptr;
     DWORD flags = NULL;
@@ -161,7 +164,9 @@ const bool ShaderProgramD3D9::Compile(const char* filePath, const char* entryPoi
     Unbind();
     Bind();
 
-    return ShaderProgram::Compile(filePath, entryPoint);
+    DescribeShaderInputs();
+
+    return true;
 }
 
 const unsigned int ShaderProgramD3D9::GetConstantCount() const
@@ -397,11 +402,18 @@ const unsigned int ShaderProgramD3D9::GetConstantSizeBytes(const unsigned int ha
         registerSize = sizeof(BOOL);
     }
 
-    //assert(size == constDesc.Bytes);
-    unsigned int constantSize = 0;
-    constantSize = max(constDesc.RegisterCount * registerSize, constDesc.Bytes); // compiler optimizations and struct packings make this calculation tricky
+    // The registers that the shader does not use are missing in RegisterCount, but ShaderInput writes the whole constant
+    unsigned int registerCount = constDesc.RegisterCount;
+    if (constDesc.RegisterSet == D3DXRS_BOOL)
+        registerCount = constDesc.Elements * constDesc.Rows * constDesc.Columns;
+    else if (constDesc.Class == D3DXPC_SCALAR || constDesc.Class == D3DXPC_VECTOR)
+        registerCount = constDesc.Elements;
+    else if (constDesc.Class == D3DXPC_MATRIX_COLUMNS)
+        registerCount = constDesc.Elements * constDesc.Columns;
+    else if (constDesc.Class == D3DXPC_MATRIX_ROWS)
+        registerCount = constDesc.Elements * constDesc.Rows;
 
-    return constantSize;
+    return max(registerCount * registerSize, constDesc.Bytes); // struct packings make this calculation tricky
 }
 
 void ShaderProgramD3D9::SetFloat(const unsigned int registerIndex, const float* const data, const unsigned int registerCount)

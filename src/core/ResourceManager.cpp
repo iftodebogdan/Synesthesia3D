@@ -220,7 +220,7 @@ const Handle<Texture> ResourceManager::CreateTexture(const char* pathToFile)
                     char* const compressedBuffer = new char[compressedBufferSize];
                     char* const decompressedBuffer = new char[decompressedBufferSize];
                     texFile.read(compressedBuffer, compressedBufferSize);
-                    const int decompressedBytes = LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize);
+                    const int decompressedBytes = texFile ? LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize) : -1;
 
                     if (decompressedBytes == decompressedBufferSize)
                     {
@@ -294,7 +294,7 @@ const Handle<Model> ResourceManager::CreateModel(const char* pathToFile)
                     char* const compressedBuffer = new char[compressedBufferSize];
                     char* const decompressedBuffer = new char[decompressedBufferSize];
                     modelFile.read(compressedBuffer, compressedBufferSize);
-                    const int decompressedBytes = LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize);
+                    const int decompressedBytes = modelFile ? LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize) : -1;
 
                     if (decompressedBytes == decompressedBufferSize)
                     {

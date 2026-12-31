@@ -63,8 +63,8 @@ namespace Synesthesia3D
 
         const char* const   GetLabel() const;
         const float         GetTiming() const;
-        const float         GetStart() const;
-        const float         GetEnd() const;
+        const double        GetStart() const;
+        const double        GetEnd() const;
 
     protected:
         GPUProfileMarkerResult(const char* const label);
@@ -72,8 +72,8 @@ namespace Synesthesia3D
 
         char* m_szLabel;
         float m_fTime;
-        float m_fStart;
-        float m_fEnd;
+        double m_fStart;
+        double m_fEnd;
         GPUProfileMarkerResultStatus m_eStatus;
 
         friend class Profiler;
@@ -103,18 +103,18 @@ namespace Synesthesia3D
         virtual void                PopProfileMarker();
         
         /**
-        * @brief    Retrieves the GPU absolute start time, in seconds, for the specified profile marker label.
+        * @brief    Retrieves the GPU start time, in microseconds since the first measurement, for the specified profile marker label.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                const float         RetrieveGPUProfileMarkerStart(const char* const label) const;
+                const double        RetrieveGPUProfileMarkerStart(const char* const label) const;
 
         /**
-        * @brief    Retrieves the GPU absolute end time, in seconds, for the specified profile marker label.
+        * @brief    Retrieves the GPU end time, in microseconds since the first measurement, for the specified profile marker label.
         *
         * @note Returns <0 if marker is still in flight, non-existant or otherwise invalid.
         */
-                const float         RetrieveGPUProfileMarkerEnd(const char* const label) const;
+                const double        RetrieveGPUProfileMarkerEnd(const char* const label) const;
 
         /**
         * @brief    Retrieves the GPU timing, in miliseconds, for the specified profile marker label.

@@ -184,7 +184,7 @@ vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root li
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to every program, and `ShaderCompilerNVRHI` loads them from there.
-- **NVRHI is built with a recipe of our own**, `external/vcpkg-ports/nvrhi` (vcpkg calls recipes "ports"). Like vcpkg's own ones, it only says where to download the source and how to build it. It takes a certain commit of [NVIDIA's repository](https://github.com/NVIDIA-RTX/NVRHI), because later ones have dropped Direct3D 11, and patches it, see [Device loss](#device-loss-and-display-modes-nvrhi). `configuration` in `vcpkg.json` names the folder. Any other library can get a recipe there as well, for a patch or a fork.
+- **NVRHI is built with a recipe of our own**, `external/vcpkg-ports/nvrhi` (vcpkg calls recipes "ports"). Like vcpkg's own ones, it only says where to download the source and how to build it. It takes a certain commit of [NVIDIA's repository](https://github.com/NVIDIA-RTX/NVRHI), because later ones have dropped Direct3D 11, and patches it: `lost-device.patch` for [device loss](#device-loss-and-display-modes-nvrhi), and `graphics-state.patch` for the blend factor on Direct3D 12, and for the slope scaled depth bias and the 16-bit texture formats on Vulkan. `configuration` in `vcpkg.json` names the folder. Any other library can get a recipe there as well, for a patch or a fork.
 - `overrides` has the version of each library. `builtin-baseline`, a commit of vcpkg's repository, pins everything else: the libraries they need themselves, and how all of them are built.
 - **To update a library**, change its version and run `generate.bat`. If it says that it does not know the version, use a newer commit as the baseline.
 - The first time on a PC, building them takes minutes. vcpkg keeps the result in `%LOCALAPPDATA%\vcpkg` for all clones, together with the sources, so that a debugger can step through the libraries. The folder can be deleted at any time.
@@ -253,7 +253,7 @@ The renderer owns one of each:
 |---|---|---|
 | `GetResourceManager()` | `ResourceManager` | creates, finds and destroys resources |
 | `GetRenderStateManager()` | `RenderState` | blend, depth, stencil, cull, fill, scissor, sRGB write |
-| `GetSamplerStateManager()` | `SamplerState` | state of the 16 sampler slots |
+| `GetSamplerStateManager()` | `SamplerState` | state of the texture slots: 16 for pixel shaders, then 4 for vertex shaders |
 | `GetProfiler()` | `Profiler` | markers and GPU timing |
 
 `GetDeviceCaps()` returns the `DeviceCaps` filled in by the backend.
@@ -338,10 +338,10 @@ Usage:
 
 Rules:
 
-- Values changed after `Enable()` are not uploaded until `CommitShaderInput(input)`. The no-argument `CommitShaderInput()` asserts in Debug builds (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- Values changed after `Enable()` are not uploaded until `CommitShaderInput()`. With another input as its argument, it also switches to that one.
 - A sampler constant stores a `Handle<Texture>` (`s3dSampler`). An unset one is empty, and so is one whose texture was released: `Enable()` then binds no texture for it.
 - `Enable()` asserts if the program is already enabled.
-- Constants are packed in table order at `ShaderInputDesc::nOffsetInBytes`. Array elements are spaced 16 bytes apart (one `float4` register).
+- Constants are packed in table order at `ShaderInputDesc::nOffsetInBytes`, each with its whole size, also if the shader only uses a part of it. Array elements are spaced 16 bytes apart (one `float4` register).
 - Matrices are uploaded one column per register (GMTL is column-major, matching HLSL's default packing).
 - In `_DEBUG` builds a failed name lookup is printed to `std::cout`; it returns `false` in all builds (constants optimised away by the compiler are absent from the table).
 
@@ -359,7 +359,7 @@ Rules:
 
 - `ENABLE_PROFILE_MARKERS` is 1 in `_DEBUG` and `_PROFILE` builds and 0 otherwise; the macros then expand to nothing.
 - Pushes and pops must balance (the destructor asserts).
-- GPU results arrive frames later. `RetrieveGPUProfileMarkerResult(label)` returns a negative value until one is ready. Only the newest ready result per label is kept, so labels of timed markers should be unique within a frame.
+- GPU results arrive frames later. `RetrieveGPUProfileMarkerResult(label)` returns a negative value until one is ready. Only the newest ready result per label is kept, so labels of timed markers should be unique within a frame. Start and end times are microseconds since the first measurement, in `double`: a `float` would soon be too inexact to subtract them.
 
 ## 7. Lifecycle
 
@@ -479,7 +479,7 @@ NVRHI is a common interface over the three APIs. It keeps track of the states an
 - compiled **at run time**, as on Direct3D 9. Direct3D 11 uses FXC (`d3dcompiler_47.dll`, part of Windows) with Shader Model 5.0. Direct3D 12 and Vulkan use DXC with Shader Model 6.0, which writes DXIL for the one and SPIR-V for the other;
 - predefined macros: `VERTEX` or `PIXEL`, `HLSL` and `DEBUG` as on Direct3D 9, `NVRHI`, and one of `D3D11`, `D3D12` and `VULKAN`. `D3D9` is not defined;
 - **a texture and its sampler find each other by name**: `Name.Texture` and `Name.Sampler`. This is what the compilers call the members of a global `struct { Texture2D Texture; SamplerState Sampler; } Name;`. Together they are one sampler constant, `Name`. One without the other asserts;
-- constants are structs in a `cbuffer`. The application fills them as for Direct3D 9, with a register of 16 bytes for every number, vector and matrix column. The newer shader models pack them more tightly, so `SetFloat()` copies them with a table made from the reflection data, and converts the numbers of `int`, `uint` and `bool` members;
+- constants are structs in a `cbuffer`. The application fills them as for Direct3D 9, with a register of 16 bytes for every number, vector and matrix column. The newer shader models pack them more tightly, so `SetFloat()` copies them with a table made from the reflection data, and converts the numbers of `int`, `uint` and `bool` members. On Vulkan, a `bool` constant is listed as `IT_INT`, because SPIR-V stores it as a number. `GetBool()` accepts both;
 - the compiled code is kept, so a new device does not need the compiler;
 - the options in `ShaderCompilerNVRHI.cpp` and in `ShaderBuildStep` have to be the same;
 - after an update of DXC or SPIRV-Reflect, set `S3D_NVRHI_CHECK_SPIRV_REFLECTION` in `ShaderProgramNVRHI.cpp` to 1 and run a Debug build on Direct3D 12 and 11. It compares what is found out about each shader for Vulkan with what Direct3D says.
@@ -634,7 +634,6 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 
 - DXT3 and DXT5 are not implemented in either direction (`assert(false)`).
 - DXT1 decompression and compression need dimensions that are multiples of 4.
-- DXT1 compression uses the height as the row pitch, so it is only correct for square images (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 `Debug.h` also defines `assert` as a no-op if nothing else has defined it.
 

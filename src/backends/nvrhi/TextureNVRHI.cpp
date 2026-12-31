@@ -41,7 +41,7 @@ TextureNVRHI::~TextureNVRHI()
     // Make sure the renderer doesn't keep dangling references to this texture
     RendererNVRHI* const renderer = RendererNVRHI::GetInstance();
     if (renderer)
-        for (unsigned int slot = 0; slot < MAX_NUM_PSAMPLERS; slot++)
+        for (unsigned int slot = 0; slot < MAX_NUM_SAMPLERS; slot++)
             if (renderer->GetBoundTexture(slot) == this)
                 renderer->SetBoundTexture(slot, nullptr);
 
@@ -115,8 +115,8 @@ void TextureNVRHI::UploadMip(nvrhi::ICommandList* const commandList, const CubeF
     if (IsCompressed())
     {
         // GetBytesPerPixel() returns the size of a block for compressed formats
-        const unsigned int blocksX = Math::Max(width / 4u, 1u);
-        const unsigned int blocksY = Math::Max(height / 4u, 1u);
+        const unsigned int blocksX = (width + 3) / 4;
+        const unsigned int blocksY = (height + 3) / 4;
         rowPitch = blocksX * GetBytesPerPixel(GetPixelFormat());
         depthPitch = rowPitch * blocksY;
         commandList->writeTexture(m_pTexture, arraySlice, mip, data, rowPitch, depthPitch);

@@ -6,6 +6,14 @@
 #include <Synesthesia3D/utils/ColorUtility.h>
 using namespace Synesthesia3D;
 
+namespace
+{
+    s3dWord RoundToWord(const float value)
+    {
+        return (s3dWord)(value + 0.5f);
+    }
+}
+
 ColorUtility::ConvertFromFunc ColorUtility::ConvertFrom[PF_MAX] =
 {
 
@@ -118,9 +126,9 @@ void ColorUtility::ExtractB8G8R8A8(const s3dDword rgba, s3dByte & red, s3dByte &
 
 s3dWord ColorUtility::MakeR5G6B5(const s3dByte red, const s3dByte green, const s3dByte blue)
 {
-    s3dWord r = ((s3dWord)(red & 0x1F)) >> 3;
-    s3dWord g = ((s3dWord)(green & 0x3F)) >> 2;
-    s3dWord b = ((s3dWord)(blue & 0x1F)) >> 3;
+    s3dWord r = ((s3dWord)red) >> 3;
+    s3dWord g = ((s3dWord)green) >> 2;
+    s3dWord b = ((s3dWord)blue) >> 3;
     return (b | (g << 5) | (r << 11));
 }
 
@@ -138,9 +146,9 @@ void ColorUtility::ConvertFromR5G6B5(const s3dByte * const inData, Vec4f * const
     Vec4f* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
-        (*texel)[2] = (float)(((*src & 0x001F) << 3) | ((*src & 0x001F) >> 2)) / 31.f;
-        (*texel)[1] = (float)(((*src & 0x07E0) >> 3) | ((*src & 0x07E0) >> 9)) / 63.f;
-        (*texel)[0] = (float)(((*src & 0xF800) >> 8) | ((*src & 0xF800) >> 11 >> 2)) / 31.f;
+        (*texel)[2] = (float)(*src & 0x001F) / 31.f;
+        (*texel)[1] = (float)((*src & 0x07E0) >> 5) / 63.f;
+        (*texel)[0] = (float)((*src & 0xF800) >> 11) / 31.f;
         (*texel)[3] = 1.f;
     }
 }
@@ -152,9 +160,9 @@ void ColorUtility::ConvertFromA1R5G5B5(const s3dByte * const inData, Vec4f * con
     Vec4f* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
-        (*texel)[2] = (float)(((*src & 0x001F) << 3) | ((*src & 0x001F) >> 2)) / 31.f;
-        (*texel)[1] = (float)(((*src & 0x03E0) >> 2) | ((*src & 0x07E0) >> 7)) / 31.f;
-        (*texel)[0] = (float)(((*src & 0x7C00) >> 7) | ((*src & 0xF800) >> 12)) / 31.f;
+        (*texel)[2] = (float)(*src & 0x001F) / 31.f;
+        (*texel)[1] = (float)((*src & 0x03E0) >> 5) / 31.f;
+        (*texel)[0] = (float)((*src & 0x7C00) >> 10) / 31.f;
         (*texel)[3] = (float)((*src & 0x8000) >> 15);
     }
 }
@@ -166,10 +174,10 @@ void ColorUtility::ConvertFromA4R4G4B4(const s3dByte * const inData, Vec4f * con
     Vec4f* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
-        (*texel)[2] = (float)(((*src & 0x000F) << 4) | (*src & 0x000F)) / 15.f;
-        (*texel)[1] = (float)((*src & 0x00F0) | ((*src & 0x00F0) >> 4)) / 15.f;
-        (*texel)[0] = (float)(((*src & 0x0F00) >> 4) | ((*src & 0x0F00) >> 8)) / 15.f;
-        (*texel)[3] = (float)(((*src & 0xF000) >> 8) | ((*src & 0xF000) >> 12)) / 15.f;
+        (*texel)[2] = (float)(*src & 0x000F) / 15.f;
+        (*texel)[1] = (float)((*src & 0x00F0) >> 4) / 15.f;
+        (*texel)[0] = (float)((*src & 0x0F00) >> 8) / 15.f;
+        (*texel)[3] = (float)((*src & 0xF000) >> 12) / 15.f;
     }
 }
 
@@ -563,9 +571,9 @@ void ColorUtility::ConvertToR5G6B5(const Vec4f * const inRGBA, s3dByte * const o
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
-        s3dWord r = (s3dWord)((*src)[0] * 31.f) >> 3;
-        s3dWord g = (s3dWord)((*src)[1] * 63.f) >> 2;
-        s3dWord b = (s3dWord)((*src)[2] * 31.f) >> 3;
+        s3dWord r = RoundToWord((*src)[0] * 31.f);
+        s3dWord g = RoundToWord((*src)[1] * 63.f);
+        s3dWord b = RoundToWord((*src)[2] * 31.f);
         *texel++ = b | (g << 5) | (r << 11);
     }
 }
@@ -577,10 +585,10 @@ void ColorUtility::ConvertToA1R5G5B5(const Vec4f * const inRGBA, s3dByte * const
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
-        s3dWord r = (s3dWord)((*src)[0] * 31.f);
-        s3dWord g = (s3dWord)((*src)[1] * 31.f);
-        s3dWord b = (s3dWord)((*src)[2] * 31.f);
-        s3dWord a = (s3dWord)(*src)[3];
+        s3dWord r = RoundToWord((*src)[0] * 31.f);
+        s3dWord g = RoundToWord((*src)[1] * 31.f);
+        s3dWord b = RoundToWord((*src)[2] * 31.f);
+        s3dWord a = RoundToWord((*src)[3]);
         *texel++ = b | (g << 5) | (r << 10) | (a << 15);
     }
 }
@@ -592,10 +600,10 @@ void ColorUtility::ConvertToA4R4G4B4(const Vec4f * const inRGBA, s3dByte * const
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
-        s3dWord r = (s3dWord)((*src)[0] * 15.f);
-        s3dWord g = (s3dWord)((*src)[1] * 15.f);
-        s3dWord b = (s3dWord)((*src)[2] * 15.f);
-        s3dWord a = (s3dWord)((*src)[3] * 15.f);
+        s3dWord r = RoundToWord((*src)[0] * 15.f);
+        s3dWord g = RoundToWord((*src)[1] * 15.f);
+        s3dWord b = RoundToWord((*src)[2] * 15.f);
+        s3dWord a = RoundToWord((*src)[3] * 15.f);
         *texel++ = b | (g << 4) | (r << 8) | (a << 12);
     }
 }
@@ -820,7 +828,7 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
                 covMat[i] = new float[3];
 
             // This is the top-left corner of the 4x4 block we want to compress
-            const Vec4f* const topLeft = &inRGBA[4 * (blockX + blockY * height)];
+            const Vec4f* const topLeft = &inRGBA[4 * (blockX + blockY * width)];
 
             // Build our covariance matrix
             for (unsigned int i = 0; i < 3; i++)
@@ -830,7 +838,7 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
                     for (unsigned int y = 0; y < 4; y++)
                         for (unsigned int x = 0; x < 4; x++)
                         {
-                            const unsigned int idx = x + y * height;
+                            const unsigned int idx = x + y * width;
                             covMat[i][j] += (topLeft[idx][i]) *
                                             (topLeft[idx][j]);
                         }
@@ -858,13 +866,13 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
             for (unsigned int y = 0; y < 4; y++)
                 for (unsigned int x = 0; x < 4; x++)
                 {
-                    const unsigned int idx = x + y * height;
+                    const unsigned int idx = x + y * width;
                     colorProj[x][y] = abs(dot(eigenVec, Vec3f(topLeft[idx][0], topLeft[idx][1], topLeft[idx][2])));
                     if (colorProj[x][y] < minColorProj)
                         minColorProj = colorProj[x][y];
                     if (colorProj[x][y] > maxColorProj)
                         maxColorProj = colorProj[x][y];
-                    if (topLeft[x + y * height][3] < 127.5f)
+                    if (topLeft[x + y * width][3] < 0.5f)
                         oneBitAlpha = true;
                 }
 
@@ -952,7 +960,7 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
                 for (unsigned int y = 0; y < 4; y++)
                     for (unsigned int x = 0; x < 4; x++)
                     {
-                        if (topLeft[x + y * height][3] < 127.5f) // transparent
+                        if (topLeft[x + y * width][3] < 0.5f) // transparent
                         {
                             bitmap[y] |= (0x3 << (x * 2));
                             continue;

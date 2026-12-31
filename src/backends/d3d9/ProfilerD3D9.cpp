@@ -4,8 +4,6 @@
 #include "RendererD3D9.h"
 using namespace Synesthesia3D;
 
-UINT64 ProfilerD3D9::ms_nFirstQueryBeginTime = 0;
-
 ProfilerD3D9::ProfilerD3D9()
 {
 
@@ -165,21 +163,11 @@ void ProfilerD3D9::UpdateGPUProfileMarkerResults()
                             result->m_pD3DBeginQuery->GetData(&begin, sizeof(begin), 0);
                             result->m_pD3DEndQuery->GetData(&end, sizeof(end), 0);
 
-                            if (ms_nFirstQueryBeginTime == 0)
-                                ms_nFirstQueryBeginTime = begin;
+                            if (m_nFirstQueryBeginTime == 0)
+                                m_nFirstQueryBeginTime = begin;
 
-                            result->m_fStart =
-                                (
-                                    float((begin - ms_nFirstQueryBeginTime) / (freq / 1000)) +
-                                    float((begin - ms_nFirstQueryBeginTime) % (freq / 1000)) / (float(freq) / 1000.f)
-                                ) * 1000.f;
-
-                            result->m_fEnd =
-                                (
-                                    float((end - ms_nFirstQueryBeginTime) / (freq / 1000)) +
-                                    float((end - ms_nFirstQueryBeginTime) % (freq / 1000)) / (float(freq) / 1000.f)
-                                ) * 1000.f;
-
+                            result->m_fStart = double(begin - m_nFirstQueryBeginTime) * 1000000.0 / double(freq);
+                            result->m_fEnd = double(end - m_nFirstQueryBeginTime) * 1000000.0 / double(freq);
                             result->m_fTime = float(end - begin) / (float(freq) / 1000.f);
 
                             if (result->m_fTime < 0.0001f)
@@ -187,8 +175,8 @@ void ProfilerD3D9::UpdateGPUProfileMarkerResults()
 
                             result->m_eStatus = GPUProfileMarkerResult::GPMRS_VALID;
 
-                            assert(result->m_fStart >= 0.f);
-                            assert(result->m_fEnd >= 0.f);
+                            assert(result->m_fStart >= 0.0);
+                            assert(result->m_fEnd >= 0.0);
                             assert(result->m_fTime >= 0.f);
                         }
                     }

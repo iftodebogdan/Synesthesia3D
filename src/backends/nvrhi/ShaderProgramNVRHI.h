@@ -41,6 +41,8 @@ namespace Synesthesia3D
     class ShaderProgramNVRHI : public ShaderProgram
     {
     public:
+        using ShaderProgram::GetTextureSlot;
+
         enum ComponentType : unsigned char
         {
             CT_FLOAT,
@@ -92,7 +94,7 @@ namespace Synesthesia3D
         {
             std::string             szName;
             InputType               eInputType;
-            // Index in the base interface's texture/sampler state slots (< MAX_NUM_PSAMPLERS): the s# register (D3D),
+            // Index in the base interface's texture/sampler state slots (see GetTextureSlot()): the s# register (D3D),
             // or the index of the sampler in binding order (SPIR-V, where binding numbers are shared by all resources)
             unsigned int            nSamplerIndex;
             unsigned int            nSamplerSlot;   // Binding slot of the sampler: s# (D3D) or binding number (SPIR-V)

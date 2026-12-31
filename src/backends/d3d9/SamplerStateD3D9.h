@@ -19,10 +19,10 @@ namespace Synesthesia3D
 
         const bool  Flush();
 
-        _D3DTEXTUREFILTERTYPE   m_eCurrentMinFilter[MAX_NUM_PSAMPLERS];
+        _D3DTEXTUREFILTERTYPE   m_eCurrentMinFilter[MAX_NUM_SAMPLERS];
 
         // Local sampler states, sync'ed with underlying API
-        SamplerStateDesc m_tCurrentStateD3D9[MAX_NUM_PSAMPLERS];
+        SamplerStateDesc m_tCurrentStateD3D9[MAX_NUM_SAMPLERS];
 
         friend class RendererD3D9;
     };

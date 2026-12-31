@@ -109,7 +109,7 @@ TEST_P(TextureTest, ReadsFormats)
         SCOPED_TRACE(Renderer::GetEnumString(format.eFormat));
         if (IsD3D9() && format.eFormat == PF_A8B8G8R8)
             continue; // graphics cards do not have it there
-        if (GetAPI() == API_NVRHI_VULKAN && (format.eFormat == PF_R5G6B5 || format.eFormat == PF_A1R5G5B5 || format.eFormat == PF_X8R8G8B8))
+        if (GetAPI() == API_NVRHI_VULKAN && format.eFormat == PF_X8R8G8B8)
             continue; // see docs/KNOWN_ISSUES.md
 
         // 3x2 texels or blocks, all but the last one zeros
@@ -223,6 +223,27 @@ TEST_P(TextureTest, Reads1D)
     const Image image = Render(shader, PF_A8R8G8B8, 4, 1);
     for (unsigned int i = 0; i < 4; i++)
         EXPECT_PIXEL(image, i, 0, Vec4f(0.2f * (float)(i + 1), 0.f, 0.f, 1.f));
+}
+
+TEST_P(TextureTest, ReadsCompressedMipsWithPartlyUsedBlocks)
+{
+    // 3x3 blocks of 4x4 texels, then 2x2 blocks for 6x6 texels
+    const Handle<Texture> handle = GetResources().CreateTexture(PF_DXT1, TT_2D, 12, 12, 1, 2);
+    Texture& texture = *GetResources().GetTexture(handle);
+    const s3dWord red = 0xF800, green = 0x07E0, blue = 0x001F, white = 0xFFFF;
+    const s3dWord blocks[4][4] = { { red, 0, 0, 0 }, { green, 0, 0, 0 }, { blue, 0, 0, 0 }, { white, 0, 0, 0 } };
+    ASSERT_EQ(texture.GetMipSizeBytes(1), sizeof(blocks));
+    Upload(texture, std::vector<s3dByte>(texture.GetMipSizeBytes(0)).data(), 0);
+    Upload(texture, blocks, 1);
+    texture.SetFilter(SF_MIN_MAG_POINT_MIP_POINT);
+
+    const Shader shader = CompilePixelShader("Sampler2D Map; float4 psmain(PIXEL_POSITION) : OUT_COLOR(0) { return SAMPLE_2D_LOD(Map, (PIXEL_INDEX + 0.5) / 6, 1); }");
+    shader.SetTexture("Map", handle);
+    const Image image = Render(shader, PF_A8R8G8B8, 6, 6);
+    EXPECT_PIXEL(image, 3, 3, Vec4f(1.f, 0.f, 0.f, 1.f));
+    EXPECT_PIXEL(image, 5, 3, Vec4f(0.f, 1.f, 0.f, 1.f));
+    EXPECT_PIXEL(image, 3, 5, Vec4f(0.f, 0.f, 1.f, 1.f));
+    EXPECT_PIXEL(image, 5, 5, Vec4f(1.f, 1.f, 1.f, 1.f));
 }
 
 TEST_P(TextureTest, AddressesOutsideTexels)

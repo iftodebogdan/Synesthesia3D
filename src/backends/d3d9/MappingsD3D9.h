@@ -23,4 +23,5 @@ namespace Synesthesia3D
     const SamplerFilter         MatchFilterType(const DWORD min, const DWORD mag, const DWORD mip);
     const SamplerAddressingMode MatchAddressingMode(const DWORD sam);
     const PixelFormat           MatchPixelFormat(const D3DFORMAT fmt);
+    const DWORD                 GetSamplerD3D9(const unsigned int slot);
 }

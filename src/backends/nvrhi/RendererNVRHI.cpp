@@ -112,7 +112,7 @@ RendererNVRHI::RendererNVRHI()
     for (unsigned int i = 0; i < SPT_MAX; i++)
         m_pActiveProgram[i] = nullptr;
 
-    for (unsigned int i = 0; i < MAX_NUM_PSAMPLERS; i++)
+    for (unsigned int i = 0; i < MAX_NUM_SAMPLERS; i++)
         m_pBoundTexture[i] = nullptr;
 }
 
@@ -317,7 +317,7 @@ void RendererNVRHI::ReleaseDeviceObjects()
         WaitForGPUIdle();
 
     if (m_pSamplerStateManager)
-        for (unsigned int slot = 0; slot < MAX_NUM_PSAMPLERS; slot++)
+        for (unsigned int slot = 0; slot < MAX_NUM_SAMPLERS; slot++)
             static_cast<SamplerStateNVRHI*>(m_pSamplerStateManager)->m_pSampler[slot] = nullptr;
 
     m_tBindingSetCache.clear();
@@ -577,15 +577,15 @@ ShaderProgramNVRHI* const RendererNVRHI::GetActiveShaderProgram(const ShaderProg
 
 void RendererNVRHI::SetBoundTexture(const unsigned int slot, const TextureNVRHI* const texture)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
-    if (slot < MAX_NUM_PSAMPLERS)
+    assert(slot < MAX_NUM_SAMPLERS);
+    if (slot < MAX_NUM_SAMPLERS)
         m_pBoundTexture[slot] = texture;
 }
 
 const TextureNVRHI* const RendererNVRHI::GetBoundTexture(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
-    return slot < MAX_NUM_PSAMPLERS ? m_pBoundTexture[slot] : nullptr;
+    assert(slot < MAX_NUM_SAMPLERS);
+    return slot < MAX_NUM_SAMPLERS ? m_pBoundTexture[slot] : nullptr;
 }
 
 nvrhi::ITexture* const RendererNVRHI::GetDummyTexture(const nvrhi::TextureDimension dim) const
@@ -871,7 +871,8 @@ nvrhi::IBindingSet* const RendererNVRHI::GetBindingSet(ShaderProgramNVRHI* const
     const nvrhi::FramebufferDesc& fbDesc = framebuffer->getDesc();
     for (const ShaderProgramNVRHI::Sampler& smp : program->GetSamplers())
     {
-        TextureNVRHI* const tex = const_cast<TextureNVRHI*>(m_pBoundTexture[smp.nSamplerIndex]);
+        const unsigned int slot = program->GetTextureSlot(smp.nSamplerIndex);
+        TextureNVRHI* const tex = const_cast<TextureNVRHI*>(m_pBoundTexture[slot]);
         nvrhi::ITexture* texture = tex ? tex->GetTextureNVRHI() : nullptr;
         nvrhi::Format format = nvrhi::Format::UNKNOWN;
         nvrhi::TextureSubresourceSet subresources = nvrhi::AllSubresources;
@@ -897,9 +898,9 @@ nvrhi::IBindingSet* const RendererNVRHI::GetBindingSet(ShaderProgramNVRHI* const
             if (tex->AreMipsDirty())
                 GenerateMips(tex);
 
-            format = tex->GetFormatNVRHI(ssm->GetSRGBEnabled(smp.nSamplerIndex));
+            format = tex->GetFormatNVRHI(ssm->GetSRGBEnabled(slot));
 
-            if (ssm->IsMipFilterNone(smp.nSamplerIndex))
+            if (ssm->IsMipFilterNone(slot))
                 subresources = nvrhi::TextureSubresourceSet(0, 1, 0, nvrhi::TextureSubresourceSet::AllArraySlices);
         }
         else
@@ -907,7 +908,7 @@ nvrhi::IBindingSet* const RendererNVRHI::GetBindingSet(ShaderProgramNVRHI* const
             texture = GetDummyTexture(smp.eDimension);
         }
 
-        nvrhi::ISampler* const sampler = ssm->GetSamplerNVRHI(smp.nSamplerIndex);
+        nvrhi::ISampler* const sampler = ssm->GetSamplerNVRHI(slot);
         assert(sampler || IsDeviceLost());
 
         desc.bindings.push_back(nvrhi::BindingSetItem::Texture_SRV(smp.nTextureSlot, texture, format, subresources));

@@ -65,5 +65,8 @@ const IndexBufferFormat IndexBuffer::GetIndexFormat() const
 const unsigned int IndexBuffer::GetIndex(const unsigned int indexIdx) const
 {
     assert(indexIdx < GetElementCount());
-    return (indexIdx < GetElementCount() ? ((unsigned int*)GetData())[indexIdx] : ~0u);
+    if (indexIdx >= GetElementCount())
+        return ~0u;
+
+    return GetIndexFormat() == IBF_INDEX16 ? ((unsigned short*)GetData())[indexIdx] : ((unsigned int*)GetData())[indexIdx];
 }

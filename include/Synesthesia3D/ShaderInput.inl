@@ -22,7 +22,7 @@ namespace Synesthesia3D
                 memcpy(
                     m_pData + desc.nOffsetInBytes + desc.nBytes / desc.nArrayElements * i + j * sizeof(float) * 4u,
                     data[i].getData() + j * desc.nRows,
-                    desc.nBytes / desc.nArrayElements / desc.nColumns
+                    sizeof(T) * ROWS
                     );
             }
         }
@@ -55,7 +55,7 @@ namespace Synesthesia3D
             memcpy(
                 retMat.mData + i * desc.nRows,
                 m_pData + desc.nOffsetInBytes + desc.nBytes / desc.nArrayElements * idx + i * sizeof(float) * 4u,
-                desc.nBytes / desc.nArrayElements / desc.nColumns
+                sizeof(T) * ROWS
                 );
         }
         return retMat;

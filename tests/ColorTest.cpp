@@ -13,6 +13,9 @@ namespace
 
     const Channels Formats[] =
     {
+        { PF_R5G6B5, { 5, 6, 5, 0 } },
+        { PF_A1R5G5B5, { 5, 5, 5, 1 } },
+        { PF_A4R4G4B4, { 4, 4, 4, 4 } },
         { PF_R8G8B8, { 8, 8, 8, 0 } },
         { PF_X8R8G8B8, { 8, 8, 8, 0 } },
         { PF_A8R8G8B8, { 8, 8, 8, 8 } },
@@ -75,4 +78,41 @@ TEST(ColorTest, PacksBytes)
     EXPECT_EQ((std::vector<int> { red, green, blue }), (std::vector<int> { 50, 60, 70 }));
     ColorUtility::ExtractB8G8R8(ColorUtility::MakeB8G8R8(50, 60, 70), red, green, blue);
     EXPECT_EQ((std::vector<int> { red, green, blue }), (std::vector<int> { 50, 60, 70 }));
+    ColorUtility::ExtractR5G6B5(ColorUtility::MakeR5G6B5(255, 130, 0), red, green, blue);
+    EXPECT_EQ((std::vector<int> { red, green, blue }), (std::vector<int> { 255, 130, 0 }));
+}
+
+TEST(ColorTest, KeepsEveryValueOf16BitFormats)
+{
+    for (const PixelFormat format : { PF_R5G6B5, PF_A1R5G5B5, PF_A4R4G4B4 })
+    {
+        SCOPED_TRACE(Renderer::GetEnumString(format));
+        std::vector<s3dWord> values(65536), result(65536);
+        std::iota(values.begin(), values.end(), (s3dWord)0);
+        std::vector<Vec4f> colors(65536);
+        ColorUtility::ConvertFrom[format]((const s3dByte*)values.data(), colors.data(), 256, 256, 1);
+        ColorUtility::ConvertTo[format](colors.data(), (s3dByte*)result.data(), 256, 256, 1);
+        EXPECT_TRUE(result == values);
+    }
+}
+
+TEST(ColorTest, CompressesToDXT1)
+{
+    // One color per block of 4x4 pixels, with values that the format can store
+    const Vec4f colors[] = { Vec4f(1.f, 0.f, 0.f, 1.f), Vec4f(0.f, 1.f, 0.f, 1.f), Vec4f(0.f, 0.f, 1.f, 1.f), Vec4f(1.f, 1.f, 1.f, 1.f),
+        Vec4f(1.f, 1.f, 0.f, 1.f), Vec4f(0.f, 1.f, 1.f, 1.f), Vec4f(1.f, 0.f, 1.f, 1.f), Vec4f(0.f, 0.f, 0.f, 0.f) };
+    for (const Vec2i& size : { Vec2i(8, 8), Vec2i(16, 8), Vec2i(8, 16), Vec2i(4, 32) })
+    {
+        SCOPED_TRACE(std::to_string(size[0]) + "x" + std::to_string(size[1]));
+        const unsigned int width = size[0], height = size[1];
+        std::vector<Vec4f> pixels(width * height), result(width * height);
+        for (unsigned int i = 0; i < pixels.size(); i++)
+            pixels[i] = colors[(i / width / 4 * (width / 4) + i % width / 4) % 8];
+
+        std::vector<s3dByte> data(pixels.size() / 2);
+        ColorUtility::ConvertTo[PF_DXT1](pixels.data(), data.data(), width, height, 1);
+        ColorUtility::ConvertFrom[PF_DXT1](data.data(), result.data(), width, height, 1);
+        for (unsigned int i = 0; i < pixels.size(); i++)
+            EXPECT_TRUE(IsNear(result[i], pixels[i], TOLERANCE_8BIT)) << "at pixel " << i % width << ", " << i / width;
+    }
 }

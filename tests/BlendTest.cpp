@@ -87,10 +87,23 @@ TEST_P(BlendTest, MultipliesDestination)
 
 TEST_P(BlendTest, UsesConstantFactor)
 {
-    if (GetAPI() == API_NVRHI_D3D12)
-        GTEST_SKIP() << "See docs/KNOWN_ISSUES.md";
     TestFactors([](const Blend factor) { return std::make_pair(factor, BLEND_ZERO); }, { BLEND_BLENDFACTOR, BLEND_INVBLENDFACTOR });
     TestFactors([](const Blend factor) { return std::make_pair(BLEND_ZERO, factor); }, { BLEND_BLENDFACTOR, BLEND_INVBLENDFACTOR });
+}
+
+TEST_P(BlendTest, KeepsConstantFactorWhileUnused)
+{
+    const Image image = DrawInto(CreateTarget(), [&]()
+    {
+        GetStates().SetColorBlendFactor(Constant);
+        GetStates().SetColorBlendEnabled(false);
+        DrawColumn(0, Source);
+        GetStates().SetColorBlendEnabled(true);
+        GetStates().SetColorSrcBlend(BLEND_BLENDFACTOR);
+        GetStates().SetColorDstBlend(BLEND_ZERO);
+        DrawColumn(1, Vec4f(1.f, 1.f, 1.f, 1.f));
+    });
+    EXPECT_PIXEL(image, 1, 0, Constant);
 }
 
 TEST_P(BlendTest, AddsBoth)

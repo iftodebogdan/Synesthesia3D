@@ -59,7 +59,7 @@ namespace
 
 SamplerStateNVRHI::SamplerStateNVRHI()
 {
-    for (unsigned int slot = 0; slot < MAX_NUM_PSAMPLERS; slot++)
+    for (unsigned int slot = 0; slot < MAX_NUM_SAMPLERS; slot++)
         m_pSampler[slot] = nullptr;
 
     Reset();
@@ -84,7 +84,7 @@ const bool SamplerStateNVRHI::Flush()
 {
     RendererNVRHI* const renderer = RendererNVRHI::GetInstance();
 
-    for (unsigned int slot = 0; slot < MAX_NUM_PSAMPLERS; slot++)
+    for (unsigned int slot = 0; slot < MAX_NUM_SAMPLERS; slot++)
     {
         if (m_pSampler[slot] && AreEqual(m_tCurrentState[slot], m_tFlushedState[slot]))
         {

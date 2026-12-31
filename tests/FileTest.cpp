@@ -118,6 +118,7 @@ protected:
         add("no data", [](FileParts& file) { file.nSize = 0; file.szData.clear(); });
         add("stated size too large", [](FileParts& file) { file.nSize += 1000; });
         add("stated size too small", [](FileParts& file) { file.nSize /= 2; });
+        add("cut off", [](FileParts& file) { file.szData.resize(file.szData.size() - 1); });
         add("bytes of 255", [](FileParts& file) { file.szData.assign(file.szData.size(), '\xFF'); });
         return files;
     }

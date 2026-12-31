@@ -36,9 +36,9 @@ void Profiler::PopProfileMarker()
 #endif
 }
 
-const float Profiler::RetrieveGPUProfileMarkerStart(const char* const label) const
+const double Profiler::RetrieveGPUProfileMarkerStart(const char* const label) const
 {
-    float time = -1.f;
+    double time = -1.0;
 #if ENABLE_PROFILE_MARKERS
     const std::lock_guard<std::recursive_mutex> lock(m_tProfileMarkerMutex);
     for (unsigned int i = 0; i < m_arrGPUProfileMarkerResult.size(); i++)
@@ -54,9 +54,9 @@ const float Profiler::RetrieveGPUProfileMarkerStart(const char* const label) con
     return time;
 }
 
-const float Profiler::RetrieveGPUProfileMarkerEnd(const char* const label) const
+const double Profiler::RetrieveGPUProfileMarkerEnd(const char* const label) const
 {
-    float time = -1.f;
+    double time = -1.0;
 #if ENABLE_PROFILE_MARKERS
     const std::lock_guard<std::recursive_mutex> lock(m_tProfileMarkerMutex);
     for (unsigned int i = 0; i < m_arrGPUProfileMarkerResult.size(); i++)
@@ -170,8 +170,8 @@ void Profiler::UpdateGPUProfileMarkerResults()
 //////////////////////////////////
 GPUProfileMarkerResult::GPUProfileMarkerResult(const char* const label)
     : m_fTime(-1.f)
-    , m_fStart(-1.f)
-    , m_fEnd(-1.f)
+    , m_fStart(-1.0)
+    , m_fEnd(-1.0)
     , m_eStatus(GPMRS_ISSUED)
     , m_szLabel(nullptr)
 {
@@ -185,7 +185,7 @@ GPUProfileMarkerResult::GPUProfileMarkerResult(const char* const label)
 GPUProfileMarkerResult::~GPUProfileMarkerResult()
 {
 #if ENABLE_PROFILE_MARKERS
-    delete m_szLabel;
+    delete[] m_szLabel;
 #endif
 }
 
@@ -199,12 +199,12 @@ const float GPUProfileMarkerResult::GetTiming() const
     return m_fTime;
 }
 
-const float GPUProfileMarkerResult::GetStart() const
+const double GPUProfileMarkerResult::GetStart() const
 {
     return m_fStart;
 }
 
-const float GPUProfileMarkerResult::GetEnd() const
+const double GPUProfileMarkerResult::GetEnd() const
 {
     return m_fEnd;
 }

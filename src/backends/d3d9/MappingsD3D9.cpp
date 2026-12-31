@@ -237,4 +237,10 @@ namespace Synesthesia3D
 
         return PF_NONE;
     }
+
+    const DWORD GetSamplerD3D9(const unsigned int slot)
+    {
+        assert(slot < MAX_NUM_SAMPLERS);
+        return slot < MAX_NUM_PSAMPLERS ? slot : D3DVERTEXTEXTURESAMPLER0 + slot - MAX_NUM_PSAMPLERS;
+    }
 }

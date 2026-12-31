@@ -38,9 +38,11 @@ TEST_P(ProfilerTest, MeasuresMarkers)
     EXPECT_STREQ(outer->GetLabel(), "outer");
     EXPECT_GE(inner->GetTiming(), 0.f);
     EXPECT_GE(outer->GetTiming(), inner->GetTiming());
+    EXPECT_LT(outer->GetStart(), 60000000.0); // Counted from the first measurement of this renderer
     EXPECT_LE(outer->GetStart(), inner->GetStart());
     EXPECT_LE(inner->GetStart(), inner->GetEnd());
     EXPECT_LE(inner->GetEnd(), outer->GetEnd());
+    EXPECT_NEAR(outer->GetTiming(), (outer->GetEnd() - outer->GetStart()) / 1000.0, 0.001);
 
     EXPECT_EQ(profiler.RetrieveGPUProfileMarkerResult("outer"), outer->GetTiming());
     EXPECT_EQ(profiler.RetrieveGPUProfileMarkerStart("outer"), outer->GetStart());

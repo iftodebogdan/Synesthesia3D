@@ -30,7 +30,7 @@ void TextureD3D9::Enable(const unsigned int texUnit) const
 {
     IDirect3DDevice9* device = RendererD3D9::GetInstance()->GetDevice();
 
-    HRESULT hr = device->SetTexture(texUnit, m_pTexture);
+    HRESULT hr = device->SetTexture(GetSamplerD3D9(texUnit), m_pTexture);
     S3D_VALIDATE_HRESULT(hr);
 }
 
@@ -41,7 +41,7 @@ void TextureD3D9::Disable(const unsigned int texUnit) const
 
 #ifdef _DEBUG
     IDirect3DBaseTexture9* activeTex = nullptr;
-    hr = device->GetTexture(texUnit, &activeTex);
+    hr = device->GetTexture(GetSamplerD3D9(texUnit), &activeTex);
     S3D_VALIDATE_HRESULT(hr);
     assert(activeTex == m_pTexture);
     unsigned int refCount = 1;
@@ -50,7 +50,7 @@ void TextureD3D9::Disable(const unsigned int texUnit) const
     //assert(refCount == 1/* + IsRenderTarget() ? 1 : 0*/);
 #endif
 
-    hr = device->SetTexture(texUnit, 0);
+    hr = device->SetTexture(GetSamplerD3D9(texUnit), 0);
     S3D_VALIDATE_HRESULT(hr);
 }
 
@@ -114,7 +114,7 @@ const bool TextureD3D9::Lock(const CubeFace cubeFace, const unsigned int mipmapL
         return false;
 
     // D3DLOCK_DISCARD is only valid when the resource is created with D3DUSAGE_DYNAMIC
-    const DWORD lockFlags = BufferLockingD3D9[lockMode] | (m_eBufferUsage != BU_DYNAMIC ? ~D3DLOCK_DISCARD : 0);
+    const DWORD lockFlags = BufferLockingD3D9[lockMode] & (m_eBufferUsage != BU_DYNAMIC ? ~D3DLOCK_DISCARD : ~0u);
 
     assert(m_pTempBuffer == nullptr);
     D3DLOCKED_RECT rect;
@@ -154,13 +154,8 @@ void TextureD3D9::Update()
     unsigned int depth = GetDepth(m_nLockedMip);
     if (IsCompressed())
     {
-        width /= 4;
-        height /= 4;
-
-        if (width < 1)
-            width = 1;
-        if (height < 1)
-            height = 1;
+        width = (width + 3) / 4;
+        height = (height + 3) / 4;
     }
 
     for (unsigned int j = 0; j < depth; j++)
@@ -172,7 +167,7 @@ void TextureD3D9::Update()
                 (GetTextureType() == TT_CUBE ? GetMipData(m_eLockedCubeFace, m_nLockedMip) : GetMipData(m_nLockedMip))
                 + i * width * GetElementSize()
                 + j * width * height * GetElementSize(),
-                m_nRowPitch
+                width * GetElementSize()
                 );
         }
     }

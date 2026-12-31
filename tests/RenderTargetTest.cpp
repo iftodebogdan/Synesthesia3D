@@ -111,6 +111,12 @@ TEST_P(RenderTargetTest, DepthCanBeSampled)
     }
 }
 
+TEST_P(RenderTargetTest, CanHaveOnlyDepth)
+{
+    const RenderTarget& target = *GetResources().GetRenderTarget(GetResources().CreateRenderTarget(0, PF_NONE, PF_NONE, PF_NONE, PF_NONE, 1.f, 1.f, false, true, PF_INTZ));
+    EXPECT_EQ(GetResources().GetTexture(target.GetDepthBuffer())->GetWidth(), SIZE);
+}
+
 TEST_P(RenderTargetTest, FollowsBackBufferSize)
 {
     RenderTarget& target = *GetResources().GetRenderTarget(GetResources().CreateRenderTarget(1, PF_A8R8G8B8, 0.5f, 0.25f, false, true, PF_D24S8));

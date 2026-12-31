@@ -18,6 +18,7 @@ TEST_P(ShaderProgramTest, ListsConstants)
         float4 psmain() : OUT_COLOR(0) { return mul(Transform, SAMPLE_2D(Map, Tint.xy)) * (Weights[0] + Weights[1] + Weights[2]); }
     )");
     EXPECT_EQ(shader.pProgram->GetProgramType(), SPT_PIXEL);
+    EXPECT_STREQ(shader.pProgram->GetEntryPoint(), "psmain");
     EXPECT_STREQ(shader.pProgram->GetCompilationErrors(), "");
     EXPECT_EQ(shader.pInput->GetAssociatedShaderProgram(), shader.pProgram);
     EXPECT_EQ(shader.pInput->GetInputCount(), 4u);
@@ -38,6 +39,13 @@ TEST_P(ShaderProgramTest, ListsConstants)
     EXPECT_FALSE(shader.pInput->GetInputHandleByNameHash(S3DHASH("Unknown"), handle));
 }
 
+TEST_P(ShaderProgramTest, ListsTextureOnce)
+{
+    const Shader shader = CompilePixelShader("Sampler2D Map; float4 Tint; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D(Map, Tint.xy); }");
+    EXPECT_EQ(shader.pInput->GetInputCount(), 2u);
+    EXPECT_EQ(shader.Describe("Map").eInputType, IT_SAMPLER2D);
+}
+
 #ifndef _DEBUG // where a mistake in a shader asserts
 TEST_P(ShaderProgramTest, ReportsMistakes)
 {
@@ -46,6 +54,8 @@ TEST_P(ShaderProgramTest, ReportsMistakes)
     const ShaderProgram& program = *GetResources().GetShaderProgram(GetResources().CreateShaderProgram(path.c_str(), SPT_PIXEL));
     DeleteFileA(path.c_str());
 
+    EXPECT_EQ(program.GetFilePath(), path);
+    EXPECT_STREQ(program.GetEntryPoint(), "psmain");
     EXPECT_NE(std::string(program.GetCompilationErrors()).find("unknown"), std::string::npos) << program.GetCompilationErrors();
     DebugOutput::Take(); // the same message
 }
@@ -90,7 +100,8 @@ TEST_P(ShaderProgramTest, InputsAreIndependent)
 TEST_P(ShaderProgramTest, CommitsChangesWhileEnabled)
 {
     const Shader vertexShader = CompilePassThrough(), pixelShader = CompileColor();
-    VertexBuffer& left = CreateRect({ 0, 0, 8, 16 }, Vec2i(16, 16)), &right = CreateRect({ 8, 0, 16, 16 }, Vec2i(16, 16));
+    VertexBuffer& left = CreateRect({ 0, 0, 4, 16 }, Vec2i(16, 16)), &middle = CreateRect({ 4, 0, 8, 16 }, Vec2i(16, 16)),
+        &right = CreateRect({ 8, 0, 16, 16 }, Vec2i(16, 16));
     const Image image = DrawInto(CreateTarget(), [&]()
     {
         vertexShader.pProgram->Enable(vertexShader.pInput);
@@ -99,12 +110,50 @@ TEST_P(ShaderProgramTest, CommitsChangesWhileEnabled)
         GetRenderer().DrawVertexBuffer(&left);
         pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.f, 1.f, 0.f, 0.f));
         pixelShader.pProgram->CommitShaderInput(pixelShader.pInput);
+        GetRenderer().DrawVertexBuffer(&middle);
+        pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.f, 0.f, 1.f, 0.f));
+        pixelShader.pProgram->CommitShaderInput();
         GetRenderer().DrawVertexBuffer(&right);
         pixelShader.pProgram->Disable();
         vertexShader.pProgram->Disable();
     });
     EXPECT_PIXEL(image, 2, 8, Vec4f(1.f, 0.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 12, 8, Vec4f(0.f, 1.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 6, 8, Vec4f(0.f, 1.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 12, 8, Vec4f(0.f, 0.f, 1.f, 0.f));
+}
+
+TEST_P(ShaderProgramTest, VertexShaderHasItsOwnTextures)
+{
+    const Shader vertexShader = Compile(SPT_VERTEX, R"(
+        Sampler2D Colors;
+        void vsmain(float4 position : POSITION, float2 texCoord : TEXCOORD0,
+            out float4 outColor : TEXCOORD0, out float4 outPosition : OUT_POSITION)
+        {
+            outColor = SAMPLE_2D_LOD(Colors, float2(0.4, 0.5), 0);
+            outPosition = position;
+        }
+    )");
+    const Shader pixelShader = CompilePixelShader(R"(
+        Sampler2D Map;
+        float4 psmain(float4 color : TEXCOORD0) : OUT_COLOR(0) { return float4(color.rg, SAMPLE_2D_LOD(Map, float2(0.5, 0.5), 0).rg); }
+    )");
+
+    // One is read without filtering, the other one between two texels
+    const Vec4f colors[] = { Vec4f(0.2f, 0.4f, 0.f, 0.f), Vec4f(1.f, 1.f, 0.f, 0.f) };
+    const Vec4f map[] = { Vec4f(0.f, 0.2f, 0.f, 0.f), Vec4f(1.f, 0.6f, 0.f, 0.f) };
+    const auto create = [&](const Vec4f* const texels, const SamplerFilter filter)
+    {
+        const Handle<Texture> handle = GetResources().CreateTexture(PF_A32B32G32R32F, TT_2D, 2, 1, 1, 1);
+        Upload(*GetResources().GetTexture(handle), texels);
+        GetResources().GetTexture(handle)->SetFilter(filter);
+        return handle;
+    };
+    vertexShader.SetTexture("Colors", create(colors, SF_MIN_MAG_POINT_MIP_NONE));
+    pixelShader.SetTexture("Map", create(map, SF_MIN_MAG_LINEAR_MIP_NONE));
+
+    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
+    const Image image = DrawInto(CreateTarget(), [&]() { Draw(vertexShader, pixelShader, vertices); });
+    EXPECT_PIXEL(image, 8, 8, Vec4f(0.2f, 0.4f, 0.5f, 0.4f));
 }
 
 TEST_P(ShaderProgramTest, CanBeReleased)

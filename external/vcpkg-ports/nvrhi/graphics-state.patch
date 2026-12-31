@@ -1,0 +1,71 @@
+Direct3D 12: set the blend factor when a pipeline that uses it follows one that does not.
+Vulkan: slope scaled depth bias also works without a constant one. The 16-bit formats have the bit layout of the
+DXGI formats, so red and blue are no longer swapped.
+
+diff --git a/src/d3d12/d3d12-graphics.cpp b/src/d3d12/d3d12-graphics.cpp
+index 5a00ce1..13039d3 100644
+--- a/src/d3d12/d3d12-graphics.cpp
++++ b/src/d3d12/d3d12-graphics.cpp
+@@ -344,7 +344,7 @@ namespace nvrhi::d3d12
+             m_ActiveCommandList->commandList->OMSetStencilRef(effectiveStencilRefValue);
+         }
+ 
+-        if (pso->requiresBlendFactor && updateBlendFactor)
++        if (pso->requiresBlendFactor && (updatePipeline || updateBlendFactor))
+         {
+             m_ActiveCommandList->commandList->OMSetBlendFactor(&state.blendConstantColor.r);
+         }
+diff --git a/src/d3d12/d3d12-meshlets.cpp b/src/d3d12/d3d12-meshlets.cpp
+index 00ce975..e9bfbbe 100644
+--- a/src/d3d12/d3d12-meshlets.cpp
++++ b/src/d3d12/d3d12-meshlets.cpp
+@@ -263,7 +263,7 @@ namespace nvrhi::d3d12
+             m_ActiveCommandList->commandList->OMSetStencilRef(effectiveStencilRefValue);
+         }
+ 
+-        if (pso->requiresBlendFactor && updateBlendFactor)
++        if (pso->requiresBlendFactor && (updatePipeline || updateBlendFactor))
+         {
+             m_ActiveCommandList->commandList->OMSetBlendFactor(&state.blendConstantColor.r);
+         }
+diff --git a/src/vulkan/vulkan-constants.cpp b/src/vulkan/vulkan-constants.cpp
+index 8ab73c6..9041b77 100644
+--- a/src/vulkan/vulkan-constants.cpp
++++ b/src/vulkan/vulkan-constants.cpp
+@@ -52,8 +52,8 @@ namespace nvrhi::vulkan
+         { Format::R16_SNORM,         VK_FORMAT_R16_SNORM                },
+         { Format::R16_FLOAT,         VK_FORMAT_R16_SFLOAT               },
+         { Format::BGRA4_UNORM,       VK_FORMAT_A4R4G4B4_UNORM_PACK16    }, // this format matches the bit layout of DXGI_FORMAT_B4G4R4A4_UNORM
+-        { Format::B5G6R5_UNORM,      VK_FORMAT_B5G6R5_UNORM_PACK16      },
+-        { Format::B5G5R5A1_UNORM,    VK_FORMAT_B5G5R5A1_UNORM_PACK16    },
++        { Format::B5G6R5_UNORM,      VK_FORMAT_R5G6B5_UNORM_PACK16      }, // like DXGI_FORMAT_B5G6R5_UNORM
++        { Format::B5G5R5A1_UNORM,    VK_FORMAT_A1R5G5B5_UNORM_PACK16    }, // like DXGI_FORMAT_B5G5R5A1_UNORM
+         { Format::RGBA8_UINT,        VK_FORMAT_R8G8B8A8_UINT            },
+         { Format::RGBA8_SINT,        VK_FORMAT_R8G8B8A8_SINT            },
+         { Format::RGBA8_UNORM,       VK_FORMAT_R8G8B8A8_UNORM           },
+diff --git a/src/vulkan/vulkan-graphics.cpp b/src/vulkan/vulkan-graphics.cpp
+index 2ef4512..8a4846a 100644
+--- a/src/vulkan/vulkan-graphics.cpp
++++ b/src/vulkan/vulkan-graphics.cpp
+@@ -324,7 +324,7 @@ namespace nvrhi::vulkan
+                             .setCullMode(convertCullMode(rasterState.cullMode))
+                             .setFrontFace(rasterState.frontCounterClockwise ?
+                                             vk::FrontFace::eCounterClockwise : vk::FrontFace::eClockwise)
+-                            .setDepthBiasEnable(rasterState.depthBias ? true : false)
++                            .setDepthBiasEnable(rasterState.depthBias != 0 || rasterState.slopeScaledDepthBias != 0.f)
+                             .setDepthBiasConstantFactor(float(rasterState.depthBias))
+                             .setDepthBiasClamp(rasterState.depthBiasClamp)
+                             .setDepthBiasSlopeFactor(rasterState.slopeScaledDepthBias)
+diff --git a/src/vulkan/vulkan-meshlets.cpp b/src/vulkan/vulkan-meshlets.cpp
+index c0c0565..237fad3 100644
+--- a/src/vulkan/vulkan-meshlets.cpp
++++ b/src/vulkan/vulkan-meshlets.cpp
+@@ -106,7 +106,7 @@ namespace nvrhi::vulkan
+                             .setCullMode(convertCullMode(rasterState.cullMode))
+                             .setFrontFace(rasterState.frontCounterClockwise ?
+                                             vk::FrontFace::eCounterClockwise : vk::FrontFace::eClockwise)
+-                            .setDepthBiasEnable(rasterState.depthBias ? true : false)
++                            .setDepthBiasEnable(rasterState.depthBias != 0 || rasterState.slopeScaledDepthBias != 0.f)
+                             .setDepthBiasConstantFactor(float(rasterState.depthBias))
+                             .setDepthBiasClamp(rasterState.depthBiasClamp)
+                             .setDepthBiasSlopeFactor(rasterState.slopeScaledDepthBias)

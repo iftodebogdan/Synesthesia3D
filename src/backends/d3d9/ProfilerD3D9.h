@@ -49,7 +49,7 @@ namespace Synesthesia3D
         std::vector<DisjointQuery>              m_arrD3DDisjointQuery;
         std::stack<GPUProfileMarkerResultD3D9*>  m_arrGPUProfileMarkerD3D9Stack;
 
-        static UINT64   ms_nFirstQueryBeginTime;
+        UINT64  m_nFirstQueryBeginTime = 0;
 
         friend class RendererD3D9;
     };

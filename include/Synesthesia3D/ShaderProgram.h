@@ -100,6 +100,13 @@ namespace Synesthesia3D
         virtual ~ShaderProgram();
 
         /**
+         * @brief   Retrieves the texture slot of a sampler register. Each shader type has its own slots.
+         *
+         * @param[in]   registerIndex   Index of the sampler register.
+         */
+        const unsigned int GetTextureSlot(const unsigned int registerIndex) const;
+
+        /**
          * @brief   Populate the @ref ShaderInputDesc array.
          */
         void DescribeShaderInputs();

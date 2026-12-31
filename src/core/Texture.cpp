@@ -368,7 +368,7 @@ void Texture::ComputeTextureProperties(const Vec3i dimensions)
         _BitScanReverse((unsigned long*)&maxMipmapLevelsX, m_nDimension[0][0]);
         _BitScanReverse((unsigned long*)&maxMipmapLevelsY, m_nDimension[0][1]);
         _BitScanReverse((unsigned long*)&maxMipmapLevelsZ, m_nDimension[0][2]);
-        unsigned int maxMipmapLevels = (unsigned int)Math::Max(maxMipmapLevelsX, maxMipmapLevelsY, maxMipmapLevelsX) + 1;
+        unsigned int maxMipmapLevels = (unsigned int)Math::Max(maxMipmapLevelsX, maxMipmapLevelsY, maxMipmapLevelsZ) + 1;
 
         if (m_nMipCount == 0 || m_nMipCount > maxMipmapLevels || IsRenderTarget())
             m_nMipCount = maxMipmapLevels;
@@ -395,13 +395,8 @@ void Texture::ComputeTextureProperties(const Vec3i dimensions)
             // When dealing with compressed formats, we consider a compressed block
             // to be the smallest addressable element instead of a pixel,
             // which will be reflected in the element count, pixel/block size, etc.
-            unsigned int blocksX = sizeX / 4;
-            if (blocksX < 1)
-                blocksX = 1;
-
-            unsigned int blocksY = sizeY / 4;
-            if (blocksY < 1)
-                blocksY = 1;
+            const unsigned int blocksX = (sizeX + 3) / 4;
+            const unsigned int blocksY = (sizeY + 3) / 4;
 
             // For compressed formats, GetBytesPerPixel() actually returns the size
             // in bytes for a compressed block (8 for DXT1 and 16 for DXT3/5)
@@ -504,103 +499,62 @@ s3dByte* const Texture::GetMipData(const CubeFace cubeFace, const unsigned int m
 
 const bool Texture::GenerateMips()
 {
-    // Just to be safe (might be useful later when porting on other platforms)
-    assert(sizeof(Vec4f) == sizeof(float) * 4);
-
-    if (!IsMipmapable())
+    if (!IsMipmapable() || GetWidth() * GetHeight() * GetDepth() == 0)
         return false;
 
-    const unsigned int numTexels = GetWidth() * GetHeight() * GetDepth();
-    Vec4f* rgba = new Vec4f[numTexels];
+    // Compressed mips are stored in whole blocks of 4x4 texels
+    const unsigned int minSize = IsCompressed() ? 4 : 1;
+    std::vector<Vec4f> rgba(Math::Max(GetWidth(), minSize) * Math::Max(GetHeight(), minSize) * GetDepth());
 
-    if (!numTexels)
-        return false;
+    const bool isCube = GetTextureType() == TT_CUBE;
+    const unsigned int faceCount = isCube ? FACE_MAX : 1;
 
-    unsigned int faceCount = GetTextureType() == TT_CUBE ? FACE_MAX : 1;
-
-    for (CubeFace face = FACE_XNEG; face < FACE_MAX; face = (CubeFace)(face + 1))
+    for (unsigned int face = 0; face < faceCount; face++)
     {
         for (unsigned int mip = 1; mip < GetMipCount(); mip++)
         {
-            s3dByte* texelsSrc = faceCount == 1 ? GetMipData(mip - 1) : GetMipData(face, mip - 1);
-            s3dByte* texelsDst = faceCount == 1 ? GetMipData(mip) : GetMipData(face, mip);
+            const s3dByte* const texelsSrc = isCube ? GetMipData((CubeFace)face, mip - 1) : GetMipData(mip - 1);
+            s3dByte* const texelsDst = isCube ? GetMipData((CubeFace)face, mip) : GetMipData(mip);
 
-            unsigned int widthSrc = GetWidth(mip - 1);
-            unsigned int heightSrc = GetHeight(mip - 1);
-            unsigned int depthSrc = GetDepth(mip - 1);
+            const unsigned int widthSrc = GetWidth(mip - 1);
+            const unsigned int heightSrc = GetHeight(mip - 1);
+            const unsigned int depthSrc = GetDepth(mip - 1);
 
-            unsigned int widthDst = GetWidth(mip);
-            unsigned int heightDst = GetHeight(mip);
-            unsigned int depthDst = GetDepth(mip);
+            const unsigned int widthDst = GetWidth(mip);
+            const unsigned int heightDst = GetHeight(mip);
+            const unsigned int depthDst = GetDepth(mip);
 
-            unsigned int areaSrc = widthSrc * heightSrc;
-            unsigned int areaDst = widthDst * heightDst;
+            const unsigned int rowSrc = Math::Max(widthSrc, minSize);
+            const unsigned int rowDst = Math::Max(widthDst, minSize);
+            const unsigned int areaSrc = rowSrc * Math::Max(heightSrc, minSize);
+            const unsigned int areaDst = rowDst * Math::Max(heightDst, minSize);
 
             assert(widthDst < widthSrc || heightDst < heightSrc || depthDst < depthSrc);
 
-            if(IsCompressed())
-                ColorUtility::ConvertFrom[GetPixelFormat()](texelsSrc, rgba, Math::Max(widthSrc, 4u), Math::Max(heightSrc, 4u), 1);
-            else
-                ColorUtility::ConvertFrom[GetPixelFormat()](texelsSrc, rgba, widthSrc, heightSrc, depthSrc);
+            ColorUtility::ConvertFrom[GetPixelFormat()](texelsSrc, rgba.data(), rowSrc, areaSrc / rowSrc, depthSrc);
+
+            // Averages 2 texels in every direction in which there are that many. The result can go into the same
+            // buffer, because no texel is written before it was read for the last time.
+            const unsigned int countX = Math::Min(widthSrc, 2u);
+            const unsigned int countY = Math::Min(heightSrc, 2u);
+            const unsigned int countZ = Math::Min(depthSrc, 2u);
 
             for (unsigned int z = 0; z < depthDst; z++)
-            {
                 for (unsigned int y = 0; y < heightDst; y++)
-                {
                     for (unsigned int x = 0; x < widthDst; x++)
                     {
-                        const unsigned int uvw = x + y * widthDst + z * areaDst;
-                        const unsigned int base = 2 * (x + y * widthSrc + z * areaSrc);
-                        for (unsigned int c = 0; c < 4; c++)
-                        {
-                            if (depthSrc > 1)
-                            {
-                                rgba[uvw][c] =
-                                    0.125f *
-                                    (
-                                    rgba[base][c] +                         // (   x    ,   y   ,   z   )
-                                    rgba[base + 1][c] +                     // ( x + 1  ,   y   ,   z   )
-                                    rgba[base + widthSrc][c] +              // (   x    , y + 1 ,   z   )
-                                    rgba[base + widthSrc + 1][c] +          // ( x + 1  , y + 1 ,   z   )
-                                    rgba[base + areaSrc][c] +               // (   x    ,   y   , z + 1 )
-                                    rgba[base + 1 + areaSrc][c] +           // ( x + 1  ,   y   , z + 1 )
-                                    rgba[base + widthSrc + areaSrc][c] +    // (   x    , y + 1 , z + 1 )
-                                    rgba[base + widthSrc + 1 + areaSrc][c]  // ( x + 1  , y + 1 , z + 1 )
-                                    );
-                            }
-                            else if (heightSrc > 1)
-                            {
-                                rgba[uvw][c] =
-                                    0.25f *
-                                    (
-                                    rgba[base][c] +                 // (   x    ,     y   )
-                                    rgba[base + 1][c] +             // ( x + 1  ,     y   )
-                                    rgba[base + widthSrc][c] +      // (   x    ,   y + 1 )
-                                    rgba[base + widthSrc + 1][c]    // ( x + 1  ,   y + 1 )
-                                    );
-                            }
-                            else if (widthSrc > 1 && base < numTexels - 1)
-                            {
-                                rgba[uvw][c] =
-                                    0.5f *
-                                    (
-                                    rgba[base][c] +     // (   x   )
-                                    rgba[base + 1][c]   // ( x + 1 )
-                                    );
-                            }
-                        }
-                    }
-                }
-            }
+                        Vec4f sum(0.f, 0.f, 0.f, 0.f);
+                        for (unsigned int k = 0; k < countZ; k++)
+                            for (unsigned int j = 0; j < countY; j++)
+                                for (unsigned int i = 0; i < countX; i++)
+                                    sum += rgba[2 * x + i + (2 * y + j) * rowSrc + (2 * z + k) * areaSrc];
 
-            if(IsCompressed())
-                ColorUtility::ConvertTo[GetPixelFormat()](rgba, texelsDst, Math::Max(widthDst, 4u), Math::Max(heightDst, 4u), 1);
-            else
-                ColorUtility::ConvertTo[GetPixelFormat()](rgba, texelsDst, widthDst, heightDst, depthDst);
+                        rgba[x + y * rowDst + z * areaDst] = sum * (1.f / (float)(countX * countY * countZ));
+                    }
+
+            ColorUtility::ConvertTo[GetPixelFormat()](rgba.data(), texelsDst, rowDst, areaDst / rowDst, depthDst);
         }
     }
-
-    delete[] rgba;
 
     return true;
 }

@@ -194,7 +194,7 @@ namespace Synesthesia3D
 
         /**
          * @brief   Reset the sampler states to their default values.
-         * @note    Affects all @ref MAX_NUM_PSAMPLERS texture slots.
+         * @note    Affects all @ref MAX_NUM_SAMPLERS texture slots.
          */
         virtual void                        Reset();
 
@@ -217,7 +217,7 @@ namespace Synesthesia3D
          */
         virtual const bool  Flush() PURE_VIRTUAL;
 
-        SamplerStateDesc m_tCurrentState[MAX_NUM_PSAMPLERS];    /**< @brief The current sampler states for all @ref MAX_NUM_PSAMPLERS slots. */
+        SamplerStateDesc m_tCurrentState[MAX_NUM_SAMPLERS];    /**< @brief The current sampler states for all @ref MAX_NUM_SAMPLERS slots. */
 
         friend class Renderer;
     };

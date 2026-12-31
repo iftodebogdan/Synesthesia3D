@@ -21,6 +21,12 @@ ShaderProgram::ShaderProgram(const ShaderProgramType programType)
 ShaderProgram::~ShaderProgram()
 {}
 
+const unsigned int ShaderProgram::GetTextureSlot(const unsigned int registerIndex) const
+{
+    assert(registerIndex < (unsigned int)(m_eProgramType == SPT_VERTEX ? MAX_NUM_VSAMPLERS : MAX_NUM_PSAMPLERS));
+    return m_eProgramType == SPT_VERTEX ? MAX_NUM_PSAMPLERS + registerIndex : registerIndex;
+}
+
 void ShaderProgram::DescribeShaderInputs()
 {
     const unsigned int paramCount = GetConstantCount();
@@ -86,7 +92,7 @@ void ShaderProgram::Disable()
             const Handle<Texture> texture = *(Handle<Texture>*)(m_pShaderInput->GetData() + m_arrInputDesc[i].nOffsetInBytes);
             const Texture* const tex = Renderer::GetInstance()->GetResourceManager()->GetTexture(texture);
             if (tex)
-                tex->Disable(m_arrInputDesc[i].nRegisterIndex);
+                tex->Disable(GetTextureSlot(m_arrInputDesc[i].nRegisterIndex));
         }
     }
 
@@ -100,8 +106,7 @@ void ShaderProgram::Enable(ShaderInput& shaderInput)
 
 void ShaderProgram::CommitShaderInput(ShaderInput* const shaderInput)
 {
-    assert(shaderInput != nullptr);
-    assert(shaderInput->GetAssociatedShaderProgram() == this);
+    assert(shaderInput == nullptr || shaderInput->GetAssociatedShaderProgram() == this);
     //assert((shaderInput && m_arrInputDesc.size()) || (!shaderInput && !m_arrInputDesc.size()) || (Renderer::GetAPI() == API_NULL));
 
     if(shaderInput != nullptr)
@@ -134,16 +139,17 @@ void ShaderProgram::CommitShaderInput(ShaderInput* const shaderInput)
                     if (strlen(tex->GetSourceFileName()))
                         PUSH_PROFILE_MARKER(tex->GetSourceFileName());
 
-                    tex->Enable(m_arrInputDesc[i].nRegisterIndex);
+                    const unsigned int slot = GetTextureSlot(m_arrInputDesc[i].nRegisterIndex);
+                    tex->Enable(slot);
                     SamplerState* ssm = Renderer::GetInstance()->GetSamplerStateManager();
-                    ssm->SetAnisotropy(m_arrInputDesc[i].nRegisterIndex, tex->GetAnisotropy());
-                    ssm->SetMipLodBias(m_arrInputDesc[i].nRegisterIndex, tex->GetMipLodBias());
-                    ssm->SetFilter(m_arrInputDesc[i].nRegisterIndex, tex->GetFilter());
-                    ssm->SetBorderColor(m_arrInputDesc[i].nRegisterIndex, tex->GetBorderColor());
-                    ssm->SetAddressingModeU(m_arrInputDesc[i].nRegisterIndex, tex->GetAddressingModeU());
-                    ssm->SetAddressingModeV(m_arrInputDesc[i].nRegisterIndex, tex->GetAddressingModeV());
-                    ssm->SetAddressingModeW(m_arrInputDesc[i].nRegisterIndex, tex->GetAddressingModeW());
-                    ssm->SetSRGBEnabled(m_arrInputDesc[i].nRegisterIndex, tex->GetSRGBEnabled());
+                    ssm->SetAnisotropy(slot, tex->GetAnisotropy());
+                    ssm->SetMipLodBias(slot, tex->GetMipLodBias());
+                    ssm->SetFilter(slot, tex->GetFilter());
+                    ssm->SetBorderColor(slot, tex->GetBorderColor());
+                    ssm->SetAddressingModeU(slot, tex->GetAddressingModeU());
+                    ssm->SetAddressingModeV(slot, tex->GetAddressingModeV());
+                    ssm->SetAddressingModeW(slot, tex->GetAddressingModeW());
+                    ssm->SetSRGBEnabled(slot, tex->GetSRGBEnabled());
 
                     if (strlen(tex->GetSourceFileName()))
                         POP_PROFILE_MARKER();

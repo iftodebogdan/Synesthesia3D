@@ -212,8 +212,6 @@ RenderTarget::RenderTarget(const unsigned int targetCount,
             pf = pixelFormatRT3;
         }
 
-        assert(pf != PF_NONE);
-
         m_hColorBuffer[i] = Renderer::GetInstance()->GetResourceManager()->CreateTexture(
             pf, TT_2D, 0, 0, 1, hasMipmaps ? 0 : 1, BU_RENDERTAGET);
         m_pColorBuffer[i] = Renderer::GetInstance()->GetResourceManager()->GetTexture(m_hColorBuffer[i]);

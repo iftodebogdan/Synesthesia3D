@@ -156,7 +156,7 @@ void ShaderInput::SetFloatArray(const unsigned int handle, const float* const da
         memcpy(
             m_pData + desc.nOffsetInBytes + sizeof(float) * 4u * i,
             data + i * desc.nColumns,
-            desc.nBytes / desc.nArrayElements
+            sizeof(float) * desc.nColumns
             );
     }
 }
@@ -209,7 +209,7 @@ void ShaderInput::SetIntArray(const unsigned int handle, const int* const data)
             memcpy(
                 m_pData + desc.nOffsetInBytes + sizeof(int) * 4u * i,
                 data + i * desc.nColumns,
-                desc.nRegisterCount / desc.nArrayElements
+                sizeof(int) * desc.nColumns
                 );
         }
         break;
@@ -268,7 +268,7 @@ const bool ShaderInput::GetBool(const unsigned int handle, const unsigned int id
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
-    assert(desc.eInputType == IT_BOOL);
+    assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 1);
     if (desc.eRegisterType == RT_FLOAT4)
         return (*((float*)(m_pData + desc.nOffsetInBytes) + idx * 4u)) != 0; // see headnote about Compiler Warning(level 3) C4800
@@ -281,7 +281,7 @@ const Vec<bool, 2> ShaderInput::GetBool2(const unsigned int handle, const unsign
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
-    assert(desc.eInputType == IT_BOOL);
+    assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 2);
     Vec<bool, 2> retVec;
     if (desc.eRegisterType == RT_FLOAT4)
@@ -291,8 +291,8 @@ const Vec<bool, 2> ShaderInput::GetBool2(const unsigned int handle, const unsign
     }
     else
     {
-        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool));
-        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 1u * sizeof(bool));
+        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool));
+        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 1u * sizeof(bool));
     }
     return retVec;
 }
@@ -302,7 +302,7 @@ const Vec<bool, 3> ShaderInput::GetBool3(const unsigned int handle, const unsign
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
-    assert(desc.eInputType == IT_BOOL);
+    assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 3);
     Vec<bool, 3> retVec;
     if (desc.eRegisterType == RT_FLOAT4)
@@ -313,9 +313,9 @@ const Vec<bool, 3> ShaderInput::GetBool3(const unsigned int handle, const unsign
     }
     else
     {
-        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool));
-        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 1u * sizeof(bool));
-        retVec[2] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 2u * sizeof(bool));
+        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool));
+        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 1u * sizeof(bool));
+        retVec[2] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 2u * sizeof(bool));
     }
     return retVec;
 }
@@ -325,7 +325,7 @@ const Vec<bool, 4> ShaderInput::GetBool4(const unsigned int handle, const unsign
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
-    assert(desc.eInputType == IT_BOOL);
+    assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 4);
     Vec<bool, 4> retVec;
     if (desc.eRegisterType == RT_FLOAT4)
@@ -337,10 +337,10 @@ const Vec<bool, 4> ShaderInput::GetBool4(const unsigned int handle, const unsign
     }
     else
     {
-        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool));
-        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 1u * sizeof(bool));
-        retVec[2] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 2u * sizeof(bool));
-        retVec[3] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * sizeof(bool) + 3u * sizeof(bool));
+        retVec[0] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool));
+        retVec[1] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 1u * sizeof(bool));
+        retVec[2] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 2u * sizeof(bool));
+        retVec[3] = *(bool*)(m_pData + desc.nOffsetInBytes + idx * desc.nColumns * sizeof(bool) + 3u * sizeof(bool));
     }
     return retVec;
 }

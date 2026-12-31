@@ -318,7 +318,7 @@ namespace Synesthesia3D
 
         // Draw state
         ShaderProgramNVRHI* m_pActiveProgram[SPT_MAX];
-        const TextureNVRHI* m_pBoundTexture[MAX_NUM_PSAMPLERS];
+        const TextureNVRHI* m_pBoundTexture[MAX_NUM_SAMPLERS];
         nvrhi::Viewport m_tViewport;
 
         // Internal resources

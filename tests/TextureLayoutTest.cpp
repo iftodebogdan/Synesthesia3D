@@ -52,12 +52,14 @@ TEST_F(TextureLayoutTest, 1D)
 TEST_F(TextureLayoutTest, 3D)
 {
     ExpectMips(Create(PF_A8R8G8B8, TT_3D, 4, 4, 2), { { 4, 4, 2, 128 }, { 2, 2, 1, 16 }, { 1, 1, 1, 4 } });
+    ExpectMips(Create(PF_A8R8G8B8, TT_3D, 1, 1, 4), { { 1, 1, 4, 16 }, { 1, 1, 2, 8 }, { 1, 1, 1, 4 } });
 }
 
 TEST_F(TextureLayoutTest, Compressed)
 {
     ExpectMips(Create(PF_DXT1, TT_2D, 16, 8), { { 16, 8, 1, 64 }, { 8, 4, 1, 16 }, { 4, 2, 1, 8 }, { 2, 1, 1, 8 }, { 1, 1, 1, 8 } });
     ExpectMips(Create(PF_DXT5, TT_2D, 8, 8, 1, 1), { { 8, 8, 1, 64 } });
+    ExpectMips(Create(PF_DXT1, TT_2D, 12, 4), { { 12, 4, 1, 24 }, { 6, 2, 1, 16 }, { 3, 1, 1, 8 }, { 1, 1, 1, 8 } });
 }
 
 TEST_F(TextureLayoutTest, Cube)
@@ -85,6 +87,46 @@ TEST_F(TextureLayoutTest, GeneratesMips)
     EXPECT_EQ((float)mip1[1], 2.f);
     EXPECT_EQ((float)mip1[4], 4.5f); // (2 + 3 + 6 + 7) / 4
     EXPECT_EQ((float)*(const HalfFloat*)texture.GetMipData(2), 3.5f);
+}
+
+TEST_F(TextureLayoutTest, GeneratesMipsOfNarrowTextures)
+{
+    for (const auto& size : { Vec3i(8, 1, 1), Vec3i(1, 8, 1), Vec3i(1, 1, 8) })
+    {
+        SCOPED_TRACE(size[0] > 1 ? "wide" : size[1] > 1 ? "high" : "deep");
+        Texture& texture = Create(PF_A16B16G16R16F, size[2] > 1 ? TT_3D : TT_2D, size[0], size[1], size[2]);
+        HalfFloat* const pixels = (HalfFloat*)texture.GetMipData(0);
+        for (unsigned int i = 0; i < 8; i++)
+            std::fill_n(pixels + i * 4, 4, HalfFloat(1.f + 2.f * i));
+        EXPECT_TRUE(texture.GenerateMips());
+        const HalfFloat* const mip1 = (const HalfFloat*)texture.GetMipData(1);
+        for (unsigned int i = 0; i < 4; i++)
+            EXPECT_EQ((float)mip1[i * 4], 2.f + 4.f * i) << "at texel " << i;
+        EXPECT_EQ((float)*(const HalfFloat*)texture.GetMipData(3), 8.f);
+    }
+}
+
+TEST_F(TextureLayoutTest, GeneratesCompressedMips)
+{
+    // The left half is white, the right half black
+    Texture& texture = Create(PF_DXT1, TT_2D, 8, 8);
+    std::vector<Vec4f> pixels(8 * 8, Vec4f(0.f, 0.f, 0.f, 1.f));
+    for (unsigned int i = 0; i < pixels.size(); i++)
+        if (i % 8 < 4)
+            pixels[i] = Vec4f(1.f, 1.f, 1.f, 1.f);
+    ColorUtility::ConvertTo[PF_DXT1](pixels.data(), texture.GetMipData(0), 8, 8, 1);
+
+    ASSERT_TRUE(texture.GenerateMips());
+    for (const unsigned int mip : { 1u, 2u })
+    {
+        SCOPED_TRACE(mip);
+        const unsigned int size = texture.GetWidth(mip);
+        Vec4f result[4 * 4];
+        ColorUtility::ConvertFrom[PF_DXT1](texture.GetMipData(mip), result, 4, 4, 1);
+        for (unsigned int y = 0; y < size; y++)
+            for (unsigned int x = 0; x < size; x++)
+                EXPECT_TRUE(IsNear(result[y * 4 + x], x < size / 2 ? pixels[0] : pixels[4], TOLERANCE_8BIT)) << "at pixel " << x << ", " << y;
+    }
 }
 
 TEST_F(TextureLayoutTest, KnowsItsKind)

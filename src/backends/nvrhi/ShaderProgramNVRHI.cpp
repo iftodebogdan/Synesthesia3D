@@ -293,6 +293,7 @@ const bool ShaderProgramNVRHI::Compile(const char* filePath, const char* entryPo
     desc.eFormat = renderer->GetShaderBytecodeFormat();
     desc.szFilePath = filePath;
     desc.szEntryPoint = entryPoint ? entryPoint : "";
+    m_szSrcFile = filePath;
 
     switch (GetProgramType())
     {
@@ -312,6 +313,8 @@ const bool ShaderProgramNVRHI::Compile(const char* filePath, const char* entryPo
         assert(false);
         return false;
     }
+
+    m_szEntryPoint = desc.szEntryPoint;
 
 #if defined(_DEBUG) || defined(_PROFILE)
     desc.arrDefines.push_back("DEBUG");
@@ -357,7 +360,8 @@ const bool ShaderProgramNVRHI::Compile(const char* filePath, const char* entryPo
 
     // The base class builds the input description table from the reflection data
     m_arrInputDesc.clear();
-    return ShaderProgram::Compile(filePath, entryPoint);
+    DescribeShaderInputs();
+    return true;
 }
 
 namespace
@@ -411,6 +415,10 @@ namespace
                     typename R::Type* const pType = pVar->GetType();
                     typename R::TypeDesc typeDesc;
                     pType->GetDesc(&typeDesc);
+
+                    // DXC also lists textures with their samplers here, as structs without members
+                    if (typeDesc.Class == D3D_SVC_STRUCT && typeDesc.Members == 0)
+                        continue;
 
                     ShaderProgramNVRHI::Constant constant;
                     constant.szName = varDesc.Name;
@@ -468,7 +476,7 @@ namespace
             }
 
             assert(smp.nTextureSlot != ~0u); // Sampler without a texture
-            assert(smp.nSamplerIndex < MAX_NUM_PSAMPLERS);
+            assert(smp.nSamplerIndex < (unsigned int)(isVertexShader ? MAX_NUM_VSAMPLERS : MAX_NUM_PSAMPLERS));
         }
 
         // Textures without a sampler can't be bound through the base interface (which binds textures to sampler slots)
@@ -764,7 +772,7 @@ namespace
             }
 
             assert(smp.nTextureSlot != ~0u); // Sampler without a texture
-            assert(smp.nSamplerIndex < MAX_NUM_PSAMPLERS);
+            assert(smp.nSamplerIndex < (unsigned int)(isVertexShader ? MAX_NUM_VSAMPLERS : MAX_NUM_PSAMPLERS));
         }
 
         // Textures without a sampler can't be bound through the base interface (which binds textures to sampler slots)

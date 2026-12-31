@@ -5,7 +5,7 @@ using namespace Synesthesia3D;
 
 SamplerState::SamplerState()
 {
-    for (unsigned int i = 0; i < MAX_NUM_PSAMPLERS; i++)
+    for (unsigned int i = 0; i < MAX_NUM_SAMPLERS; i++)
     {
         m_tCurrentState[i].nAnisotropy = 1u;
         m_tCurrentState[i].fLodBias = 0.f;
@@ -22,21 +22,21 @@ SamplerState::~SamplerState()
 
 const bool SamplerState::SetAnisotropy(const unsigned int slot, const unsigned int anisotropy)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].nAnisotropy = Math::clamp(anisotropy, 1u, (unsigned int)MAX_ANISOTROPY);
     return true;
 }
 
 const bool SamplerState::SetMipLodBias(const unsigned int slot, const float lodBias)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].fLodBias = lodBias;
     return true;
 }
 
 const bool SamplerState::SetFilter(const unsigned int slot, const SamplerFilter filter)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].eFilter = filter;
     return true;
 }
@@ -50,28 +50,28 @@ const bool SamplerState::SetBorderColor(const unsigned int slot, const Vec4f& rg
         rgba[3] >= 0.f && rgba[3] <= 1.f
         );
 
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].vBorderColor = rgba;
     return true;
 }
 
 const bool SamplerState::SetAddressingModeU(const unsigned int slot, const SamplerAddressingMode samU)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].eAddressingMode[0] = samU;
     return true;
 }
 
 const bool SamplerState::SetAddressingModeV(const unsigned int slot, const SamplerAddressingMode samV)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].eAddressingMode[1] = samV;
     return true;
 }
 
 const bool SamplerState::SetAddressingModeW(const unsigned int slot, const SamplerAddressingMode samW)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].eAddressingMode[2] = samW;
     return true;
 }
@@ -86,50 +86,50 @@ const bool SamplerState::SetAddressingMode(const unsigned int slot, const Sample
 
 const bool SamplerState::SetSRGBEnabled(const unsigned int slot, const bool enabled)
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     m_tCurrentState[slot].bSRGBEnabled = enabled;
     return true;
 }
 
 const unsigned int SamplerState::GetAnisotropy(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].nAnisotropy;
 }
 
 const float SamplerState::GetMipLodBias(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].fLodBias;
 }
 
 const SamplerFilter SamplerState::GetFilter(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].eFilter;
 }
 
 const Vec4f& SamplerState::GetBorderColor(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].vBorderColor;
 }
 
 const SamplerAddressingMode SamplerState::GetAddressingModeU(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].eAddressingMode[0];
 }
 
 const SamplerAddressingMode SamplerState::GetAddressingModeV(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].eAddressingMode[1];
 }
 
 const SamplerAddressingMode SamplerState::GetAddressingModeW(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].eAddressingMode[2];
 }
 
@@ -143,13 +143,13 @@ const SamplerAddressingMode SamplerState::GetAddressingMode(const unsigned int s
 
 const bool SamplerState::GetSRGBEnabled(const unsigned int slot) const
 {
-    assert(slot < MAX_NUM_PSAMPLERS);
+    assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].bSRGBEnabled;
 }
 
 void SamplerState::Reset()
 {
-    for (unsigned int slot = 0; slot < MAX_NUM_PSAMPLERS; slot++)
+    for (unsigned int slot = 0; slot < MAX_NUM_SAMPLERS; slot++)
     {
         SetAnisotropy(slot, 1u);
         SetMipLodBias(slot, 0.f);
