@@ -1,11 +1,11 @@
 #pragma once
 
 #include <Synesthesia3D/Buffer.h>
+#include <Synesthesia3D/VertexFormat.h>
 
 namespace Synesthesia3D
 {
     class IndexBuffer;
-    class VertexFormat;
 
     /**
      * @brief   Allows the creation and manipulation of a vertex buffer.

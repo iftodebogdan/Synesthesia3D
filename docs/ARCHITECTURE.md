@@ -173,7 +173,7 @@ Things to know about Sharpmake:
 | lists leaked memory at exit | yes | no | no |
 | profile markers | yes | yes | no |
 
-All configurations use C++17 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. Whole program optimization is off, because it would slow down linking every application.
+All configurations use C++20 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. Whole program optimization is off, because it would slow down linking every application.
 
 Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`, and the one of the libraries from vcpkg.
 

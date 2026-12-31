@@ -7,7 +7,7 @@
 #endif
 
 #ifdef _DEBUG
-    void _S3D_DBGPRINT(char* szFile, int nLineNumber, char* szDebugFormatString, ...)
+    void _S3D_DBGPRINT(const char* szFile, int nLineNumber, const char* szDebugFormatString, ...)
     {
     #ifdef WIN32
         #define DBGPRINT_HEADER "%s(%d): [S3D] "

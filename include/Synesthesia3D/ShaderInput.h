@@ -1,11 +1,11 @@
 #pragma once
 
 #include <Synesthesia3D/Buffer.h>
+#include <Synesthesia3D/ShaderProgram.h>
 
 namespace Synesthesia3D
 {
     class Texture;
-    class ShaderProgram;
 
     /**
      * @brief   Handles data used by the shader during rendering.
