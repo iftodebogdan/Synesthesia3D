@@ -44,6 +44,18 @@ TEST_P(RenderTargetTest, GeneratesMips)
     }
 }
 
+TEST_P(RenderTargetTest, GeneratesSameMipsOfOddSizes)
+{
+    // The two columns in the middle become the middle one of the next mip, and the last mip has the color at its center
+    RenderTarget& source = CreateTarget(PF_A8R8G8B8, 6, 6, true);
+    ASSERT_EQ(GetColor(source).GetMipCount(), 3u);
+    GetColor(source).SetFilter(SF_MIN_MAG_POINT_MIP_POINT);
+    const Shader shader = CompilePixelShader("Sampler2D Map; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D_LOD(Map, float2(0.5, 0.5), 2); }");
+    shader.SetTexture("Map", source.GetColorBuffer());
+    DrawInto(source, [&]() { DrawRect(Vec4f(1.f, 1.f, 1.f, 1.f), { 2, 0, 4, 6 }); });
+    EXPECT_PIXEL_NEAR(Render(shader), 8, 8, Vec4f(1.f, 1.f, 1.f, 1.f), 2.f / 255.f);
+}
+
 TEST_P(RenderTargetTest, ReadsOwnResultInSameFrame)
 {
     RenderTarget& source = CreateTarget(), &target = CreateTarget();

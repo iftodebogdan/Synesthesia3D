@@ -186,8 +186,6 @@ void TextureD3D9::Bind()
         pool = D3DPOOL_DEFAULT;
 
     HRESULT hr = E_FAIL;
-    DWORD usageFlags;
-    unsigned int mipCount;
     switch (GetTextureType())
     {
     case TT_1D:
@@ -198,24 +196,9 @@ void TextureD3D9::Bind()
         break;
 
     case TT_2D:
-        usageFlags = BufferUsageD3D9[m_eBufferUsage];
-        mipCount = GetMipCount();
-        if (IsRenderTarget() && mipCount != 1)
-        {
-            // automatic mipmap generation for RTs
-            usageFlags |= D3DUSAGE_AUTOGENMIPMAP;
-            mipCount = 0;
-        #ifdef _DEBUG
-            hr = RendererD3D9::GetInstance()->GetDriver()->CheckDeviceFormat(
-                D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, PixelFormatD3D9[RendererD3D9::GetInstance()->GetBackBufferFormat()],
-                usageFlags, D3DRTYPE_TEXTURE, PixelFormatD3D9[m_ePixelFormat]);
-            S3D_VALIDATE_HRESULT(hr);
-            assert(Renderer::GetInstance()->GetDeviceCaps().bCanAutoGenMipmaps);
-        #endif
-        }
         hr = device->CreateTexture(
-            GetWidth(), GetHeight(), mipCount,
-            usageFlags, PixelFormatD3D9[m_ePixelFormat],
+            GetWidth(), GetHeight(), GetMipCount(),
+            BufferUsageD3D9[m_eBufferUsage], PixelFormatD3D9[m_ePixelFormat],
             pool, (IDirect3DTexture9**)&m_pTexture, 0);
         break;
 

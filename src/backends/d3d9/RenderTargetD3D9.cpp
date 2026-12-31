@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <wrl/client.h>
+
 #include "RenderTargetD3D9.h"
 #include "TextureD3D9.h"
 #include "RendererD3D9.h"
@@ -165,6 +167,30 @@ void RenderTargetD3D9::Disable()
         ms_pBBDepthSurfBkp = nullptr;
 
         RendererD3D9::GetInstance()->OnViewportChanged();
+    }
+
+    GenerateMips();
+}
+
+// Drivers do not agree on how to do this. A linear filter gives the same mips as the newer APIs.
+void RenderTargetD3D9::GenerateMips()
+{
+    IDirect3DDevice9* const device = RendererD3D9::GetInstance()->GetDevice();
+
+    for (unsigned int i = 0; i < m_nTargetCount; i++)
+    {
+        const TextureD3D9* const texture = (TextureD3D9*)m_pColorBuffer[i];
+        for (unsigned int mip = 1; mip < texture->GetMipCount(); mip++)
+        {
+            Microsoft::WRL::ComPtr<IDirect3DSurface9> source, target;
+            IDirect3DTexture9* const dxTex = (IDirect3DTexture9*)texture->GetTextureD3D9();
+            HRESULT hr = dxTex->GetSurfaceLevel(mip - 1, &source);
+            assert(SUCCEEDED(hr));
+            hr = dxTex->GetSurfaceLevel(mip, &target);
+            assert(SUCCEEDED(hr));
+            hr = device->StretchRect(source.Get(), nullptr, target.Get(), nullptr, D3DTEXF_LINEAR);
+            assert(SUCCEEDED(hr));
+        }
     }
 }
 

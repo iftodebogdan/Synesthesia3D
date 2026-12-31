@@ -30,6 +30,7 @@ namespace Synesthesia3D
         ~RenderTargetD3D9();
 
         void RetrieveDirect3DSurfaces();
+        void GenerateMips();
 
         IDirect3DSurface9**     m_pColorSurface;
         IDirect3DSurface9*      m_pDepthSurface;

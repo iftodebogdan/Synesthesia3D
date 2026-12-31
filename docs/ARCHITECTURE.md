@@ -534,7 +534,7 @@ Without it, the rules of Direct3D 9 apply. A library whose shaders have to work 
 **Render targets** (`RenderTargetD3D9`):
 
 - enabling the first target saves the back buffer's color and depth surfaces; disabling the last one restores them;
-- 2D render targets with `mipCount != 1` use `D3DUSAGE_AUTOGENMIPMAP`;
+- disabling a target generates its mips, each from the one above with a linear filter, like the NVRHI backend does. Drivers do it differently with `D3DUSAGE_AUTOGENMIPMAP`;
 - `CopyColorBuffer()` goes through `GetRenderTargetData()` into system memory.
 
 **Profiler** (`ProfilerD3D9`). Markers are `D3DPERF_BeginEvent` / `EndEvent` (visible in graphics debuggers). GPU timing uses timestamp queries inside a per-frame disjoint query; disjoint results are dropped.
