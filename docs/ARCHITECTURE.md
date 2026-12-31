@@ -725,7 +725,8 @@ General rules:
 - `RendererTest` is the base class of a test that draws. `INSTANTIATE_FOR_ALL_APIS` runs it on every API, and a second time on Direct3D 11 and 12 in software. The name says where: `Vulkan/DrawTest.UsesIndices/0`. To run one API, use `--gtest_filter=Vulkan*`.
 - The tests of an API share one renderer, because creating it takes longest. A test that fails or changes the size gets it replaced.
 - In Debug, a test also fails if a debug layer complains (`ExpectNoProblems()`), and the program fails if memory leaks. A missing debug layer is reported once.
-- GitHub runs the tests without an API and those in software, in Debug and Release. Vulkan, Direct3D 9 and graphics cards are only tested on a developer's PC.
+- GitHub runs the tests without an API, those in software and those of Vulkan, in Debug and Release. Its machines have no graphics card, so the workflow installs lavapipe there, Mesa's Vulkan driver that draws on the processor. Direct3D 9 and graphics cards are only tested on a developer's PC.
+- To run the Vulkan tests with lavapipe on a PC with a graphics card, set the environment variable `VK_DRIVER_FILES` to the path of its `lvp_icd.x86_64.json`, with backslashes.
 - The asset tools are tested with a tiny model and a tiny image. The test program starts them from its own folder.
 - Not covered: exclusive fullscreen, Alt+Tab, Remote Desktop and a real reset of the graphics card.
 

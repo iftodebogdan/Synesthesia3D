@@ -46,11 +46,33 @@ jobs:
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe'
           & $msbuild ${{ matrix.build }} -m -v:m -nologo -p:Configuration=${{ matrix.configuration }} -p:Platform=x64
 
-      # These machines have no graphics card, so only the tests that draw in software or not at all can run
+      # These machines have no graphics card, and Vulkan comes with the driver of one. This is Vulkan's loader and
+      # Mesa's lavapipe, a driver that draws on the processor.
+      - name: Install Vulkan
+        if: matrix.configuration != 'Profile'
+        timeout-minutes: 5
+        run: |
+          function Expand-Download($url, $hash, $folder, $files) {
+            Invoke-WebRequest $url -OutFile $env:RUNNER_TEMP\download
+            if ((Get-FileHash $env:RUNNER_TEMP\download).Hash -ne $hash) { throw "$url is not the file it was" }
+            7z e $env:RUNNER_TEMP\download "-o$folder" $files -y
+            if ($LASTEXITCODE) { throw "7z failed" }
+          }
+          Expand-Download https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/VulkanRT-X64-1.4.370.0-Components.zip `
+            c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f build\bin\${{ matrix.configuration }} VulkanRT-X64-1.4.370.0-Components\x64\vulkan-1.dll
+          Expand-Download https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z `
+            13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c $env:RUNNER_TEMP\lavapipe x64\vulkan_lvp.dll, x64\lvp_icd.x86_64.json
+
+          # The loader ignores its environment variables here, because everything runs as administrator
+          $drivers = 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers'
+          New-Item $drivers -Force | Out-Null
+          New-ItemProperty $drivers -Name $env:RUNNER_TEMP\lavapipe\lvp_icd.x86_64.json -Value 0 -PropertyType DWord | Out-Null
+
+      # Direct3D 9 is missing, and Direct3D 11 and 12 only draw in software
       - name: Run the tests
         if: matrix.configuration != 'Profile'
         timeout-minutes: 10
-        run: build\bin\${{ matrix.configuration }}\Synesthesia3DTests.exe --gtest_brief=1 '--gtest_filter=-Direct3D*:Vulkan*'
+        run: build\bin\${{ matrix.configuration }}\Synesthesia3DTests.exe --gtest_brief=1 '--gtest_filter=-Direct3D*'
 
   # The rules for main ask for this one result, not for every job above
   ready:

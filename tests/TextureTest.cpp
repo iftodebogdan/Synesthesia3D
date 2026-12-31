@@ -38,12 +38,15 @@ protected:
     }
 
     // Each mip has the number of the mip in the red channel
+    // Far enough apart for software drivers that filter with 8 bits
+    static const unsigned int MIP_STEP = 32;
+
     Handle<Texture> CreateNumberedMips(const unsigned int size) const
     {
         const Handle<Texture> handle = GetResources().CreateTexture(PF_A8R8G8B8, TT_2D, size, size);
         Texture& texture = *GetResources().GetTexture(handle);
         for (unsigned int mip = 0; mip < texture.GetMipCount(); mip++)
-            Upload(texture, std::vector<s3dByte>(texture.GetMipSizeBytes(mip), (s3dByte)mip).data(), mip);
+            Upload(texture, std::vector<s3dByte>(texture.GetMipSizeBytes(mip), (s3dByte)(mip * MIP_STEP)).data(), mip);
         texture.SetFilter(SF_MIN_MAG_LINEAR_MIP_LINEAR);
         return handle;
     }
@@ -55,7 +58,7 @@ protected:
         const float size = (float)GetResources().GetTexture(handle)->GetWidth();
         shader.SetTexture("Map", handle);
         shader.pInput->SetFloat4(shader["Scale"], Vec4f(texelsPerPixel[0] / size, texelsPerPixel[1] / size, 0.f, 0.f));
-        return Render(shader, PF_A32B32G32R32F).At(8, 8)[0] * 255.f;
+        return Render(shader, PF_A32B32G32R32F).At(8, 8)[0] * 255.f / (float)MIP_STEP;
     }
 };
 INSTANTIATE_FOR_ALL_APIS(TextureTest);
