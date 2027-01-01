@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DebugOutput.h"
 #include "RendererTest.h"
 
 using namespace Synesthesia3D;
@@ -23,14 +24,31 @@ TEST_P(RendererCreationTest, CanBeRepeated)
     EXPECT_PIXEL(image, 3, 3, Vec4f(1.f, 1.f, 1.f, 1.f));
 }
 
-TEST(SoftwareRendererTest, NeedsDirect3D11Or12)
+TEST(SoftwareRendererTest, IsNotOnDirect3D9)
 {
     RendererTest::DestroyRenderer();
     RendererSettings settings;
     settings.bSoftwareRenderer = true;
     EXPECT_EQ(Renderer::CreateInstance(API_D3D9, nullptr, settings), Result::API_NOT_SUPPORTED);
-    EXPECT_EQ(Renderer::CreateInstance(API_NVRHI_VULKAN, nullptr, settings), Result::API_NOT_SUPPORTED);
+    EXPECT_EQ(Renderer::CreateInstance(API_D3D9On12, nullptr, settings), Result::API_NOT_SUPPORTED);
     EXPECT_EQ(Renderer::GetInstance(), nullptr);
+}
+
+TEST(SoftwareRendererTest, NeedsDriverOnVulkan)
+{
+    RendererTest::DestroyRenderer();
+    const HWND window = CreateWindowA("STATIC", "", WS_POPUP, 0, 0, 64, 64, nullptr, nullptr, GetModuleHandleA(nullptr), nullptr);
+    RendererSettings settings;
+    settings.bSoftwareRenderer = true;
+    const Result result = Renderer::CreateInstance(API_NVRHI_VULKAN, window, settings);
+    if (result == Result::API_NOT_SUPPORTED)
+        DebugOutput::Take(); // Says the same as an error
+    RendererTest::DestroyRenderer();
+    DestroyWindow(window);
+
+    if (result == Result::API_NOT_SUPPORTED)
+        GTEST_SKIP() << "This PC has no Vulkan driver that draws on the processor.";
+    EXPECT_EQ(result, Result::OK);
 }
 
 TEST_P(RendererCreationTest, DescribesItself)

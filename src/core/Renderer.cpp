@@ -65,7 +65,8 @@ const Result Renderer::CreateInstance(API api, void* hWnd, const RendererSetting
     if (ms_pInstance)
         return Result::ALREADY_EXISTS;
 
-    if (settings.bSoftwareRenderer && (api == API_D3D9 || api == API_NVRHI_VULKAN))
+    // Given WARP's device, Direct3D 9On12 is replaced by Direct3D 9 on the graphics card without an error
+    if (settings.bSoftwareRenderer && (api == API_D3D9 || api == API_D3D9On12))
         return Result::API_NOT_SUPPORTED;
 
     if (settings.bRenderDoc && !LoadRenderDoc())

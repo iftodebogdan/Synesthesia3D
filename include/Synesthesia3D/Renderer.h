@@ -16,7 +16,7 @@ namespace Synesthesia3D
         bool bGPUValidation = false;    /**< @brief Finds more mistakes than the normal debug layers, but is many times slower. Only in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. */
         bool bRenderDoc = false;        /**< @brief Loads RenderDoc, if it is installed, so that it can attach to this process later. It does not support Direct3D 9. */
         bool bPIX = false;              /**< @brief Loads PIX, if it is installed, so that it can attach to this process later. It only supports Direct3D 12. */
-        bool bSoftwareRenderer = false; /**< @brief Draws on the processor (Microsoft's WARP) instead of the graphics card. Slow, but the result is the same on every PC. Only on Direct3D 11, 12 and 9On12. */
+        bool bSoftwareRenderer = false; /**< @brief Draws on the processor instead of the graphics card. Slow, but the result does not depend on the card or its driver. Direct3D 11 and 12 use WARP, which is part of Windows. Vulkan needs a driver for it, such as Mesa's lavapipe. Not on Direct3D 9 and 9On12. */
 
         /**
          * @brief   Lets Direct3D 9 draw the same picture as the newer APIs, although the centers of its pixels are elsewhere.

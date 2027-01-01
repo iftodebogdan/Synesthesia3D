@@ -493,7 +493,7 @@ NVRHI is a common interface over the three APIs. It keeps track of the states an
 
 **Profiler** (`ProfilerNVRHI`). Markers show up in PIX and RenderDoc. NVRHI can only measure durations, so each API implements `GPUTimestampQueriesNVRHI` with its own timestamps.
 
-**Direct3D 11 and 12** (`RendererNVRHIDXGI`) prefer the fastest graphics card, and present with a flip model swap chain. With `RendererSettings::bSoftwareRenderer`, they draw on the processor instead, with WARP, which is part of Windows. So does Direct3D 9On12. Direct3D 9 and Vulkan return `API_NOT_SUPPORTED`. Direct3D 11 has a single command list for everything, see section 9.
+**Direct3D 11 and 12** (`RendererNVRHIDXGI`) prefer the fastest graphics card, and present with a flip model swap chain. With `RendererSettings::bSoftwareRenderer`, they draw on the processor instead, with WARP, which is part of Windows. Vulkan then needs a driver that draws on the processor, such as Mesa's lavapipe, and returns `API_NOT_SUPPORTED` without one. Direct3D 9 and 9On12 always return that: given WARP, 9On12 would silently use Direct3D 9 on the graphics card. Direct3D 11 has a single command list for everything, see section 9.
 
 **Vulkan** (`RendererNVRHIVulkan`):
 

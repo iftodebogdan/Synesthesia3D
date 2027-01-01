@@ -392,7 +392,8 @@ const bool RendererNVRHIVulkan::SelectPhysicalDevice()
         const bool suitable = props.apiVersion >= VK_API_VERSION_1_3 && features12.timelineSemaphore && features12.scalarBlockLayout &&
             features13.dynamicRendering && features13.synchronization2 &&
             (depthFormat.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) &&
-            HasExtension(extensions, VK_KHR_SWAPCHAIN_EXTENSION_NAME) && graphicsFamily != ~0u;
+            HasExtension(extensions, VK_KHR_SWAPCHAIN_EXTENSION_NAME) && graphicsFamily != ~0u &&
+            (!m_tSettings.bSoftwareRenderer || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU);
 
         S3D_DBGPRINT("Info: Vulkan device \"%s\" (Vulkan %u.%u.%u)%s\n", props.deviceName, VK_API_VERSION_MAJOR(props.apiVersion),
             VK_API_VERSION_MINOR(props.apiVersion), VK_API_VERSION_PATCH(props.apiVersion), suitable ? "" : ": not suitable");
