@@ -24,8 +24,8 @@ if (-not (Test-Path $target)) {
         Expand-Download "https://github.com/pal1000/mesa-dist-win/releases/download/$version/mesa3d-$version-release-msvc.7z" `
             '13E1EAC06EAE95235D9FC539479E76249AAE620073DB2A9F3724C25A4D92F48C' 'x64' 'vulkan_lvp.dll', 'lvp_icd.x86_64.json'
 
-        # Vulkan's loader comes with the driver of a graphics card, which build machines do not have
-        if (-not (Test-Path "$env:SystemRoot\System32\vulkan-1.dll")) {
+        # Vulkan's loader comes with the driver of a graphics card. Build machines may have one too, but of any version
+        if ($env:CI -or -not (Test-Path "$env:SystemRoot\System32\vulkan-1.dll")) {
             Expand-Download 'https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/VulkanRT-X64-1.4.370.0-Components.zip' `
                 'C6DA9E9A9CD77302E93FA4D1C5E1BBE7587ABAD80108D5DBEBEBE0D9EE9DD82F' 'VulkanRT-X64-1.4.370.0-Components/x64' 'vulkan-1.dll'
         }
