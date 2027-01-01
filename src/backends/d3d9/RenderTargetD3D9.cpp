@@ -226,6 +226,28 @@ void RenderTargetD3D9::Bind()
             assert(SUCCEEDED(hr));
         }
     }
+
+    ApplyInitialColor();
+}
+
+void RenderTargetD3D9::FillColorBuffers(const Vec4f& color)
+{
+    IDirect3DDevice9* const device = RendererD3D9::GetInstance()->GetDevice();
+    for (unsigned int i = 0; i < m_nTargetCount; i++)
+    {
+        IDirect3DTexture9* const texture = (IDirect3DTexture9*)((TextureD3D9*)m_pColorBuffer[i])->GetTextureD3D9();
+        if (!texture || GetPixelFormat(i) == PF_NONE)
+            continue;
+
+        for (unsigned int mip = 0; mip < m_pColorBuffer[i]->GetMipCount(); mip++)
+        {
+            Microsoft::WRL::ComPtr<IDirect3DSurface9> surface;
+            HRESULT hr = texture->GetSurfaceLevel(mip, &surface);
+            S3D_VALIDATE_HRESULT(hr);
+            hr = device->ColorFill(surface.Get(), nullptr, D3DCOLOR_COLORVALUE(color[0], color[1], color[2], color[3]));
+            S3D_VALIDATE_HRESULT(hr);
+        }
+    }
 }
 
 void RenderTargetD3D9::Unbind()

@@ -39,6 +39,8 @@ namespace Synesthesia3D
             const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat);
         ~RenderTargetNVRHI();
 
+        void FillColorBuffers(const gmtl::Vec4f& color) override;
+
         const bool AreFramebuffersValid() const;
         void CreateFramebuffers();
 

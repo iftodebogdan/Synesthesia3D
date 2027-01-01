@@ -28,6 +28,65 @@ TEST_P(RenderTargetTest, WritesSeveralTargets)
     EXPECT_EQ(Read(target, 3).At(8, 8)[1], 7.f);
 }
 
+TEST_P(RenderTargetTest, KeepsInitialColor)
+{
+    const Vec4f color(0.2f, 0.4f, 0.6f, 0.8f);
+    RenderTarget& fixed = *GetResources().GetRenderTarget(GetResources().CreateRenderTarget(2,
+        PF_A8R8G8B8, PF_A16B16G16R16F, PF_NONE, PF_NONE, 16u, 16u, false, false, PF_NONE));
+    RenderTarget& dynamic = *GetResources().GetRenderTarget(GetResources().CreateRenderTarget(1, PF_R16F, 0.5f, 0.5f, false, false, PF_NONE));
+    const auto expectColor = [&]()
+    {
+        EXPECT_PIXEL(Read(fixed, 0), 8, 8, color);
+        EXPECT_PIXEL(Read(fixed, 1), 8, 8, color);
+        EXPECT_NEAR(Read(dynamic).At(4, 4)[0], color[0], TOLERANCE_8BIT);
+    };
+    const auto draw = [&]()
+    {
+        for (RenderTarget* const target : { &fixed, &dynamic })
+            DrawInto(*target, [this]() { GetRenderer().Clear(Vec4f(1.f, 1.f, 1.f, 1.f), 1.f, 0); });
+    };
+
+    draw();
+    fixed.SetInitialColor(color);
+    dynamic.SetInitialColor(color);
+    expectColor();
+
+    draw();
+    EXPECT_PIXEL(Read(fixed, 0), 8, 8, Vec4f(1.f, 1.f, 1.f, 1.f));
+    GetResources().UnbindAll();
+    GetResources().BindAll();
+    expectColor();
+
+    draw();
+    Resize(Vec2i(200, 100));
+    EXPECT_NEAR(Read(dynamic).At(99, 49)[0], color[0], TOLERANCE_8BIT);
+
+    draw();
+    fixed.SetInitialColor(std::nullopt);
+    EXPECT_PIXEL(Read(fixed, 0), 8, 8, Vec4f(1.f, 1.f, 1.f, 1.f));
+}
+
+TEST_P(RenderTargetTest, FillsMipsWithInitialColor)
+{
+    RenderTarget& source = CreateTarget(PF_A8R8G8B8, 8, 8, true);
+    source.SetInitialColor(Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+    GetColor(source).SetFilter(SF_MIN_MAG_POINT_MIP_POINT);
+    const Shader shader = CompilePixelShader("Sampler2D Map; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D_LOD(Map, float2(0.5, 0.5), 3); }");
+    shader.SetTexture("Map", source.GetColorBuffer());
+    EXPECT_PIXEL(Render(shader), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+}
+
+TEST_P(RenderTargetTest, CanBeReleasedWhileItIsFilled)
+{
+    for (int i = 0; i < 16; i++)
+    {
+        Handle<RenderTarget> handle = GetResources().CreateRenderTarget(1, PF_A16B16G16R16F, 1024u, 1024u, false, false, PF_NONE);
+        GetResources().GetRenderTarget(handle)->SetInitialColor(Vec4f(0.f, 0.f, 0.f, 0.f));
+        GetResources().ReleaseRenderTarget(handle);
+    }
+    DrawInto(CreateTarget(), [this]() { DrawColumn(0, Vec4f(1.f, 1.f, 1.f, 1.f)); });
+}
+
 TEST_P(RenderTargetTest, GeneratesMips)
 {
     RenderTarget& source = CreateTarget(PF_A8R8G8B8, 8, 8, true);

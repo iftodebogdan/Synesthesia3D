@@ -259,6 +259,18 @@ void RenderTarget::Unbind()
         m_pDepthBuffer->Unbind();
 }
 
+void RenderTarget::SetInitialColor(const std::optional<Vec4f>& color)
+{
+    m_tInitialColor = color;
+    ApplyInitialColor();
+}
+
+void RenderTarget::ApplyInitialColor()
+{
+    if (m_tInitialColor)
+        FillColorBuffers(*m_tInitialColor);
+}
+
 const unsigned int RenderTarget::GetTargetCount() const
 {
     return m_nTargetCount;

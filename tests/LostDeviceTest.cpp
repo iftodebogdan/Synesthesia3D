@@ -49,10 +49,14 @@ TEST_P(LostDeviceTest, ResourcesAreRestored)
     VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
     RenderTarget& target = CreateTarget();
 
+    RenderTarget& filledTarget = CreateTarget();
+    filledTarget.SetInitialColor(Vec4f(0.f, 1.f, 0.f, 1.f));
+
     const auto draw = [&]() { Draw(vertexShader, pixelShader, vertices); };
     EXPECT_PIXEL(DrawInto(target, draw), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
     RemoveDevice();
     Recover();
+    EXPECT_PIXEL(Read(filledTarget), 8, 8, Vec4f(0.f, 1.f, 0.f, 1.f));
     EXPECT_PIXEL(DrawInto(target, draw), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
 }
 

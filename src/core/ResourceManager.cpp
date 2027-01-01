@@ -170,6 +170,11 @@ void ResourceManager::RebindDynamicRenderTargets()
             texture.Bind();
         }
     });
+    m_pPools->tRenderTargets.ForEach([](RenderTarget& target)
+    {
+        if (target.m_fWidthRatio != 0.f)
+            target.ApplyInitialColor();
+    });
 }
 
 void ResourceManager::BindShaderPrograms()

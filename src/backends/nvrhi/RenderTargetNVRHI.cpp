@@ -172,6 +172,32 @@ void RenderTargetNVRHI::Bind()
     // The textures are rebound by the resource manager. Framebuffers are created on demand.
     m_pFramebuffer[0] = nullptr;
     m_pFramebuffer[1] = nullptr;
+
+    ApplyInitialColor();
+}
+
+void RenderTargetNVRHI::FillColorBuffers(const Vec4f& color)
+{
+    RendererNVRHI* const renderContext = RendererNVRHI::GetInstance();
+    renderContext->ExecuteCommands(
+        [&](nvrhi::ICommandList* commandList)
+        {
+            for (unsigned int i = 0; i < m_nTargetCount; i++)
+            {
+                nvrhi::ITexture* const texture = static_cast<const TextureNVRHI*>(m_pColorBuffer[i])->GetTextureNVRHI();
+                if (!texture)
+                    continue;
+
+                const float alpha = renderContext->IsAlphaEmulated(GetPixelFormat(i)) ? 1.f : color[3];
+                // Clearing all mips at once only clears the first one on Direct3D 12
+                for (unsigned int mip = 0; mip < m_pColorBuffer[i]->GetMipCount(); mip++)
+                    commandList->clearTextureFloat(texture, nvrhi::TextureSubresourceSet(mip, 1, 0, 1), nvrhi::Color(color[0], color[1], color[2], alpha));
+                // On Vulkan, only this makes the command list keep the texture until it was cleared, in case the
+                // render target is released before
+                commandList->setTextureState(texture, nvrhi::AllSubresources, nvrhi::ResourceStates::RenderTarget);
+            }
+        }
+    );
 }
 
 void RenderTargetNVRHI::Unbind()

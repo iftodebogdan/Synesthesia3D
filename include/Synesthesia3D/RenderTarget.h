@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include <Synesthesia3D/ResourceData.h>
 
 namespace Synesthesia3D
@@ -70,6 +72,20 @@ namespace Synesthesia3D
          * @return  Success of operation. It fails if the texture does not fit, if the device is lost, and always on @ref API_NULL.
          */
         virtual const bool              CopyColorBuffer(const unsigned int colorBufferIdx, Texture* const texture) PURE_VIRTUAL;
+
+        /**
+         * @brief   Fills all color buffers now, and again whenever they have to be created anew.
+         *
+         * @details The contents of a new color buffer are undefined, and it can be created anew at any time:
+         *          because of a new resolution, or because the device was lost. A render target that is read
+         *          before something was drawn into it, for example because it keeps a value from one frame to
+         *          the next, needs an initial color. All others don't, and it would only cost time.
+         *
+         * @note    On Direct3D 9, it is rounded to 8 bits per channel, between 0 and 1, like the color of @ref Renderer::Clear().
+         *
+         * @param[in]   color   The color, or std::nullopt (the default) to leave the contents undefined.
+         */
+                void                    SetInitialColor(const std::optional<gmtl::Vec4f>& color);
         
         /**
          * @brief   Creates the corresponding platform specific resource.
@@ -238,6 +254,17 @@ namespace Synesthesia3D
         virtual ~RenderTarget();
 
         /**
+         * @brief   Fills all mips of all color buffers.
+         */
+        virtual void    FillColorBuffers(const gmtl::Vec4f& color) PURE_VIRTUAL;
+
+        /**
+         * @brief   Has to be called after the color buffers were created.
+         * @see     SetInitialColor()
+         */
+        void            ApplyInitialColor();
+
+        /**
          * @brief   The number of color render targets.
          */
         unsigned int    m_nTargetCount;
@@ -254,6 +281,7 @@ namespace Synesthesia3D
         Handle<Texture>     m_hDepthBuffer;     /**< @brief The handle of the depth-stencil texture. */
         Texture**       m_pColorBuffer;         /**< @brief The array of pointers to each color textures. */
         Texture*        m_pDepthBuffer;         /**< @brief The pointer to the depth-stencil texture. */
+        std::optional<gmtl::Vec4f> m_tInitialColor; /**< @brief What new color buffers are filled with, if anything. */
 
         static std::vector<RenderTarget*>   ms_pActiveRenderTarget; /**< @brief Static pointer to the currently active render target (or nullptr, if back buffer). */
 

@@ -322,6 +322,7 @@ Render targets and depth textures (`BU_RENDERTAGET`, spelled that way in `Buffer
 
 - Sizes are either fixed, or ratios of the back buffer. Ratio-based ("dynamic") targets are recomputed when rebound, for example after a resolution change.
 - `targetCount = 0` (depth only) creates one `PF_NONE` color target (the D3D9 `NULL` FourCC), because D3D9 cannot bind a depth buffer alone.
+- The contents of a new target are undefined, and a new resolution or a lost device creates it anew. If a target is read before something is drawn into it, give it an initial color once, with `SetInitialColor()`: every new color buffer is filled with it. Without one, nothing is filled.
 - `Enable()` pushes onto a static stack and `Disable()` pops and re-enables the previous target; with an empty stack the back buffer is current. Pair them strictly, and disable only the active target (`GetActiveRenderTarget()`).
 - `CopyColorBuffer()` reads a color buffer back into the shadow copy of a 2D texture with the same size and format. It only fills mip 0 and does not upload it. Call it between two frames. It waits for the GPU, so it is slow. `Renderer::CopyBackBuffer()` does the same for the finished picture, between `EndFrame()` and `SwapBuffers()`.
 
