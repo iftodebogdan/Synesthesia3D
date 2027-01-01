@@ -33,12 +33,12 @@ namespace
 
 TEST(ColorTest, ConvertsToFormatAndBack)
 {
-    const Vec4f colors[] = { Vec4f(0.1f, 0.4f, 0.7f, 1.f), Vec4f(0.9f, 0.6f, 0.2f, 0.f), Vec4f(1.f, 1.f, 1.f, 1.f) };
+    const glm::vec4 colors[] = { glm::vec4(0.1f, 0.4f, 0.7f, 1.f), glm::vec4(0.9f, 0.6f, 0.2f, 0.f), glm::vec4(1.f, 1.f, 1.f, 1.f) };
     for (const Channels& format : Formats)
     {
         SCOPED_TRACE(Renderer::GetEnumString(format.eFormat));
         std::vector<s3dByte> data(3 * Texture::GetBytesPerPixel(format.eFormat));
-        Vec4f result[3];
+        glm::vec4 result[3];
         ColorUtility::ConvertTo[format.eFormat](colors, data.data(), 3, 1, 1);
         ColorUtility::ConvertFrom[format.eFormat](data.data(), result, 3, 1, 1);
 
@@ -52,7 +52,7 @@ TEST(ColorTest, ConvertsToFormatAndBack)
 
 TEST(ColorTest, StoresChannelsInTheOrderOfTheGraphicsApis)
 {
-    const Vec4f color(1.f, 0.f, 0.f, 1.f);
+    const glm::vec4 color(1.f, 0.f, 0.f, 1.f);
     s3dByte data[4];
     ColorUtility::ConvertTo[PF_A8R8G8B8](&color, data, 1, 1, 1);
     EXPECT_EQ(std::vector<int>(data, data + 4), (std::vector<int> { 0, 0, 255, 255 }));
@@ -62,9 +62,11 @@ TEST(ColorTest, StoresChannelsInTheOrderOfTheGraphicsApis)
 
 TEST(ColorTest, ConvertsHalfFloats)
 {
-    for (const float value : { 1.f, -1.f, 0.5f, 1024.f, -0.25f, 65504.f, 0.0001220703125f })
+    for (const float value : { 1.f, -1.f, 0.5f, 1024.f, -0.25f, 65504.f, 0.0001220703125f, 0.f, 0.000000059604645f })
         EXPECT_EQ((float)HalfFloat(value), value);
     EXPECT_EQ((float)HalfFloat(1e6f), 65504.f); // the largest one
+    EXPECT_EQ((float)HalfFloat(-1e6f), -65504.f);
+    EXPECT_EQ((float)HalfFloat(1.0009f), 1.0009765625f); // rounds to the nearest one
 }
 
 TEST(ColorTest, PacksBytes)
@@ -89,7 +91,7 @@ TEST(ColorTest, KeepsEveryValueOf16BitFormats)
         SCOPED_TRACE(Renderer::GetEnumString(format));
         std::vector<s3dWord> values(65536), result(65536);
         std::iota(values.begin(), values.end(), (s3dWord)0);
-        std::vector<Vec4f> colors(65536);
+        std::vector<glm::vec4> colors(65536);
         ColorUtility::ConvertFrom[format]((const s3dByte*)values.data(), colors.data(), 256, 256, 1);
         ColorUtility::ConvertTo[format](colors.data(), (s3dByte*)result.data(), 256, 256, 1);
         EXPECT_TRUE(result == values);
@@ -99,13 +101,13 @@ TEST(ColorTest, KeepsEveryValueOf16BitFormats)
 TEST(ColorTest, CompressesToDXT1)
 {
     // One color per block of 4x4 pixels, with values that the format can store
-    const Vec4f colors[] = { Vec4f(1.f, 0.f, 0.f, 1.f), Vec4f(0.f, 1.f, 0.f, 1.f), Vec4f(0.f, 0.f, 1.f, 1.f), Vec4f(1.f, 1.f, 1.f, 1.f),
-        Vec4f(1.f, 1.f, 0.f, 1.f), Vec4f(0.f, 1.f, 1.f, 1.f), Vec4f(1.f, 0.f, 1.f, 1.f), Vec4f(0.f, 0.f, 0.f, 0.f) };
-    for (const Vec2i& size : { Vec2i(8, 8), Vec2i(16, 8), Vec2i(8, 16), Vec2i(4, 32) })
+    const glm::vec4 colors[] = { glm::vec4(1.f, 0.f, 0.f, 1.f), glm::vec4(0.f, 1.f, 0.f, 1.f), glm::vec4(0.f, 0.f, 1.f, 1.f), glm::vec4(1.f, 1.f, 1.f, 1.f),
+        glm::vec4(1.f, 1.f, 0.f, 1.f), glm::vec4(0.f, 1.f, 1.f, 1.f), glm::vec4(1.f, 0.f, 1.f, 1.f), glm::vec4(0.f, 0.f, 0.f, 0.f) };
+    for (const glm::ivec2& size : { glm::ivec2(8, 8), glm::ivec2(16, 8), glm::ivec2(8, 16), glm::ivec2(4, 32) })
     {
         SCOPED_TRACE(std::to_string(size[0]) + "x" + std::to_string(size[1]));
         const unsigned int width = size[0], height = size[1];
-        std::vector<Vec4f> pixels(width * height), result(width * height);
+        std::vector<glm::vec4> pixels(width * height), result(width * height);
         for (unsigned int i = 0; i < pixels.size(); i++)
             pixels[i] = colors[(i / width / 4 * (width / 4) + i % width / 4) % 8];
 
@@ -115,4 +117,19 @@ TEST(ColorTest, CompressesToDXT1)
         for (unsigned int i = 0; i < pixels.size(); i++)
             EXPECT_TRUE(IsNear(result[i], pixels[i], TOLERANCE_8BIT)) << "at pixel " << i % width << ", " << i / width;
     }
+}
+
+TEST(ColorTest, CompressesBlocksWithSeveralColorsToDXT1)
+{
+    // Shades of one color, which the format can only store with its two colors in between
+    const glm::vec3 color(1.f, 0.5f, 0.25f);
+    std::vector<glm::vec4> pixels(16), result(16);
+    for (unsigned int i = 0; i < 16; i++)
+        pixels[i] = glm::vec4(color * (float)(1 + i % 4) * 0.25f, 1.f);
+
+    s3dByte data[8];
+    ColorUtility::ConvertTo[PF_DXT1](pixels.data(), data, 4, 4, 1);
+    ColorUtility::ConvertFrom[PF_DXT1](data, result.data(), 4, 4, 1);
+    for (unsigned int i = 0; i < 16; i++)
+        EXPECT_TRUE(IsNear(result[i], pixels[i], 0.04f)) << "at pixel " << i; // it has 5 bits for red and blue
 }

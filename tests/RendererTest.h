@@ -7,7 +7,7 @@ public:
     Image() = default;
     Image(Synesthesia3D::Texture& texture);
 
-    const Vec4f& At(const unsigned int x, const unsigned int y) const { return m_arrPixels.at(y * m_nWidth + x); }
+    const glm::vec4& At(const unsigned int x, const unsigned int y) const { return m_arrPixels.at(y * m_nWidth + x); }
 
     unsigned int GetWidth() const { return m_nWidth; }
     unsigned int GetHeight() const { return m_nHeight; }
@@ -15,10 +15,10 @@ public:
 private:
     unsigned int m_nWidth = 0;
     unsigned int m_nHeight = 0;
-    std::vector<Vec4f> m_arrPixels;
+    std::vector<glm::vec4> m_arrPixels;
 };
 
-testing::AssertionResult IsNear(const Vec4f& actual, const Vec4f& expected, const float tolerance);
+testing::AssertionResult IsNear(const glm::vec4& actual, const glm::vec4& expected, const float tolerance);
 
 // Half a step of a channel with 8 bits, and what the graphics card may round differently
 const float TOLERANCE_8BIT = 0.6f / 255.f;
@@ -80,7 +80,7 @@ protected:
     static void CreateRenderer(Synesthesia3D::RendererSettings settings = {});
 
     // Changes the size of the window, and then of the back buffer
-    void Resize(const Vec2i& size) const;
+    void Resize(const glm::ivec2& size) const;
 
     Synesthesia3D::Renderer& GetRenderer() const { return *Synesthesia3D::Renderer::GetInstance(); }
     Synesthesia3D::ResourceManager& GetResources() const { return *GetRenderer().GetResourceManager(); }
@@ -108,16 +108,16 @@ protected:
     Shader CompileColor() const;
 
     // Vertices for CompilePassThrough()
-    Synesthesia3D::VertexBuffer& CreateRect(const Rect& rect, const Vec2i& targetSize, const float depth = 0.f) const;
+    Synesthesia3D::VertexBuffer& CreateRect(const Rect& rect, const glm::ivec2& targetSize, const float depth = 0.f) const;
 
     void DrawFrame(const std::function<void()>& draw) const;
     void Draw(const Shader& vertexShader, const Shader& pixelShader, Synesthesia3D::VertexBuffer& vertices) const;
 
     // Draws into the active render target with CompilePassThrough()
     void DrawRect(const Shader& pixelShader, const Rect& rect, const float depth = 0.f);
-    void DrawRect(const Vec4f& color, const Rect& rect, const float depth = 0.f);
+    void DrawRect(const glm::vec4& color, const Rect& rect, const float depth = 0.f);
     void DrawFullscreen(const Shader& pixelShader);
-    void DrawColumn(const unsigned int x, const Vec4f& color, const float depth = 0.f);
+    void DrawColumn(const unsigned int x, const glm::vec4& color, const float depth = 0.f);
 
     // Between two frames
     Image Read(Synesthesia3D::RenderTarget& target, const unsigned int index = 0) const;
@@ -132,7 +132,7 @@ protected:
 private:
     static void ExpectNoProblems();
 
-    Vec2i GetTargetSize() const;
+    glm::ivec2 GetTargetSize() const;
 
     Shader m_tPassThrough;
     Shader m_tColor;

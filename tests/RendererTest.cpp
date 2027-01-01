@@ -52,8 +52,8 @@ namespace
 
     struct Vertex
     {
-        Vec4f vPosition;
-        Vec2f vTexCoord;
+        glm::vec4 vPosition;
+        glm::vec2 vTexCoord;
     };
 }
 
@@ -65,7 +65,7 @@ Image::Image(Texture& texture)
     ColorUtility::ConvertFrom[texture.GetPixelFormat()](texture.GetMipData(0), m_arrPixels.data(), m_nWidth, m_nHeight, 1);
 }
 
-testing::AssertionResult IsNear(const Vec4f& actual, const Vec4f& expected, const float tolerance)
+testing::AssertionResult IsNear(const glm::vec4& actual, const glm::vec4& expected, const float tolerance)
 {
     for (unsigned int i = 0; i < 4; i++)
         if (!(fabsf(actual[i] - expected[i]) <= tolerance)) // also finds NaN
@@ -126,7 +126,7 @@ void RendererTest::CreateRenderer(RendererSettings settings)
     ms_tBackend = GetParam();
     settings.bSoftwareRenderer = ms_tBackend.bSoftwareRenderer;
     ASSERT_EQ(Renderer::CreateInstance(ms_tBackend.eAPI, ms_hWindow, settings), Result::OK) << "This API does not work on this PC.";
-    ASSERT_TRUE(Renderer::GetInstance()->SetDisplayResolution(Vec2i(SIZE, SIZE), Vec2i(0, 0), false, 0, false));
+    ASSERT_TRUE(Renderer::GetInstance()->SetDisplayResolution(glm::ivec2(SIZE, SIZE), glm::ivec2(0, 0), false, 0, false));
 }
 
 void RendererTest::DestroyRenderer()
@@ -163,7 +163,7 @@ void RendererTest::TearDown()
         GetRenderer().EndFrame();
 
     ExpectNoProblems();
-    if (HasFailure() || GetRenderer().GetDisplayResolution() != Vec2i(SIZE, SIZE))
+    if (HasFailure() || GetRenderer().GetDisplayResolution() != glm::ivec2(SIZE, SIZE))
         DestroyRenderer();
     else
     {
@@ -172,10 +172,10 @@ void RendererTest::TearDown()
     }
 }
 
-void RendererTest::Resize(const Vec2i& size) const
+void RendererTest::Resize(const glm::ivec2& size) const
 {
     SetWindowPos(ms_hWindow, nullptr, 0, 0, size[0], size[1], SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-    ASSERT_TRUE(GetRenderer().SetDisplayResolution(size, Vec2i(0, 0), false, 0, false));
+    ASSERT_TRUE(GetRenderer().SetDisplayResolution(size, glm::ivec2(0, 0), false, 0, false));
 }
 
 RenderTarget& RendererTest::CreateTarget(const PixelFormat format, const unsigned int width, const unsigned int height, const bool hasMips, const bool hasDepth) const
@@ -237,7 +237,7 @@ Shader RendererTest::CompileColor() const
     return CompilePixelShader("float4 Color; float4 psmain() : OUT_COLOR(0) { return Color; }");
 }
 
-VertexBuffer& RendererTest::CreateRect(const Rect& rect, const Vec2i& targetSize, const float depth) const
+VertexBuffer& RendererTest::CreateRect(const Rect& rect, const glm::ivec2& targetSize, const float depth) const
 {
     VertexFormat* const format = GetResources().GetVertexFormat(GetResources().CreateVertexFormat(2,
         VAS_POSITION, VAT_FLOAT4, 0, VAS_TEXCOORD, VAT_FLOAT2, 0));
@@ -247,7 +247,7 @@ VertexBuffer& RendererTest::CreateRect(const Rect& rect, const Vec2i& targetSize
     {
         const float x = (float)(right ? rect.nRight : rect.nLeft) / (float)targetSize[0];
         const float y = (float)(bottom ? rect.nBottom : rect.nTop) / (float)targetSize[1];
-        return Vertex { Vec4f(x * 2.f - 1.f, 1.f - y * 2.f, depth, 1.f), Vec2f(right ? 1.f : 0.f, bottom ? 1.f : 0.f) };
+        return Vertex { glm::vec4(x * 2.f - 1.f, 1.f - y * 2.f, depth, 1.f), glm::vec2(right ? 1.f : 0.f, bottom ? 1.f : 0.f) };
     };
 
     const Vertex vertices[] = { corner(false, false), corner(true, false), corner(false, true), corner(false, true), corner(true, false), corner(true, true) };
@@ -275,7 +275,7 @@ void RendererTest::Draw(const Shader& vertexShader, const Shader& pixelShader, V
     vertexShader.pProgram->Disable();
 }
 
-Vec2i RendererTest::GetTargetSize() const
+glm::ivec2 RendererTest::GetTargetSize() const
 {
     const RenderTarget* const target = RenderTarget::GetActiveRenderTarget();
     return target ? target->GetSize() : GetRenderer().GetDisplayResolution();
@@ -288,7 +288,7 @@ void RendererTest::DrawRect(const Shader& pixelShader, const Rect& rect, const f
     Draw(m_tPassThrough, pixelShader, CreateRect(rect, GetTargetSize(), depth));
 }
 
-void RendererTest::DrawRect(const Vec4f& color, const Rect& rect, const float depth)
+void RendererTest::DrawRect(const glm::vec4& color, const Rect& rect, const float depth)
 {
     if (!m_tColor.pProgram)
         m_tColor = CompileColor();
@@ -298,11 +298,11 @@ void RendererTest::DrawRect(const Vec4f& color, const Rect& rect, const float de
 
 void RendererTest::DrawFullscreen(const Shader& pixelShader)
 {
-    const Vec2i size = GetTargetSize();
+    const glm::ivec2 size = GetTargetSize();
     DrawRect(pixelShader, { 0, 0, size[0], size[1] });
 }
 
-void RendererTest::DrawColumn(const unsigned int x, const Vec4f& color, const float depth)
+void RendererTest::DrawColumn(const unsigned int x, const glm::vec4& color, const float depth)
 {
     DrawRect(color, { (int)x, 0, (int)x + 1, GetTargetSize()[1] }, depth);
 }
@@ -320,7 +320,7 @@ Image RendererTest::DrawInto(RenderTarget& target, const std::function<void()>& 
     DrawFrame([&]()
     {
         target.Enable();
-        GetRenderer().Clear(Vec4f(0.f, 0.f, 0.f, 0.f), 1.f, 0);
+        GetRenderer().Clear(glm::vec4(0.f, 0.f, 0.f, 0.f), 1.f, 0);
         draw();
         target.Disable();
     });

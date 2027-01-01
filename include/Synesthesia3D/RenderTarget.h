@@ -85,7 +85,7 @@ namespace Synesthesia3D
          *
          * @param[in]   color   The color, or std::nullopt (the default) to leave the contents undefined.
          */
-                void                    SetInitialColor(const std::optional<gmtl::Vec4f>& color);
+                void                    SetInitialColor(const std::optional<glm::vec4>& color);
         
         /**
          * @brief   Creates the corresponding platform specific resource.
@@ -122,7 +122,7 @@ namespace Synesthesia3D
         /**
          * @brief   Retrieves the width and height of the render target.
          */
-                const gmtl::Vec2i       GetSize() const;
+                const glm::ivec2        GetSize() const;
 
         /**
          * @brief   Retrieves the handle of the texture corresponding to the specified color buffer.
@@ -256,7 +256,7 @@ namespace Synesthesia3D
         /**
          * @brief   Fills all mips of all color buffers.
          */
-        virtual void    FillColorBuffers(const gmtl::Vec4f& color) PURE_VIRTUAL;
+        virtual void    FillColorBuffers(const glm::vec4& color) PURE_VIRTUAL;
 
         /**
          * @brief   Has to be called after the color buffers were created.
@@ -281,7 +281,7 @@ namespace Synesthesia3D
         Handle<Texture>     m_hDepthBuffer;     /**< @brief The handle of the depth-stencil texture. */
         Texture**       m_pColorBuffer;         /**< @brief The array of pointers to each color textures. */
         Texture*        m_pDepthBuffer;         /**< @brief The pointer to the depth-stencil texture. */
-        std::optional<gmtl::Vec4f> m_tInitialColor; /**< @brief What new color buffers are filled with, if anything. */
+        std::optional<glm::vec4> m_tInitialColor; /**< @brief What new color buffers are filled with, if anything. */
 
         static std::vector<RenderTarget*>   ms_pActiveRenderTarget; /**< @brief Static pointer to the currently active render target (or nullptr, if back buffer). */
 

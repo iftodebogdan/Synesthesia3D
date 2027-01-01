@@ -31,7 +31,7 @@ namespace Synesthesia3D
             : RenderTarget(targetCount, pixelFormatRT0, pixelFormatRT1, pixelFormatRT2, pixelFormatRT3, widthRatio, heightRatio, hasMipmaps, hasDepthStencil, depthStencilFormat) {}
         ~RenderTargetNULL() {}
 
-        void FillColorBuffers(const gmtl::Vec4f& /*color*/) override {}
+        void FillColorBuffers(const glm::vec4& /*color*/) override {}
 
         friend class ResourceManagerNULL;
     };

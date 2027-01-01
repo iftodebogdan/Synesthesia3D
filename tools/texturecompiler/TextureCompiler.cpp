@@ -570,8 +570,8 @@ bool TextureCompiler::Run(int argc, char* argv[])
         Log << "\tSize of destination data: " << texDst->GetSize() << "\n";
         Log << "\tMip count: " << texDst->GetMipCount() << "\n";
 
-        Vec4f* tmpData = nullptr;
-        tmpData = new Vec4f[info.Width * info.Height * info.Depth];
+        glm::vec4* tmpData = nullptr;
+        tmpData = new glm::vec4[info.Width * info.Height * info.Depth];
 
         Log << "\t[INFO] Converting from " << Renderer::GetEnumString(srcFormat) << " to " << Renderer::GetEnumString(format) << "\n";
 

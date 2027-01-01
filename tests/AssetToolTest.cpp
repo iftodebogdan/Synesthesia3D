@@ -154,17 +154,17 @@ TEST_F(AssetToolTest, CompilesModel)
     // The file is right-handed and has the origin of textures at the bottom
     for (unsigned int i = 0; i < 4; i++)
     {
-        const Vec3f position = mesh.pVertexBuffer->Position<Vec3f>(i);
-        const Vec2f texCoord = mesh.pVertexBuffer->TexCoord<Vec2f>(i, 0);
+        const glm::vec3 position = mesh.pVertexBuffer->Position<glm::vec3>(i);
+        const glm::vec2 texCoord = mesh.pVertexBuffer->TexCoord<glm::vec2>(i, 0);
         EXPECT_EQ(position[2], -1.f);
-        EXPECT_EQ(texCoord, Vec2f(position[0], 1.f - position[1] / 2.f));
-        EXPECT_EQ(mesh.pVertexBuffer->Normal<Vec3f>(i), Vec3f(0.f, 0.f, -1.f));
+        EXPECT_EQ(texCoord, glm::vec2(position[0], 1.f - position[1] / 2.f));
+        EXPECT_EQ(mesh.pVertexBuffer->Normal<glm::vec3>(i), glm::vec3(0.f, 0.f, -1.f));
     }
 
     ASSERT_LT(mesh.nMaterialIdx, model.arrMaterial.size());
     const Model::Material& material = *model.arrMaterial[mesh.nMaterialIdx];
     EXPECT_EQ(material.szName, "Stone");
-    EXPECT_EQ(material.vColorDiffuse, Vec3f(0.25f, 0.5f, 0.75f));
+    EXPECT_EQ(material.vColorDiffuse, glm::vec3(0.25f, 0.5f, 0.75f));
     ASSERT_EQ(material.arrTexture.size(), 1u);
     EXPECT_EQ(material.arrTexture[0]->eTexType, Model::TextureDesc::TT_DIFFUSE);
     EXPECT_EQ(material.arrTexture[0]->szFilePath, "textures\\stone.tga");

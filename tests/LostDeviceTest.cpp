@@ -30,7 +30,7 @@ protected:
             ASSERT_LT(++attempts, 100u);
         GetRenderer().EndFrame();
         GetRenderer().SwapBuffers();
-        ASSERT_TRUE(GetRenderer().SetDisplayResolution(Vec2i(SIZE, SIZE), Vec2i(0, 0), false, 0, false));
+        ASSERT_TRUE(GetRenderer().SetDisplayResolution(glm::ivec2(SIZE, SIZE), glm::ivec2(0, 0), false, 0, false));
 
         // The messages about the lost device are expected
         DebugOutput::Take();
@@ -46,18 +46,18 @@ TEST_P(LostDeviceTest, ResourcesAreRestored)
     const Shader vertexShader = CompilePassThrough();
     const Shader pixelShader = CompilePixelShader("Sampler2D Map; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D(Map, float2(0.5, 0.5)); }");
     pixelShader.SetTexture("Map", texture);
-    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
+    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, glm::ivec2(16, 16));
     RenderTarget& target = CreateTarget();
 
     RenderTarget& filledTarget = CreateTarget();
-    filledTarget.SetInitialColor(Vec4f(0.f, 1.f, 0.f, 1.f));
+    filledTarget.SetInitialColor(glm::vec4(0.f, 1.f, 0.f, 1.f));
 
     const auto draw = [&]() { Draw(vertexShader, pixelShader, vertices); };
-    EXPECT_PIXEL(DrawInto(target, draw), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+    EXPECT_PIXEL(DrawInto(target, draw), 8, 8, glm::vec4(0.2f, 0.4f, 0.6f, 0.8f));
     RemoveDevice();
     Recover();
-    EXPECT_PIXEL(Read(filledTarget), 8, 8, Vec4f(0.f, 1.f, 0.f, 1.f));
-    EXPECT_PIXEL(DrawInto(target, draw), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+    EXPECT_PIXEL(Read(filledTarget), 8, 8, glm::vec4(0.f, 1.f, 0.f, 1.f));
+    EXPECT_PIXEL(DrawInto(target, draw), 8, 8, glm::vec4(0.2f, 0.4f, 0.6f, 0.8f));
 }
 
 TEST_P(LostDeviceTest, CanHappenInTheMiddleOfAFrame)
@@ -65,15 +65,15 @@ TEST_P(LostDeviceTest, CanHappenInTheMiddleOfAFrame)
     RenderTarget& target = CreateTarget();
     ASSERT_TRUE(GetRenderer().BeginFrame());
     target.Enable();
-    DrawColumn(0, Vec4f(1.f, 1.f, 1.f, 1.f));
+    DrawColumn(0, glm::vec4(1.f, 1.f, 1.f, 1.f));
     RemoveDevice();
-    DrawColumn(1, Vec4f(1.f, 1.f, 1.f, 1.f));
+    DrawColumn(1, glm::vec4(1.f, 1.f, 1.f, 1.f));
     target.Disable();
     GetRenderer().EndFrame();
     GetRenderer().SwapBuffers();
 
     Recover();
-    const Image image = DrawInto(target, [this]() { DrawColumn(2, Vec4f(1.f, 1.f, 1.f, 1.f)); });
-    EXPECT_PIXEL(image, 0, 0, Vec4f(0.f, 0.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 2, 0, Vec4f(1.f, 1.f, 1.f, 1.f));
+    const Image image = DrawInto(target, [this]() { DrawColumn(2, glm::vec4(1.f, 1.f, 1.f, 1.f)); });
+    EXPECT_PIXEL(image, 0, 0, glm::vec4(0.f, 0.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 2, 0, glm::vec4(1.f, 1.f, 1.f, 1.f));
 }

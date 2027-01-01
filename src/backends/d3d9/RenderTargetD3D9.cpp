@@ -230,7 +230,7 @@ void RenderTargetD3D9::Bind()
     ApplyInitialColor();
 }
 
-void RenderTargetD3D9::FillColorBuffers(const Vec4f& color)
+void RenderTargetD3D9::FillColorBuffers(const glm::vec4& color)
 {
     IDirect3DDevice9* const device = RendererD3D9::GetInstance()->GetDevice();
     for (unsigned int i = 0; i < m_nTargetCount; i++)

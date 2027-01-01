@@ -1,13 +1,13 @@
 namespace Synesthesia3D
 {
-    template < typename T, const unsigned int ROWS, const unsigned int COLS >
-    inline void ShaderInput::SetMatrix(const unsigned int handle, const gmtl::Matrix<T, ROWS, COLS> data)
+    template < typename T, const glm::length_t ROWS, const glm::length_t COLS >
+    inline void ShaderInput::SetMatrix(const unsigned int handle, const glm::mat<COLS, ROWS, T> data)
     {
         SetMatrixArray<T, ROWS, COLS>(handle, &data);
     }
 
-    template < typename T, const unsigned int ROWS, const unsigned int COLS >
-    inline void ShaderInput::SetMatrixArray(const unsigned int handle, const gmtl::Matrix<T, ROWS, COLS>* const data)
+    template < typename T, const glm::length_t ROWS, const glm::length_t COLS >
+    inline void ShaderInput::SetMatrixArray(const unsigned int handle, const glm::mat<COLS, ROWS, T>* const data)
     {
         assert(handle < m_pShaderProgram->m_arrInputDesc.size());
         const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
@@ -21,29 +21,29 @@ namespace Synesthesia3D
             {
                 memcpy(
                     m_pData + desc.nOffsetInBytes + desc.nBytes / desc.nArrayElements * i + j * sizeof(float) * 4u,
-                    data[i].getData() + j * desc.nRows,
+                    &data[i][j], // a column
                     sizeof(T) * ROWS
                     );
             }
         }
     }
 
-    template < const unsigned int ROWS, const unsigned int COLS >
-    inline void ShaderInput::SetMatrix(const unsigned int handle, const gmtl::Matrix<float, ROWS, COLS> data)
+    template < const glm::length_t ROWS, const glm::length_t COLS >
+    inline void ShaderInput::SetMatrix(const unsigned int handle, const glm::mat<COLS, ROWS, float> data)
     {
         SetMatrixArray<float, ROWS, COLS>(handle, &data);
     }
 
-    template < const unsigned int ROWS, const unsigned int COLS >
-    inline void ShaderInput::SetMatrixArray(const unsigned int handle, const gmtl::Matrix<float, ROWS, COLS>* const data)
+    template < const glm::length_t ROWS, const glm::length_t COLS >
+    inline void ShaderInput::SetMatrixArray(const unsigned int handle, const glm::mat<COLS, ROWS, float>* const data)
     {
         SetMatrixArray<float, ROWS, COLS>(handle, data);
     }
 
-    template < typename T, const unsigned int ROWS, const unsigned int COLS >
-    inline const gmtl::Matrix<T, ROWS, COLS> ShaderInput::GetMatrix(const unsigned int handle, const unsigned int idx) const
+    template < typename T, const glm::length_t ROWS, const glm::length_t COLS >
+    inline const glm::mat<COLS, ROWS, T> ShaderInput::GetMatrix(const unsigned int handle, const unsigned int idx) const
     {
-        gmtl::Matrix<T, ROWS, COLS> retMat;
+        glm::mat<COLS, ROWS, T> retMat;
         assert(handle < m_pShaderProgram->m_arrInputDesc.size());
         const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
         assert(desc.nRows == ROWS && desc.nColumns == COLS);
@@ -53,7 +53,7 @@ namespace Synesthesia3D
         for (unsigned int i = 0; i < desc.nColumns; i++)
         {
             memcpy(
-                retMat.mData + i * desc.nRows,
+                &retMat[i], // a column
                 m_pData + desc.nOffsetInBytes + desc.nBytes / desc.nArrayElements * idx + i * sizeof(float) * 4u,
                 sizeof(T) * ROWS
                 );
@@ -61,8 +61,8 @@ namespace Synesthesia3D
         return retMat;
     }
 
-    template < const unsigned int ROWS, const unsigned int COLS >
-    inline const gmtl::Matrix<float, ROWS, COLS> ShaderInput::GetMatrix(const unsigned int handle, const unsigned int idx) const
+    template < const glm::length_t ROWS, const glm::length_t COLS >
+    inline const glm::mat<COLS, ROWS, float> ShaderInput::GetMatrix(const unsigned int handle, const unsigned int idx) const
     {
         return GetMatrix<float, ROWS, COLS>(handle, idx);
     }

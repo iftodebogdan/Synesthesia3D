@@ -259,7 +259,7 @@ void RenderTarget::Unbind()
         m_pDepthBuffer->Unbind();
 }
 
-void RenderTarget::SetInitialColor(const std::optional<Vec4f>& color)
+void RenderTarget::SetInitialColor(const std::optional<glm::vec4>& color)
 {
     m_tInitialColor = color;
     ApplyInitialColor();
@@ -342,7 +342,7 @@ void RenderTarget::Disable()
     }
 }
 
-const Vec2i RenderTarget::GetSize() const
+const glm::ivec2 RenderTarget::GetSize() const
 {
-    return Vec2i(GetWidth(), GetHeight());
+    return glm::ivec2(GetWidth(), GetHeight());
 }

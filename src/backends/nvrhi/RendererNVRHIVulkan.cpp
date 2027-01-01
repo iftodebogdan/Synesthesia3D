@@ -221,7 +221,7 @@ const Result RendererNVRHIVulkan::Initialize(void* hWnd)
     }
 
     // The client resizes the back buffers through SetDisplayResolution(), so start with the size of the window
-    const Vec2i size = GetWindowSize();
+    const glm::ivec2 size = GetWindowSize();
     CreateSwapChain(size[0] > 0 ? size[0] : 1280, size[1] > 0 ? size[1] : 720);
 
     return RendererNVRHI::Initialize(hWnd);
@@ -690,7 +690,7 @@ const bool RendererNVRHIVulkan::RecreateDevice()
 
     if (m_SwapChain == VK_NULL_HANDLE)
     {
-        const Vec2i size = GetWindowSize();
+        const glm::ivec2 size = GetWindowSize();
         if (!CreateSwapChain(size[0], size[1]))
             return false; // Retried at the next frame (without recreating the device again)
     }
@@ -706,11 +706,11 @@ const bool RendererNVRHIVulkan::RecreateDevice()
 ////////////////////////////////////////
 // Swap chain
 
-const Vec2i RendererNVRHIVulkan::GetWindowSize() const
+const glm::ivec2 RendererNVRHIVulkan::GetWindowSize() const
 {
     unsigned int width = 0, height = 0;
     m_pPlatform->GetWindowSize(width, height);
-    return Vec2i(width, height);
+    return glm::ivec2(width, height);
 }
 
 const bool RendererNVRHIVulkan::CreateSwapChain(const unsigned int width, const unsigned int height)
@@ -723,8 +723,8 @@ const bool RendererNVRHIVulkan::CreateSwapChain(const unsigned int width, const 
     VkExtent2D extent = caps.currentExtent;
     if (extent.width == 0xFFFFFFFF)
     {
-        extent.width = Math::clamp(width, caps.minImageExtent.width, caps.maxImageExtent.width);
-        extent.height = Math::clamp(height, caps.minImageExtent.height, caps.maxImageExtent.height);
+        extent.width = std::clamp(width, caps.minImageExtent.width, caps.maxImageExtent.width);
+        extent.height = std::clamp(height, caps.minImageExtent.height, caps.maxImageExtent.height);
     }
     if (extent.width == 0 || extent.height == 0)
         return false;
@@ -770,9 +770,9 @@ const bool RendererNVRHIVulkan::CreateSwapChain(const unsigned int width, const 
             presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
     }
 
-    uint32_t imageCount = Math::Max(caps.minImageCount, 3u);
+    uint32_t imageCount = std::max(caps.minImageCount, 3u);
     if (caps.maxImageCount > 0)
-        imageCount = Math::Min(imageCount, caps.maxImageCount);
+        imageCount = std::min(imageCount, caps.maxImageCount);
 
     VkSwapchainCreateInfoKHR swapChainInfo = { VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR };
     swapChainInfo.surface = m_Surface;
@@ -929,7 +929,7 @@ void RendererNVRHIVulkan::DestroySwapChain()
     m_SwapChain = VK_NULL_HANDLE;
 }
 
-const bool RendererNVRHIVulkan::ApplyDisplayMode(const Vec2i size, const bool fullscreen, const unsigned int refreshRate)
+const bool RendererNVRHIVulkan::ApplyDisplayMode(const glm::ivec2 size, const bool fullscreen, const unsigned int refreshRate)
 {
     (void)refreshRate;
     if (fullscreen)
@@ -956,9 +956,9 @@ nvrhi::IFramebuffer* const RendererNVRHIVulkan::GetBackBufferFramebuffer(const b
     return m_arrSwapChainFramebuffers[m_nImageIndex * 2 + (srgb ? 1 : 0)];
 }
 
-const Vec2i RendererNVRHIVulkan::GetBackBufferSize() const
+const glm::ivec2 RendererNVRHIVulkan::GetBackBufferSize() const
 {
-    return Vec2i(m_tSwapChainExtent.width, m_tSwapChainExtent.height);
+    return glm::ivec2(m_tSwapChainExtent.width, m_tSwapChainExtent.height);
 }
 
 const PixelFormat RendererNVRHIVulkan::GetBackBufferFormat() const
@@ -987,8 +987,8 @@ const bool RendererNVRHIVulkan::IsAlphaEmulated(const PixelFormat pixelFormat) c
 
 const bool RendererNVRHIVulkan::RecreateOutOfDateSwapChain()
 {
-    const Vec2i previousSize = GetBackBufferSize();
-    const Vec2i size = GetWindowSize();
+    const glm::ivec2 previousSize = GetBackBufferSize();
+    const glm::ivec2 size = GetWindowSize();
     const bool created = RecreateSwapChain(size[0], size[1]);
 
     // Like RendererNVRHI::SetDisplayResolution(): render targets sized relative to the back buffer follow its new size.
@@ -1128,7 +1128,7 @@ void RendererNVRHIVulkan::CheckDeviceCaps()
 
     VkPhysicalDeviceProperties props = {};
     Vk.vkGetPhysicalDeviceProperties(m_PhysicalDevice, &props);
-    m_tDeviceCaps.nNumSimultaneousRTs = Math::Min(props.limits.maxColorAttachments, (uint32_t)nvrhi::c_MaxRenderTargets);
+    m_tDeviceCaps.nNumSimultaneousRTs = std::min(props.limits.maxColorAttachments, (uint32_t)nvrhi::c_MaxRenderTargets);
 }
 
 const unsigned int RendererNVRHIVulkan::QueryFormatSupport(const nvrhi::Format format) const

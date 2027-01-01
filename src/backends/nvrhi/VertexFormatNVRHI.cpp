@@ -165,7 +165,7 @@ VertexFormatNVRHI::InputLayoutEntry& VertexFormatNVRHI::GetInputLayoutEntry(Shad
         {
             if (_stricmp(missingSemantics[i].c_str(), elem.szSemanticName.c_str()) == 0)
             {
-                missingSemanticCounts[i] = Math::Max(missingSemanticCounts[i], elem.nSemanticIndex + 1);
+                missingSemanticCounts[i] = std::max(missingSemanticCounts[i], elem.nSemanticIndex + 1);
                 found = true;
                 break;
             }

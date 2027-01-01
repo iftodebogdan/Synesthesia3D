@@ -40,7 +40,7 @@ This builds Synesthesia3D, the asset tools and the tests into "build\bin\\<confi
 ###### Using Synesthesia3D in your project
 1. Add this repository to yours, for example as a git submodule.
 2. If you use Sharpmake, include "sharpmake\Synesthesia3D.sharpmake.cs" in your script and add a dependency on the project `Synesthesia3D`. The [architecture document](docs/ARCHITECTURE.md#consuming-synesthesia3d) shows how.
-3. Otherwise, run its "generate.bat", reference "build\projects\Synesthesia3D.vcxproj" from your project, and add "include" and "external\gmtl\include" to your include directories. Link with the libraries in "build\libraries\synesthesia3d\x64-windows-static-md\lib" ("debug\lib" for Debug), add "external\d3d9\lib\x64" to your library directories, and copy "dxcompiler.dll" and "dxil.dll" from "bin" next to your executable. To start without the DirectX End-User Runtimes on other APIs than Direct3D 9, link with "/DELAYLOAD:d3dx9_43.dll".
+3. Otherwise, run its "generate.bat", reference "build\projects\Synesthesia3D.vcxproj" from your project, add "include" and "build\libraries\synesthesia3d\x64-windows-static-md\include" (for GLM) to your include directories, and define "GLM_FORCE_CTOR_INIT" and "NOMINMAX" like Synesthesia3D. Link with the libraries in "build\libraries\synesthesia3d\x64-windows-static-md\lib" ("debug\lib" for Debug), add "external\d3d9\lib\x64" to your library directories, and copy "dxcompiler.dll" and "dxil.dll" from "bin" next to your executable. To start without the DirectX End-User Runtimes on other APIs than Direct3D 9, link with "/DELAYLOAD:d3dx9_43.dll".
 
 Public headers are then included as `<Synesthesia3D/Renderer.h>` and so on.
 

@@ -63,20 +63,20 @@ namespace Synesthesia3D
     public:
         static  RendererD3D9* const  GetInstance() { assert(ms_eAPI == API_D3D9 || ms_eAPI == API_D3D9On12); return (RendererD3D9*)ms_pInstance; };
 
-        const bool          SetDisplayResolution(const Vec2i size, const Vec2i offset = Vec2i(0, 0), const bool fullscreen = false, const unsigned int refreshRate = 0, const bool vsync = true);
-        const Vec2i         GetDisplayResolution() const { return Vec2i(m_ePresentParameters.BackBufferWidth, m_ePresentParameters.BackBufferHeight); }
+        const bool          SetDisplayResolution(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0), const bool fullscreen = false, const unsigned int refreshRate = 0, const bool vsync = true);
+        const glm::ivec2    GetDisplayResolution() const { return glm::ivec2(m_ePresentParameters.BackBufferWidth, m_ePresentParameters.BackBufferHeight); }
         const bool          GetVSyncStatus() const { return m_ePresentParameters.PresentationInterval != D3DPRESENT_INTERVAL_IMMEDIATE; }
         const unsigned int  GetDisplayRefreshRate() const { return m_ePresentParameters.FullScreen_RefreshRateInHz; }
         const PixelFormat   GetBackBufferFormat() const { return MatchPixelFormat(m_ePresentParameters.BackBufferFormat); }
 
-        void        SetViewport(const Vec2i size, const Vec2i offset = Vec2i(0, 0));
+        void        SetViewport(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0));
         const bool  IsFullscreen() const { return !m_ePresentParameters.Windowed; }
 
         const bool  BeginFrame();
         void        EndFrame();
         void        SwapBuffers();
         const bool  CopyBackBuffer(Texture* const texture);
-        void        Clear(const Vec4f rgba, const float z, const unsigned int stencil);
+        void        Clear(const glm::vec4 rgba, const float z, const unsigned int stencil);
         void        DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0);
 
         IDirect3DDevice9* const GetDevice() const { return m_pd3dDevice; };

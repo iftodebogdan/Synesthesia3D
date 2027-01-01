@@ -58,7 +58,7 @@ const unsigned int RenderStateD3D9::MatchRenderState(const DWORD rs, const unsig
     return 0;
 }
 
-const bool RenderStateD3D9::SetScissor(const Vec2i size, const Vec2i offset)
+const bool RenderStateD3D9::SetScissor(const glm::ivec2 size, const glm::ivec2 offset)
 {
     IDirect3DDevice9* device = RendererD3D9::GetInstance()->GetDevice();
     const RECT scissorRect = { offset[0], offset[1], offset[0] + size[0], offset[1] + size[1] };
@@ -89,7 +89,7 @@ void RenderStateD3D9::Reset()
 
     hr = device->GetRenderState(D3DRS_BLENDFACTOR, &value);
     assert(SUCCEEDED(hr));
-    m_vColorBlendFactorD3D9 = Vec4f(
+    m_vColorBlendFactorD3D9 = glm::vec4(
         (float)((value & (0xff << 16)) >> 16) / 255.f,  // red
         (float)((value & (0xff << 8)) >> 8) / 255.f,    // green
         (float)(value & 0xff) / 255.f,                  // blue

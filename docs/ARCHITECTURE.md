@@ -64,7 +64,7 @@ src/backends/d3d9/            Direct3D 9 and 9On12
 src/backends/null/            NULL backend
 src/utils/                    utility implementations and private helpers
 src/                          precompiled header
-external/                     vendored: d3d9, d3d9on12, gmtl
+external/                     vendored: d3d9, d3d9on12
 external/vcpkg-ports/         vcpkg recipes of our own: NVRHI
 tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
 tests/                        the test program, vcpkg.json with Google Test, and a script that downloads WARP and lavapipe
@@ -78,10 +78,11 @@ At the root: `generate.bat`, `Synesthesia3DSolution.sharpmake.cs`, which is the 
 
 ### The boundary
 
-- Consumers get `include/` and `external/gmtl/include` only, and write `#include <Synesthesia3D/Renderer.h>`.
-- A public header may include only other public headers, GMTL and the standard library. `src/` headers are private.
+- Consumers get `include/` and the headers of the libraries from vcpkg, and write `#include <Synesthesia3D/Renderer.h>`. Of those libraries, only [GLM](https://github.com/g-truc/glm) is part of the public API: do not use the others through Synesthesia3D.
+- A public header may include only other public headers, GLM and the standard library. `src/` headers are private.
 - Synesthesia3D and its consumers must be built with the same toolset, configuration and runtime, like any static library.
-- Public headers write GMTL names in full (`gmtl::Vec4f`) and contain no using-directives. The sources of Synesthesia3D and the tools get `using namespace gmtl;` from their precompiled headers.
+- All code writes GLM's names in full (`glm::vec4`): `using namespace glm` collides with the standard library. Public headers contain no using-directives.
+- `CommonProject` defines `GLM_FORCE_CTOR_INIT` for every project, so vectors start as zero and matrices as identity. Files that were compiled with and without it must not be mixed.
 
 ### Public headers
 
@@ -176,13 +177,13 @@ Things to know about Sharpmake:
 
 All configurations use C++20 and warning level 3 with **warnings as errors**. Sources name the libraries of Windows and DirectX that they need in a `#pragma comment(lib)`. Whole program optimization is off, because it would slow down linking every application.
 
-Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, `external/gmtl/include`, and the one of the libraries from vcpkg.
+Include directories: `include`, `src`, `external/d3d9/include`, `external/d3d9on12/include`, and the one of the libraries from vcpkg.
 
 Every `.cpp` uses the precompiled header `src/stdafx.h`.
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL), and `tests/vcpkg.json` Google Test. The classes `Synesthesia3DLibraries`, `AssetToolLibraries` and `TestLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, GLM (vectors and matrices), DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL), and `tests/vcpkg.json` Google Test. The classes `Synesthesia3DLibraries`, `AssetToolLibraries` and `TestLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to every program, and `ShaderCompilerNVRHI` loads them from there.
@@ -199,7 +200,6 @@ These are in the repository instead:
 |---|---|
 | `external/d3d9` | DirectX SDK headers and libraries (D3DX, DxErr), and `fxc.exe` under `bin/`, which `ShaderBuildStep` uses for Direct3D 9 |
 | `external/d3d9on12` | 9On12 headers |
-| `external/gmtl` | header-only math library; part of the public API |
 
 At run time, Direct3D 9 also needs the DirectX End-User Runtimes (June 2010) for D3DX. The other APIs do not, because `RendererD3D9` loads the DLL when it is created. For that, a program needs the linker option that `Synesthesia3D.ConfigureProgram()` sets. Without it, Windows wants the DLL as soon as the program starts.
 
@@ -345,7 +345,7 @@ Rules:
 - A sampler constant stores a `Handle<Texture>` (`s3dSampler`). An unset one is empty, and so is one whose texture was released: `Enable()` then binds no texture for it.
 - `Enable()` asserts if the program is already enabled.
 - Constants are packed in table order at `ShaderInputDesc::nOffsetInBytes`, each with its whole size, also if the shader only uses a part of it. Array elements are spaced 16 bytes apart (one `float4` register).
-- Matrices are uploaded one column per register (GMTL is column-major, matching HLSL's default packing).
+- Matrices are uploaded one column per register, which is HLSL's default. GLM stores them by column too: `matrix[column][row]`, and its constructors take one column after the other. Its names also start with the columns: HLSL's `float4x3` is `glm::mat3x4`. `SetMatrix()` and `GetMatrix()` take rows and columns in HLSL's order.
 - In `_DEBUG` builds a failed name lookup is printed to `std::cout`; it returns `false` in all builds (constants optimised away by the compiler are absent from the table).
 
 ### Render and sampler state
@@ -599,13 +599,13 @@ Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `Res
 
 The tools compress with `LZ4_compress_HC`; Synesthesia3D decompresses with `LZ4_decompress_safe`, which refuses damaged data. What comes out of it is not checked any further, so only load asset files you produced.
 
-All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `Vec3f` is 12 bytes. Strings are a u32 length followed by the characters, without a terminator.
+All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `glm::vec3` is 12 bytes. Strings are a u32 length followed by the characters, without a terminator.
 
 ### Texture payload
 
 1. `Buffer`: element count, element size, `BufferUsage`, byte size (all u32), then the data.
 2. `PixelFormat`, `TextureType`, mip count, dimension count.
-3. For each mip: dimensions (`Vec<unsigned int, 3>`).
+3. For each mip: dimensions (`glm::uvec3`).
 4. For each mip: byte size. Then for each mip: byte offset.
 
 Sampler settings and the source path are not stored. Deserialization ends by calling `Texture::Bind()`.
@@ -620,7 +620,7 @@ Sampler settings and the source path are not stored. Deserialization ends by cal
    - `VertexBuffer`: `Buffer` block;
    - material index.
 3. Material count.
-4. For each `Model::Material`: name, `bTwoSided`, `eShadingModel`, `bEnableWireframe`, `eBlendMode`, six floats (opacity, bump scaling, shininess, reflectivity, shininess strength, refraction index), six `Vec3f` colors (diffuse, ambient, specular, emissive, transparent, reflective), texture count, then each `Model::TextureDesc`: file path, type, stack index, UV channel, blend op, mapping, blend factor, map mode U, map mode V.
+4. For each `Model::Material`: name, `bTwoSided`, `eShadingModel`, `bEnableWireframe`, `eBlendMode`, six floats (opacity, bump scaling, shininess, reflectivity, shininess strength, refraction index), six `glm::vec3` colors (diffuse, ambient, specular, emissive, transparent, reflective), texture count, then each `Model::TextureDesc`: file path, type, stack index, UV channel, blend op, mapping, blend factor, map mode U, map mode V.
 
 Loading a mesh creates and binds the three resources through the `ResourceManager`.
 
@@ -632,16 +632,16 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 |---|---|---|
 | `include/Synesthesia3D/utils/Hash.h` | public | `S3DHASH("...")`, for hashing constant names once instead of comparing strings |
 | `include/Synesthesia3D/utils/HalfFloat.h`, `src/utils/HalfFloat.cpp` | public | `HalfFloat` (`s3dHalf`), a 16-bit float |
-| `include/Synesthesia3D/utils/ColorUtility.h`, `src/utils/ColorUtility.cpp` | public | packing helpers and per-format conversion to and from `Vec4f` |
+| `include/Synesthesia3D/utils/ColorUtility.h`, `src/utils/ColorUtility.cpp` | public | packing helpers and per-format conversion to and from `glm::vec4` |
 | `src/utils/ResourcePool.h` | private | `ResourcePool`, the locked storage behind the handles of `ResourceManager` |
 | `src/utils/Debug.h`, `Debug.cpp` | private | `S3D_DBGPRINT`, printed with `OutputDebugString` in `_DEBUG` builds only |
 | `src/utils/MemoryLeakDetector.cpp` | private | lists leaked memory when a `_DEBUG` program ends |
 | `src/utils/GraphicsDebugger.h`, `GraphicsDebuggerWin.cpp` | private | loads an installed RenderDoc or PIX (`RendererSettings`), so that it can attach later. They are not part of the repository, because PIX only accepts the DLL of its own version |
 | `src/stdafx.h` | private | precompiled header: Windows headers, `<assert.h>`, `<malloc.h>` |
 
-`HalfFloat` conversion clamps instead of producing infinity, and maps very small values, **including 0.0**, to the smallest normal half rather than zero.
+`HalfFloat` is a type around GLM's conversion functions. It clamps to the largest half (65504) instead of producing infinity.
 
-`ColorUtility::ConvertFrom[format]` and `ConvertTo[format]` are function tables indexed by `PixelFormat`. They work on a `Vec4f` array in RGBA order with one element per texel. Entries for `PF_NONE` and the depth formats are null.
+`ColorUtility::ConvertFrom[format]` and `ConvertTo[format]` are function tables indexed by `PixelFormat`. They work on a `glm::vec4` array in RGBA order with one element per texel. Entries for `PF_NONE` and the depth formats are null.
 
 - DXT3 and DXT5 are not implemented in either direction (`assert(false)`).
 - DXT1 decompression and compression need dimensions that are multiples of 4.

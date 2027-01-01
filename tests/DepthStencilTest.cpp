@@ -5,7 +5,7 @@ using namespace Synesthesia3D;
 
 namespace
 {
-    const Vec4f White(1.f, 1.f, 1.f, 1.f);
+    const glm::vec4 White(1.f, 1.f, 1.f, 1.f);
     const unsigned int WIDTH = 32;
 
     bool Compare(const Cmp function, const unsigned int left, const unsigned int right)
@@ -68,7 +68,7 @@ TEST_P(DepthStencilTest, ComparesDepth)
     std::vector<bool> expected;
     const Image image = DrawInto(CreateDepthTarget(), [&]()
     {
-        DrawRect(Vec4f(0.f, 0.f, 0.f, 0.f), { 0, 0, WIDTH, 4 }, 0.5f);
+        DrawRect(glm::vec4(0.f, 0.f, 0.f, 0.f), { 0, 0, WIDTH, 4 }, 0.5f);
         for (unsigned int function = CMP_NEVER; function <= CMP_ALWAYS; function++)
             for (unsigned int i = 0; i < 3; i++)
             {
@@ -86,14 +86,14 @@ TEST_P(DepthStencilTest, DepthCanBeSwitchedOff)
     {
         // Nothing is written, so what is behind it is drawn too
         GetStates().SetZWriteEnabled(false);
-        DrawColumn(0, Vec4f(0.f, 0.f, 0.f, 0.f), 0.25f);
+        DrawColumn(0, glm::vec4(0.f, 0.f, 0.f, 0.f), 0.25f);
         GetStates().SetZWriteEnabled(true);
         DrawColumn(0, White, 0.5f);
 
-        DrawColumn(1, Vec4f(0.f, 0.f, 0.f, 0.f), 0.25f);
+        DrawColumn(1, glm::vec4(0.f, 0.f, 0.f, 0.f), 0.25f);
         DrawColumn(1, White, 0.5f);
 
-        DrawColumn(2, Vec4f(0.f, 0.f, 0.f, 0.f), 0.25f);
+        DrawColumn(2, glm::vec4(0.f, 0.f, 0.f, 0.f), 0.25f);
         GetStates().SetZEnabled(ZB_DISABLED);
         DrawColumn(2, White, 0.5f);
     });
@@ -104,7 +104,7 @@ TEST_P(DepthStencilTest, BiasMovesDepth)
 {
     const Image image = DrawInto(CreateDepthTarget(), [this]()
     {
-        DrawRect(Vec4f(0.f, 0.f, 0.f, 0.f), { 0, 0, WIDTH, 4 }, 0.5f);
+        DrawRect(glm::vec4(0.f, 0.f, 0.f, 0.f), { 0, 0, WIDTH, 4 }, 0.5f);
         GetStates().SetDepthBias(-0.01f);
         DrawColumn(0, White, 0.505f);
         DrawColumn(1, White, 0.515f);
@@ -204,7 +204,7 @@ TEST_P(DepthStencilTest, ClearsBoth)
 {
     const Image image = DrawInto(CreateDepthTarget(), [this]()
     {
-        GetRenderer().Clear(Vec4f(0.f, 0.f, 0.f, 0.f), 0.5f, 7);
+        GetRenderer().Clear(glm::vec4(0.f, 0.f, 0.f, 0.f), 0.5f, 7);
         DrawColumn(0, White, 0.4f);
         DrawColumn(1, White, 0.6f);
         TestStencil(CMP_EQUAL, 7);
@@ -220,10 +220,10 @@ TEST_P(DepthStencilTest, SlopeScaledBiasFollowsSlope)
     // From left to right, the depth grows by 1/64 with every pixel
     const auto createSlope = [this](const Rect& rect, const float offset) -> VertexBuffer&
     {
-        VertexBuffer& vertices = CreateRect(rect, Vec2i(WIDTH, 4));
+        VertexBuffer& vertices = CreateRect(rect, glm::ivec2(WIDTH, 4));
         vertices.Lock(BL_WRITE_ONLY);
         for (unsigned int i = 0; i < vertices.GetElementCount(); i++)
-            vertices.Position<Vec4f>(i)[2] = 0.25f + offset + (vertices.Position<Vec4f>(i)[0] * 0.5f + 0.5f) * 0.5f;
+            vertices.Position<glm::vec4>(i)[2] = 0.25f + offset + (vertices.Position<glm::vec4>(i)[0] * 0.5f + 0.5f) * 0.5f;
         vertices.Update();
         vertices.Unlock();
         return vertices;
@@ -232,7 +232,7 @@ TEST_P(DepthStencilTest, SlopeScaledBiasFollowsSlope)
     const Shader vertexShader = CompilePassThrough(), pixelShader = CompileColor();
     const Image image = DrawInto(CreateDepthTarget(), [&]()
     {
-        pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.f, 0.f, 0.f, 0.f));
+        pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(0.f, 0.f, 0.f, 0.f));
         Draw(vertexShader, pixelShader, createSlope({ 0, 0, WIDTH, 4 }, 0.f));
         pixelShader.pInput->SetFloat4(pixelShader["Color"], White);
         Draw(vertexShader, pixelShader, createSlope({ 0, 0, 1, 4 }, 0.01f));

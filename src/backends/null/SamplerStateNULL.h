@@ -10,7 +10,7 @@ namespace Synesthesia3D
         const bool  SetAnisotropy(const unsigned int slot, const unsigned int anisotropy);
         const bool  SetMipLodBias(const unsigned int slot, const float lodBias);
         const bool  SetFilter(const unsigned int slot, const SamplerFilter filter);
-        const bool  SetBorderColor(const unsigned int slot, const Vec4f& rgba);
+        const bool  SetBorderColor(const unsigned int slot, const glm::vec4& rgba);
         const bool  SetAddressingModeU(const unsigned int slot, const SamplerAddressingMode samU);
         const bool  SetAddressingModeV(const unsigned int slot, const SamplerAddressingMode samV);
         const bool  SetAddressingModeW(const unsigned int slot, const SamplerAddressingMode samW);

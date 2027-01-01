@@ -127,7 +127,7 @@ void ProfilerNVRHI::IssueDisjointQueryBegin()
     if (!timestampQueries)
         return;
 
-    const unsigned int frameSlotCount = Math::Min((unsigned int)MAX_FRAME_SLOTS, timestampQueries->GetFrameSlotCount());
+    const unsigned int frameSlotCount = std::min((unsigned int)MAX_FRAME_SLOTS, timestampQueries->GetFrameSlotCount());
     m_nCurrentFrame = renderer->GetFrameIndex();
     m_nCurrentFrameSlot = (unsigned int)(m_nCurrentFrame % frameSlotCount);
 

@@ -162,12 +162,12 @@ const char* const Renderer::GetAPIName()
     }
 }
 
-const Vec2i Renderer::GetDisplayOffset() const
+const glm::ivec2 Renderer::GetDisplayOffset() const
 {
     return m_vBackBufferOffset;
 }
 
-void Renderer::ValidateDisplayResolution(Vec2i& size, unsigned int& refreshRate) const
+void Renderer::ValidateDisplayResolution(glm::ivec2& size, unsigned int& refreshRate) const
 {
     if (GetAPI() == API_NULL)
         return;
@@ -175,7 +175,7 @@ void Renderer::ValidateDisplayResolution(Vec2i& size, unsigned int& refreshRate)
     if (refreshRate == 0)
         refreshRate = UINT_MAX;
 
-    Vec2i bestMatch(0, 0);
+    glm::ivec2 bestMatch(0, 0);
     unsigned int bestRRMatch = 0;
     for (unsigned int i = 0; i < m_tDeviceCaps.arrSupportedScreenFormats.size(); i++)
     {

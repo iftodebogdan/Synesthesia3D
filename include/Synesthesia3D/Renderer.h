@@ -93,8 +93,8 @@ namespace Synesthesia3D
          * @note    When in fullscreen mode, the window offset parameter has no effect.
          */
         virtual const bool              SetDisplayResolution(
-            const gmtl::Vec2i size,
-            const gmtl::Vec2i offset = gmtl::Vec2i(0, 0),
+            const glm::ivec2 size,
+            const glm::ivec2 offset = glm::ivec2(0, 0),
             const bool fullscreen = false,
             const unsigned int refreshRate = 0,
             const bool vsync = true) PURE_VIRTUAL;
@@ -102,12 +102,12 @@ namespace Synesthesia3D
         /**
          * @brief   Returns the size of the backbuffer.
          */
-        virtual const gmtl::Vec2i       GetDisplayResolution() const PURE_VIRTUAL;
+        virtual const glm::ivec2        GetDisplayResolution() const PURE_VIRTUAL;
 
         /**
          * @brief   Returns the window offset.
          */
-        virtual const gmtl::Vec2i       GetDisplayOffset() const;
+        virtual const glm::ivec2        GetDisplayOffset() const;
         
         /**
          * @brief   Checks VSync status
@@ -142,7 +142,7 @@ namespace Synesthesia3D
          *
          * @see     GetDeviceCaps()
          */
-                void                    ValidateDisplayResolution(gmtl::Vec2i& size, unsigned int& refreshRate) const;
+                void                    ValidateDisplayResolution(glm::ivec2& size, unsigned int& refreshRate) const;
 
         /**
          * @brief   Sets viewport size and offset.
@@ -153,7 +153,7 @@ namespace Synesthesia3D
          * @note    This function differs from @ref SetDisplayResolution() since the viewport transformation is
          *          applied when the geometry in clip space is converted to pixel coordinates (screen space).
          */
-        virtual void                    SetViewport(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
+        virtual void                    SetViewport(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0)) PURE_VIRTUAL;
 
         /**
          * @brief   Begins a new frame.
@@ -206,7 +206,7 @@ namespace Synesthesia3D
          * @param[in]   z           Value for clearing depth buffer.
          * @param[in]   stencil     Value for clearing stencil buffer.
          */
-        virtual void                    Clear(const gmtl::Vec4f rgba, const float z, const unsigned int stencil) PURE_VIRTUAL;
+        virtual void                    Clear(const glm::vec4 rgba, const float z, const unsigned int stencil) PURE_VIRTUAL;
 
         /**
          * @brief   Renders the specified vertex buffer - index buffer pair.
@@ -281,7 +281,7 @@ namespace Synesthesia3D
          */
         virtual const Result Initialize(void* hWnd) PURE_VIRTUAL;
 
-                gmtl::Vec2i     m_vBackBufferOffset;        /**< @brief The backbuffer offset in pixels. */
+                glm::ivec2      m_vBackBufferOffset;        /**< @brief The backbuffer offset in pixels. */
             ResourceManager*    m_pResourceManager;         /**< @brief Pointer to the resource manage.r */
             RenderState*        m_pRenderStateManager;      /**< @brief Pointer to the render state manager. */
             SamplerState*       m_pSamplerStateManager;     /**< @brief Pointer to the texture sampler state manager. */

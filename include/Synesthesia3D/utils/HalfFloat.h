@@ -8,23 +8,18 @@ namespace Synesthesia3D
      */
     class HalfFloat
     {
-        unsigned short m_hValue;    /**< @brief 16 bit floating-point value stored in an unsigned short. */
+        unsigned short m_hValue = 0;    /**< @brief 16 bit floating-point value stored in an unsigned short. */
 
     public:
         /**
          * @brief Constructor
          */
-        HalfFloat() { m_hValue = 0; }
-
-        /**
-         * @brief Destructor
-         */
-        ~HalfFloat() { m_hValue = 0; }
+        HalfFloat() = default;
 
         /**
          * @brief Constructor
          *
-         * @param[in]   value   Source 32 bit floating-point value to be encoded.
+         * @param[in]   value   Source 32 bit floating-point value to be encoded. Values beyond the largest 16 bit one (65504) become that one.
          */
         HalfFloat(const float value);
 

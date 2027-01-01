@@ -9,10 +9,10 @@ protected:
     // The picture that would be shown
     Image DrawToBackBuffer(const std::function<void()>& draw) const
     {
-        const Vec2i size = GetRenderer().GetDisplayResolution();
+        const glm::ivec2 size = GetRenderer().GetDisplayResolution();
         Texture& copy = *GetResources().GetTexture(GetResources().CreateTexture(GetRenderer().GetBackBufferFormat(), TT_2D, size[0], size[1], 1, 1));
         EXPECT_TRUE(GetRenderer().BeginFrame());
-        GetRenderer().Clear(Vec4f(0.f, 0.f, 0.f, 1.f), 1.f, 0);
+        GetRenderer().Clear(glm::vec4(0.f, 0.f, 0.f, 1.f), 1.f, 0);
         draw();
         GetRenderer().EndFrame();
         EXPECT_TRUE(GetRenderer().CopyBackBuffer(&copy));
@@ -32,7 +32,7 @@ protected:
             }
     }
 
-    const Vec4f m_vColor = Vec4f(0.2f, 0.4f, 0.6f, 1.f);
+    const glm::vec4 m_vColor = glm::vec4(0.2f, 0.4f, 0.6f, 1.f);
 };
 INSTANTIATE_FOR_ALL_APIS(BackBufferTest);
 
@@ -48,7 +48,7 @@ TEST_P(BackBufferTest, IsCopied)
 
 TEST_P(BackBufferTest, ChangesSize)
 {
-    for (const Vec2i& size : { Vec2i(100, 50), Vec2i(33, 57), Vec2i(320, 200) })
+    for (const glm::ivec2& size : { glm::ivec2(100, 50), glm::ivec2(33, 57), glm::ivec2(320, 200) })
     {
         SCOPED_TRACE(std::to_string(size[0]) + " x " + std::to_string(size[1]));
         Resize(size);
@@ -56,7 +56,7 @@ TEST_P(BackBufferTest, ChangesSize)
 
         const Rect rect = { size[0] - 9, size[1] - 7, size[0] - 1, size[1] - 1 };
         const Image image = DrawToBackBuffer([&]() { DrawRect(m_vColor, rect); });
-        EXPECT_EQ(Vec2i(image.GetWidth(), image.GetHeight()), size);
+        EXPECT_EQ(glm::ivec2(image.GetWidth(), image.GetHeight()), size);
         ExpectRect(image, rect);
     }
 }

@@ -43,7 +43,7 @@ void SamplerStateD3D9::Reset()
 
         hr = device->GetSamplerState(sampler, D3DSAMP_BORDERCOLOR, &value);
         assert(SUCCEEDED(hr));
-        m_tCurrentStateD3D9[slot].vBorderColor = Vec4f(
+        m_tCurrentStateD3D9[slot].vBorderColor = glm::vec4(
             (float)((value & (0xff << 16)) >> 16) / 255.f,  // red
             (float)((value & (0xff << 8)) >> 8) / 255.f,    // green
             (float)(value & 0xff) / 255.f,                  // blue

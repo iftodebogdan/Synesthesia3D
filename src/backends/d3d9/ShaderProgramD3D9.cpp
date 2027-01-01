@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <iostream>
+
 #include "ShaderProgramD3D9.h"
 #include "utils/Debug.h"
 #include "RendererD3D9.h"
@@ -440,7 +442,7 @@ const unsigned int ShaderProgramD3D9::GetConstantSizeBytes(const unsigned int ha
     else if (constDesc.Class == D3DXPC_MATRIX_ROWS)
         registerCount = constDesc.Elements * constDesc.Rows;
 
-    return max(registerCount * registerSize, constDesc.Bytes); // struct packings make this calculation tricky
+    return std::max(registerCount * registerSize, constDesc.Bytes); // struct packings make this calculation tricky
 }
 
 void ShaderProgramD3D9::SetFloat(const unsigned int registerIndex, const float* const data, const unsigned int registerCount)

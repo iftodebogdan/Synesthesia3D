@@ -97,6 +97,8 @@ namespace Synesthesia
             conf.Options.Add(Options.Vc.Linker.GenerateMapFile.Disable);
 
             conf.Defines.Add("WIN32", "_WINDOWS");
+            conf.Defines.Add("NOMINMAX"); // GLM and the standard library have functions with these names
+            conf.Defines.Add("GLM_FORCE_CTOR_INIT"); // vectors start as zero, matrices as identity
 
             if (target.Optimization == Optimization.Debug)
             {

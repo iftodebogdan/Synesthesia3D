@@ -1,8 +1,5 @@
 #include "stdafx.h"
 
-#include "gmtl/gmtl.h"
-#include "gmtl/Numerics/Eigen.h"
-
 #include <Synesthesia3D/utils/ColorUtility.h>
 using namespace Synesthesia3D;
 
@@ -139,11 +136,11 @@ void ColorUtility::ExtractR5G6B5(const s3dWord rgb, s3dByte & red, s3dByte & gre
     red = (s3dByte)(((rgb & 0xF800) >> 8) | ((rgb & 0xF800) >> 13));
 }
 
-void ColorUtility::ConvertFromR5G6B5(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromR5G6B5(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
         (*texel)[2] = (float)(*src & 0x001F) / 31.f;
@@ -153,11 +150,11 @@ void ColorUtility::ConvertFromR5G6B5(const s3dByte * const inData, Vec4f * const
     }
 }
 
-void ColorUtility::ConvertFromA1R5G5B5(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA1R5G5B5(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
         (*texel)[2] = (float)(*src & 0x001F) / 31.f;
@@ -167,11 +164,11 @@ void ColorUtility::ConvertFromA1R5G5B5(const s3dByte * const inData, Vec4f * con
     }
 }
 
-void ColorUtility::ConvertFromA4R4G4B4(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA4R4G4B4(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++src, ++texel)
     {
         (*texel)[2] = (float)(*src & 0x000F) / 15.f;
@@ -181,11 +178,11 @@ void ColorUtility::ConvertFromA4R4G4B4(const s3dByte * const inData, Vec4f * con
     }
 }
 
-void ColorUtility::ConvertFromA8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = 1.0f;
@@ -195,11 +192,11 @@ void ColorUtility::ConvertFromA8(const s3dByte * const inData, Vec4f * const out
     }
 }
 
-void ColorUtility::ConvertFromL8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromL8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         float luminance = (float)(*src++);
@@ -210,11 +207,11 @@ void ColorUtility::ConvertFromL8(const s3dByte * const inData, Vec4f * const out
     }
 }
 
-void ColorUtility::ConvertFromA8L8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA8L8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         float luminance = (float)(*src++);
@@ -226,11 +223,11 @@ void ColorUtility::ConvertFromA8L8(const s3dByte * const inData, Vec4f * const o
     }
 }
 
-void ColorUtility::ConvertFromR8G8B8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromR8G8B8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[2] = (float)(*src++) / 255.f;
@@ -240,11 +237,11 @@ void ColorUtility::ConvertFromR8G8B8(const s3dByte * const inData, Vec4f * const
     }
 }
 
-void ColorUtility::ConvertFromX8R8G8B8(const s3dByte* const inData, Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromX8R8G8B8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[2] = (float)(*src++) / 255.f;
@@ -254,11 +251,11 @@ void ColorUtility::ConvertFromX8R8G8B8(const s3dByte* const inData, Vec4f* const
     }
 }
 
-void ColorUtility::ConvertFromA8R8G8B8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA8R8G8B8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[2] = (float)(*src++) / 255.f;
@@ -268,11 +265,11 @@ void ColorUtility::ConvertFromA8R8G8B8(const s3dByte * const inData, Vec4f * con
     }
 }
 
-void ColorUtility::ConvertFromA8B8G8R8(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA8B8G8R8(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dByte* src = (const s3dByte*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = (float)(*src++) / 255.f;
@@ -282,11 +279,11 @@ void ColorUtility::ConvertFromA8B8G8R8(const s3dByte * const inData, Vec4f * con
     }
 }
 
-void ColorUtility::ConvertFromL16(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromL16(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         float luminance = (float)(*src++);
@@ -297,11 +294,11 @@ void ColorUtility::ConvertFromL16(const s3dByte * const inData, Vec4f * const ou
     }
 }
 
-void ColorUtility::ConvertFromG16R16(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromG16R16(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = (float)(*src++) / 65535.0f;
@@ -311,11 +308,11 @@ void ColorUtility::ConvertFromG16R16(const s3dByte * const inData, Vec4f * const
     }
 }
 
-void ColorUtility::ConvertFromA16B16G16R16(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA16B16G16R16(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dWord* src = (const s3dWord*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = (float)(*src++) / 65535.0f;
@@ -325,11 +322,11 @@ void ColorUtility::ConvertFromA16B16G16R16(const s3dByte * const inData, Vec4f *
     }
 }
 
-void ColorUtility::ConvertFromR16F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromR16F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dHalf* src = (const s3dHalf*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -339,11 +336,11 @@ void ColorUtility::ConvertFromR16F(const s3dByte * const inData, Vec4f * const o
     }
 }
 
-void ColorUtility::ConvertFromG16R16F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromG16R16F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dHalf* src = (const s3dHalf*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -353,11 +350,11 @@ void ColorUtility::ConvertFromG16R16F(const s3dByte * const inData, Vec4f * cons
     }
 }
 
-void ColorUtility::ConvertFromA16B16G16R16F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA16B16G16R16F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const s3dHalf* src = (const s3dHalf*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -367,11 +364,11 @@ void ColorUtility::ConvertFromA16B16G16R16F(const s3dByte * const inData, Vec4f 
     }
 }
 
-void ColorUtility::ConvertFromR32F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromR32F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const float* src = (const float*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -381,11 +378,11 @@ void ColorUtility::ConvertFromR32F(const s3dByte * const inData, Vec4f * const o
     }
 }
 
-void ColorUtility::ConvertFromG32R32F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromG32R32F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const float* src = (const float*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -395,11 +392,11 @@ void ColorUtility::ConvertFromG32R32F(const s3dByte * const inData, Vec4f * cons
     }
 }
 
-void ColorUtility::ConvertFromA32B32G32R32F(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertFromA32B32G32R32F(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
     const float* src = (const float*)inData;
-    Vec4f* texel = outRGBA;
+    glm::vec4* texel = outRGBA;
     for (unsigned int i = 0; i < numTexels; ++i, ++texel)
     {
         (*texel)[0] = *src++;
@@ -409,7 +406,7 @@ void ColorUtility::ConvertFromA32B32G32R32F(const s3dByte * const inData, Vec4f 
     }
 }
 
-void ColorUtility::ConvertFromDXT1(const s3dByte * const inData, Vec4f * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int /*depth*/)
+void ColorUtility::ConvertFromDXT1(const s3dByte * const inData, glm::vec4 * const outRGBA, const unsigned int width, const unsigned int height, const unsigned int /*depth*/)
 {
     assert(width % 4 == 0 && height % 4 == 0);
 
@@ -554,20 +551,20 @@ void ColorUtility::ConvertFromDXT1(const s3dByte * const inData, Vec4f * const o
         }
 }
 
-void ColorUtility::ConvertFromDXT3(const s3dByte * const /*inData*/, Vec4f * const /*outRGBA*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
+void ColorUtility::ConvertFromDXT3(const s3dByte * const /*inData*/, glm::vec4 * const /*outRGBA*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
 {
     assert(false); // TODO
 }
 
-void ColorUtility::ConvertFromDXT5(const s3dByte * const /*inData*/, Vec4f * const /*outRGBA*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
+void ColorUtility::ConvertFromDXT5(const s3dByte * const /*inData*/, glm::vec4 * const /*outRGBA*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
 {
     assert(false); // TODO
 }
 
-void ColorUtility::ConvertToR5G6B5(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToR5G6B5(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -578,10 +575,10 @@ void ColorUtility::ConvertToR5G6B5(const Vec4f * const inRGBA, s3dByte * const o
     }
 }
 
-void ColorUtility::ConvertToA1R5G5B5(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA1R5G5B5(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -593,10 +590,10 @@ void ColorUtility::ConvertToA1R5G5B5(const Vec4f * const inRGBA, s3dByte * const
     }
 }
 
-void ColorUtility::ConvertToA4R4G4B4(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA4R4G4B4(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -608,10 +605,10 @@ void ColorUtility::ConvertToA4R4G4B4(const Vec4f * const inRGBA, s3dByte * const
     }
 }
 
-void ColorUtility::ConvertToA8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -619,10 +616,10 @@ void ColorUtility::ConvertToA8(const Vec4f * const inRGBA, s3dByte * const outDa
     }
 }
 
-void ColorUtility::ConvertToL8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToL8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -630,10 +627,10 @@ void ColorUtility::ConvertToL8(const Vec4f * const inRGBA, s3dByte * const outDa
     }
 }
 
-void ColorUtility::ConvertToA8L8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA8L8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -642,10 +639,10 @@ void ColorUtility::ConvertToA8L8(const Vec4f * const inRGBA, s3dByte * const out
     }
 }
 
-void ColorUtility::ConvertToR8G8B8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToR8G8B8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -655,10 +652,10 @@ void ColorUtility::ConvertToR8G8B8(const Vec4f * const inRGBA, s3dByte * const o
     }
 }
 
-void ColorUtility::ConvertToX8R8G8B8(const Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToX8R8G8B8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -669,10 +666,10 @@ void ColorUtility::ConvertToX8R8G8B8(const Vec4f* const inRGBA, s3dByte* const o
     }
 }
 
-void ColorUtility::ConvertToA8R8G8B8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA8R8G8B8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -683,10 +680,10 @@ void ColorUtility::ConvertToA8R8G8B8(const Vec4f * const inRGBA, s3dByte * const
     }
 }
 
-void ColorUtility::ConvertToA8B8G8R8(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA8B8G8R8(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dByte* texel = (s3dByte*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -697,10 +694,10 @@ void ColorUtility::ConvertToA8B8G8R8(const Vec4f * const inRGBA, s3dByte * const
     }
 }
 
-void ColorUtility::ConvertToL16(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToL16(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -708,10 +705,10 @@ void ColorUtility::ConvertToL16(const Vec4f * const inRGBA, s3dByte * const outD
     }
 }
 
-void ColorUtility::ConvertToG16R16(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToG16R16(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -720,10 +717,10 @@ void ColorUtility::ConvertToG16R16(const Vec4f * const inRGBA, s3dByte * const o
     }
 }
 
-void ColorUtility::ConvertToA16B16G16R16(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA16B16G16R16(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dWord* texel = (s3dWord*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -734,10 +731,10 @@ void ColorUtility::ConvertToA16B16G16R16(const Vec4f * const inRGBA, s3dByte * c
     }
 }
 
-void ColorUtility::ConvertToR16F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToR16F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dHalf* texel = (s3dHalf*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -745,10 +742,10 @@ void ColorUtility::ConvertToR16F(const Vec4f * const inRGBA, s3dByte * const out
     }
 }
 
-void ColorUtility::ConvertToG16R16F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToG16R16F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dHalf* texel = (s3dHalf*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -757,10 +754,10 @@ void ColorUtility::ConvertToG16R16F(const Vec4f * const inRGBA, s3dByte * const 
     }
 }
 
-void ColorUtility::ConvertToA16B16G16R16F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA16B16G16R16F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     s3dHalf* texel = (s3dHalf*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -771,10 +768,10 @@ void ColorUtility::ConvertToA16B16G16R16F(const Vec4f * const inRGBA, s3dByte * 
     }
 }
 
-void ColorUtility::ConvertToR32F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToR32F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     float* texel = (float*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -782,10 +779,10 @@ void ColorUtility::ConvertToR32F(const Vec4f * const inRGBA, s3dByte * const out
     }
 }
 
-void ColorUtility::ConvertToG32R32F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToG32R32F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     float* texel = (float*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -794,10 +791,10 @@ void ColorUtility::ConvertToG32R32F(const Vec4f * const inRGBA, s3dByte * const 
     }
 }
 
-void ColorUtility::ConvertToA32B32G32R32F(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
+void ColorUtility::ConvertToA32B32G32R32F(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int depth)
 {
     const unsigned int numTexels = width * height * depth;
-    const Vec4f* src = inRGBA;
+    const glm::vec4* src = inRGBA;
     float* texel = (float*)outData;
     for (unsigned int i = 0; i < numTexels; ++i, ++src)
     {
@@ -808,7 +805,7 @@ void ColorUtility::ConvertToA32B32G32R32F(const Vec4f * const inRGBA, s3dByte * 
     }
 }
 
-void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int /*depth*/)
+void ColorUtility::ConvertToDXT1(const glm::vec4 * const inRGBA, s3dByte * const outData, const unsigned int width, const unsigned int height, const unsigned int /*depth*/)
 {
     // Algorithm inspired from http://developer.download.nvidia.com/compute/cuda/1.1-Beta/x86_website/projects/dxtc/doc/cuda_dxtc.pdf
 
@@ -822,41 +819,27 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
         {
             bool oneBitAlpha = false;
 
-            float** covMat;
-            covMat = new float*[3];
-            for (int i = 0; i < 3; i++)
-                covMat[i] = new float[3];
-
             // This is the top-left corner of the 4x4 block we want to compress
-            const Vec4f* const topLeft = &inRGBA[4 * (blockX + blockY * width)];
+            const glm::vec4* const topLeft = &inRGBA[4 * (blockX + blockY * width)];
 
             // Build our covariance matrix
-            for (unsigned int i = 0; i < 3; i++)
-                for (unsigned int j = 0; j < 3; j++)
+            glm::mat3 covMat(0.f);
+            for (unsigned int y = 0; y < 4; y++)
+                for (unsigned int x = 0; x < 4; x++)
                 {
-                    covMat[i][j] = 0.f;
-                    for (unsigned int y = 0; y < 4; y++)
-                        for (unsigned int x = 0; x < 4; x++)
-                        {
-                            const unsigned int idx = x + y * width;
-                            covMat[i][j] += (topLeft[idx][i]) *
-                                            (topLeft[idx][j]);
-                        }
-                    //covMat[i][j] /= 15.f;
+                    const glm::vec3 color(topLeft[x + y * width]);
+                    covMat += glm::outerProduct(color, color);
                 }
 
-            // Compute the eigenvectors of the covariance matrix (we only need the largest one)
-            // NB: this could be optimized, since we only require the dominant eigenvector which
-            // can be computed directly using the Power Method
-            Eigen eigen(3);
-            eigen.SetMatrix(covMat);
-            eigen.DecrSortEigenStuff3();
-            Vec3f eigenVec(eigen.GetEigenvector(0, 0), eigen.GetEigenvector(1, 0), eigen.GetEigenvector(2, 0));
-            //normalize(eigenVec);
-
-            for (int i = 0; i < 3; i++)
-                delete[] covMat[i];
-            delete[] covMat;
+            // Compute its dominant eigenvector with the Power Method
+            glm::vec3 eigenVec(1.f);
+            for (unsigned int i = 0; i < 16; i++)
+            {
+                eigenVec = covMat * eigenVec;
+                const float length = glm::length(eigenVec);
+                if (length > 0.f) // not for a black block
+                    eigenVec /= length;
+            }
 
             float colorProj[4][4];
             float minColorProj = FLT_MAX;
@@ -867,7 +850,7 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
                 for (unsigned int x = 0; x < 4; x++)
                 {
                     const unsigned int idx = x + y * width;
-                    colorProj[x][y] = abs(dot(eigenVec, Vec3f(topLeft[idx][0], topLeft[idx][1], topLeft[idx][2])));
+                    colorProj[x][y] = abs(glm::dot(eigenVec, glm::vec3(topLeft[idx])));
                     if (colorProj[x][y] < minColorProj)
                         minColorProj = colorProj[x][y];
                     if (colorProj[x][y] > maxColorProj)
@@ -877,16 +860,9 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
                 }
 
             // calculate the two colors
-            Vec3f rgb0 = eigenVec * maxColorProj;
-            Vec3f rgb1 = eigenVec * minColorProj;
-
-            // saturate (we might overflow slightly, i.e. >1.0f)
-            rgb0[0] = Math::clamp(abs(rgb0[0]), 0.f, 1.f);
-            rgb0[1] = Math::clamp(abs(rgb0[1]), 0.f, 1.f);
-            rgb0[2] = Math::clamp(abs(rgb0[2]), 0.f, 1.f);
-            rgb1[0] = Math::clamp(abs(rgb1[0]), 0.f, 1.f);
-            rgb1[1] = Math::clamp(abs(rgb1[1]), 0.f, 1.f);
-            rgb1[2] = Math::clamp(abs(rgb1[2]), 0.f, 1.f);
+            // (saturate, since we might overflow slightly, i.e. >1.0f)
+            const glm::vec3 rgb0 = glm::clamp(eigenVec * maxColorProj, 0.f, 1.f);
+            const glm::vec3 rgb1 = glm::clamp(eigenVec * minColorProj, 0.f, 1.f);
 
             // R8G8B8A8 -> R5G6B6
             s3dWord color0 =
@@ -985,12 +961,12 @@ void ColorUtility::ConvertToDXT1(const Vec4f * const inRGBA, s3dByte * const out
         }
 }
 
-void ColorUtility::ConvertToDXT3(const Vec4f * const /*inRGBA*/, s3dByte * const /*outData*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
+void ColorUtility::ConvertToDXT3(const glm::vec4 * const /*inRGBA*/, s3dByte * const /*outData*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
 {
     assert(false); // TODO
 }
 
-void ColorUtility::ConvertToDXT5(const Vec4f * const /*inRGBA*/, s3dByte * const /*outData*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
+void ColorUtility::ConvertToDXT5(const glm::vec4 * const /*inRGBA*/, s3dByte * const /*outData*/, const unsigned int /*width*/, const unsigned int /*height*/, const unsigned int /*depth*/)
 {
     assert(false); // TODO
 }

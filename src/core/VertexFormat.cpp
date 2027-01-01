@@ -26,7 +26,7 @@ VertexFormat::VertexFormat(const unsigned int attributeCount)
 {
     assert(attributeCount <= VF_MAX_ATTRIBUTES);
 
-    m_nAttributeCount = Math::clamp(m_nAttributeCount, 1u, (unsigned int)VF_MAX_ATTRIBUTES);
+    m_nAttributeCount = std::clamp(m_nAttributeCount, 1u, (unsigned int)VF_MAX_ATTRIBUTES);
     m_pElements = new VertexElement[m_nAttributeCount];
 
     for (unsigned int i = 0; i < m_nAttributeCount; i++)
@@ -77,7 +77,7 @@ void VertexFormat::SetAttribute(const unsigned int attrIdx, const unsigned int o
     m_pElements[attrIdx].nOffset = offset;
     m_pElements[attrIdx].eType = type;
     m_pElements[attrIdx].eSemantic = semantic;
-    m_pElements[attrIdx].nSemanticIdx = Math::Min(semanticIdx, semantic == VAS_TEXCOORD ? (VF_MAX_TCOORD_UNITS - 1u) : (semantic == VAS_COLOR ? (VF_MAX_COLOR_UNITS - 1u) : 0u));
+    m_pElements[attrIdx].nSemanticIdx = std::min(semanticIdx, semantic == VAS_TEXCOORD ? (VF_MAX_TCOORD_UNITS - 1u) : (semantic == VAS_COLOR ? (VF_MAX_COLOR_UNITS - 1u) : 0u));
 }
 
 const unsigned int VertexFormat::CalculateStride() const

@@ -68,8 +68,8 @@ namespace Synesthesia3D
         void CheckDeviceCaps() override;
         const unsigned int QueryFormatSupport(const nvrhi::Format format) const override;
         nvrhi::IFramebuffer* const GetBackBufferFramebuffer(const bool srgb) const override;
-        const Vec2i GetBackBufferSize() const override;
-        const bool ApplyDisplayMode(const Vec2i size, const bool fullscreen, const unsigned int refreshRate) override;
+        const glm::ivec2 GetBackBufferSize() const override;
+        const bool ApplyDisplayMode(const glm::ivec2 size, const bool fullscreen, const unsigned int refreshRate) override;
         const bool WaitForBackBuffer() override;
         void OnFrameSubmitting() override;
         const unsigned int GetMaxFramesInFlight() const override { return MaxFramesInFlight; }
@@ -119,7 +119,7 @@ namespace Synesthesia3D
         const bool WaitForSubmission(const unsigned long long submissionID);
 
         // The window's client area size
-        const Vec2i GetWindowSize() const;
+        const glm::ivec2 GetWindowSize() const;
 
         // Maximum number of frames the CPU can be ahead of the GPU (see WaitForBackBuffer())
         static const unsigned int MaxFramesInFlight = 3;

@@ -9,7 +9,7 @@ namespace Synesthesia3D
     public:
         const unsigned int MatchRenderState(const DWORD rs, const unsigned int rsEnumClass) const;
 
-        const bool  SetScissor(const Vec2i size, const Vec2i offset = Vec2i(0, 0));
+        const bool  SetScissor(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0));
 
         void        Reset();
 
@@ -23,7 +23,7 @@ namespace Synesthesia3D
         bool            m_bColorBlendEnabledD3D9;
         Blend           m_eColorSrcBlendD3D9;
         Blend           m_eColorDstBlendD3D9;
-        Vec4f           m_vColorBlendFactorD3D9;
+        glm::vec4       m_vColorBlendFactorD3D9;
         bool            m_bAlphaTestEnabledD3D9;
         Cmp             m_eAlphaFuncD3D9;
         float           m_fAlphaRefD3D9;

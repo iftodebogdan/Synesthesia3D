@@ -14,12 +14,12 @@ TEST_P(UpdateTest, Constants)
     {
         for (unsigned int i = 0; i < 16; i++)
         {
-            shader.pInput->SetFloat4(shader["Color"], Vec4f((float)i / 15.f, 0.f, 0.f, 1.f));
+            shader.pInput->SetFloat4(shader["Color"], glm::vec4((float)i / 15.f, 0.f, 0.f, 1.f));
             DrawRect(shader, { (int)i, 0, (int)i + 1, 16 });
         }
     });
     for (unsigned int i = 0; i < 16; i++)
-        EXPECT_PIXEL(image, i, 0, Vec4f((float)i / 15.f, 0.f, 0.f, 1.f));
+        EXPECT_PIXEL(image, i, 0, glm::vec4((float)i / 15.f, 0.f, 0.f, 1.f));
 }
 
 TEST_P(UpdateTest, VertexAndIndexBuffer)
@@ -27,7 +27,7 @@ TEST_P(UpdateTest, VertexAndIndexBuffer)
     const Shader vertexShader = Compile(SPT_VERTEX,
         "void vsmain(float4 position : POSITION, out float4 outPosition : OUT_POSITION) { outPosition = position; }");
     const Shader pixelShader = CompileColor();
-    pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(1.f, 1.f, 1.f, 1.f));
+    pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(1.f, 1.f, 1.f, 1.f));
 
     VertexFormat* const format = GetResources().GetVertexFormat(GetResources().CreateVertexFormat(1, VAS_POSITION, VAT_FLOAT4, 0));
     IndexBuffer* const indices = GetResources().GetIndexBuffer(GetResources().CreateIndexBuffer(3, IBF_INDEX16, BU_DYNAMIC));
@@ -46,9 +46,9 @@ TEST_P(UpdateTest, VertexAndIndexBuffer)
             for (unsigned int half = 0; half < 2; half++)
             {
                 const float left = half == used ? (float)i * 0.5f - 1.f : -1.f, size = half == used ? 0.25f : 4.f;
-                vertices->Position<Vec4f>(half * 3) = Vec4f(left, 1.f, 0.f, 1.f);
-                vertices->Position<Vec4f>(half * 3 + 1) = Vec4f(left + size, 1.f, 0.f, 1.f);
-                vertices->Position<Vec4f>(half * 3 + 2) = Vec4f(left, 1.f - size, 0.f, 1.f);
+                vertices->Position<glm::vec4>(half * 3) = glm::vec4(left, 1.f, 0.f, 1.f);
+                vertices->Position<glm::vec4>(half * 3 + 1) = glm::vec4(left + size, 1.f, 0.f, 1.f);
+                vertices->Position<glm::vec4>(half * 3 + 2) = glm::vec4(left, 1.f - size, 0.f, 1.f);
             }
             vertices->Update();
             vertices->Unlock();

@@ -1,8 +1,9 @@
 {
   "name": "synesthesia3d",
-  "dependencies": [ "directx-dxc", "lz4", "nvrhi", "spirv-reflect" ],
+  "dependencies": [ "directx-dxc", "glm", "lz4", "nvrhi", "spirv-reflect" ],
   "overrides": [
     { "name": "directx-dxc", "version-date": "2026-11-26" },
+    { "name": "glm", "version": "1.0.3" },
     { "name": "lz4", "version": "1.11.1" },
     { "name": "spirv-reflect", "version": "1.4.363.0" }
   ],

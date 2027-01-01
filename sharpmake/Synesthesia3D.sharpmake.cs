@@ -18,11 +18,13 @@ namespace Synesthesia
         }
     }
 
-    // DXC, LZ4, NVRHI and SPIRV-Reflect
+    // DXC, GLM, LZ4, NVRHI and SPIRV-Reflect
     [Sharpmake.Export]
     public class Synesthesia3DLibraries : VcpkgLibraries
     {
         private static string Installed => Path.Combine(Folders.Build, "libraries", "synesthesia3d", Triplet);
+
+        public static string Include => Path.Combine(Installed, "include");
 
         public static string Dxc => Path.Combine(Installed, @"tools\directx-dxc\dxc.exe");
 
@@ -74,7 +76,7 @@ namespace Synesthesia
             conf.Defines.AddRange(_backends.Select(backend => "ENABLE_" + backend));
 
             conf.IncludePaths.Add(Path.Combine(Folders.Synesthesia3D, "include"));
-            conf.IncludePaths.Add(Path.Combine(Folders.Synesthesia3D, @"external\gmtl\include"));
+            conf.IncludePaths.Add(Synesthesia3DLibraries.Include); // the public headers use GLM
             conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "src"));
             conf.AddPrivateDependency<Synesthesia3DLibraries>(target);
             if (_backends.Contains("D3D9"))

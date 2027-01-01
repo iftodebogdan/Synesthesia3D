@@ -17,7 +17,7 @@ void RenderState::Reset()
     SetColorBlendEnabled(false);
     SetColorSrcBlend(BLEND_ONE);
     SetColorDstBlend(BLEND_ZERO);
-    SetColorBlendFactor(Vec4f(1.f, 1.f, 1.f, 1.f));
+    SetColorBlendFactor(glm::vec4(1.f, 1.f, 1.f, 1.f));
 
     SetAlphaTestEnabled(false);
     SetAlphaTestFunc(CMP_ALWAYS);
@@ -96,7 +96,7 @@ const bool RenderState::SetColorDstBlend(const Blend colorDst)
     return true;
 }
 
-const bool RenderState::SetColorBlendFactor(const Vec4f rgba)
+const bool RenderState::SetColorBlendFactor(const glm::vec4 rgba)
 {
     assert(
         rgba[0] >= 0.f && rgba[0] <= 1.f &&
@@ -266,7 +266,7 @@ const Blend RenderState::GetColorDstBlend() const
     return m_eColorDstBlend;
 }
 
-const Vec4f RenderState::GetColorBlendFactor() const
+const glm::vec4 RenderState::GetColorBlendFactor() const
 {
     return m_vColorBlendFactor;
 }

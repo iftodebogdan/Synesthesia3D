@@ -10,7 +10,7 @@ SamplerState::SamplerState()
         m_tCurrentState[i].nAnisotropy = 1u;
         m_tCurrentState[i].fLodBias = 0.f;
         m_tCurrentState[i].eFilter = SF_MIN_MAG_POINT_MIP_NONE;
-        m_tCurrentState[i].vBorderColor = Vec4f(0.f, 0.f, 0.f, 0.f);
+        m_tCurrentState[i].vBorderColor = glm::vec4(0.f, 0.f, 0.f, 0.f);
         for (unsigned int j = 0; j < 3; j++)
             m_tCurrentState[i].eAddressingMode[j] = SAM_WRAP;
         m_tCurrentState[i].bSRGBEnabled = false;
@@ -23,7 +23,7 @@ SamplerState::~SamplerState()
 const bool SamplerState::SetAnisotropy(const unsigned int slot, const unsigned int anisotropy)
 {
     assert(slot < MAX_NUM_SAMPLERS);
-    m_tCurrentState[slot].nAnisotropy = Math::clamp(anisotropy, 1u, (unsigned int)MAX_ANISOTROPY);
+    m_tCurrentState[slot].nAnisotropy = std::clamp(anisotropy, 1u, (unsigned int)MAX_ANISOTROPY);
     return true;
 }
 
@@ -41,7 +41,7 @@ const bool SamplerState::SetFilter(const unsigned int slot, const SamplerFilter 
     return true;
 }
 
-const bool SamplerState::SetBorderColor(const unsigned int slot, const Vec4f& rgba)
+const bool SamplerState::SetBorderColor(const unsigned int slot, const glm::vec4& rgba)
 {
     assert(
         rgba[0] >= 0.f && rgba[0] <= 1.f &&
@@ -109,7 +109,7 @@ const SamplerFilter SamplerState::GetFilter(const unsigned int slot) const
     return m_tCurrentState[slot].eFilter;
 }
 
-const Vec4f& SamplerState::GetBorderColor(const unsigned int slot) const
+const glm::vec4& SamplerState::GetBorderColor(const unsigned int slot) const
 {
     assert(slot < MAX_NUM_SAMPLERS);
     return m_tCurrentState[slot].vBorderColor;
@@ -154,7 +154,7 @@ void SamplerState::Reset()
         SetAnisotropy(slot, 1u);
         SetMipLodBias(slot, 0.f);
         SetFilter(slot, SF_MIN_MAG_POINT_MIP_NONE);
-        SetBorderColor(slot, Vec4f(0.f, 0.f, 0.f, 0.f));
+        SetBorderColor(slot, glm::vec4(0.f, 0.f, 0.f, 0.f));
         for (unsigned int j = 0; j < 3; j++)
             SetAddressingMode(slot, SAM_WRAP);
         SetSRGBEnabled(slot, false);

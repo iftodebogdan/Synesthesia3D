@@ -15,7 +15,7 @@ TEST_F(StateTest, RenderStatesKeepTheirValues)
     states.SetColorBlendEnabled(true);
     states.SetColorSrcBlend(BLEND_SRCALPHA);
     states.SetColorDstBlend(BLEND_INVSRCALPHA);
-    states.SetColorBlendFactor(Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    states.SetColorBlendFactor(glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     states.SetAlphaTestEnabled(true);
     states.SetAlphaTestFunc(CMP_GREATER);
     states.SetAlphaTestRef(0.5f);
@@ -41,7 +41,7 @@ TEST_F(StateTest, RenderStatesKeepTheirValues)
     EXPECT_TRUE(states.GetColorBlendEnabled());
     EXPECT_EQ(states.GetColorSrcBlend(), BLEND_SRCALPHA);
     EXPECT_EQ(states.GetColorDstBlend(), BLEND_INVSRCALPHA);
-    EXPECT_EQ(states.GetColorBlendFactor(), Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    EXPECT_EQ(states.GetColorBlendFactor(), glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     EXPECT_TRUE(states.GetAlphaTestEnabled());
     EXPECT_EQ(states.GetAlphaTestFunc(), CMP_GREATER);
     EXPECT_EQ(states.GetAlphaTestRef(), 0.5f);
@@ -98,7 +98,7 @@ TEST_F(StateTest, SamplerSlotsAreIndependent)
     states.SetFilter(3, SF_MIN_MAG_LINEAR_MIP_LINEAR);
     states.SetAnisotropy(3, 4);
     states.SetMipLodBias(3, -1.5f);
-    states.SetBorderColor(3, Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    states.SetBorderColor(3, glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     states.SetAddressingModeU(3, SAM_CLAMP);
     states.SetAddressingModeV(3, SAM_MIRROR);
     states.SetAddressingModeW(3, SAM_BORDER);
@@ -107,7 +107,7 @@ TEST_F(StateTest, SamplerSlotsAreIndependent)
     EXPECT_EQ(states.GetFilter(3), SF_MIN_MAG_LINEAR_MIP_LINEAR);
     EXPECT_EQ(states.GetAnisotropy(3), 4u);
     EXPECT_EQ(states.GetMipLodBias(3), -1.5f);
-    EXPECT_EQ(states.GetBorderColor(3), Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    EXPECT_EQ(states.GetBorderColor(3), glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     EXPECT_EQ(states.GetAddressingModeU(3), SAM_CLAMP);
     EXPECT_EQ(states.GetAddressingModeV(3), SAM_MIRROR);
     EXPECT_EQ(states.GetAddressingModeW(3), SAM_BORDER);
@@ -138,7 +138,7 @@ TEST_F(StateTest, TextureKeepsItsSamplerState)
     texture.SetFilter(SF_MIN_MAG_LINEAR_MIP_POINT);
     texture.SetAnisotropy(8);
     texture.SetMipLodBias(0.5f);
-    texture.SetBorderColor(Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    texture.SetBorderColor(glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     texture.SetAddressingModeU(SAM_CLAMP);
     texture.SetAddressingModeV(SAM_MIRROR);
     texture.SetAddressingModeW(SAM_BORDER);
@@ -147,7 +147,7 @@ TEST_F(StateTest, TextureKeepsItsSamplerState)
     EXPECT_EQ(texture.GetFilter(), SF_MIN_MAG_LINEAR_MIP_POINT);
     EXPECT_EQ(texture.GetAnisotropy(), 8u);
     EXPECT_EQ(texture.GetMipLodBias(), 0.5f);
-    EXPECT_EQ(texture.GetBorderColor(), Vec4f(0.1f, 0.2f, 0.3f, 0.4f));
+    EXPECT_EQ(texture.GetBorderColor(), glm::vec4(0.1f, 0.2f, 0.3f, 0.4f));
     EXPECT_EQ(texture.GetAddressingModeU(), SAM_CLAMP);
     EXPECT_EQ(texture.GetAddressingModeV(), SAM_MIRROR);
     EXPECT_EQ(texture.GetAddressingModeW(), SAM_BORDER);

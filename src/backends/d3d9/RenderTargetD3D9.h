@@ -29,7 +29,7 @@ namespace Synesthesia3D
             const float widthRatio, const float heightRatio, bool hasMipmaps, bool hasDepthStencil, PixelFormat depthStencilFormat);
         ~RenderTargetD3D9();
 
-        void FillColorBuffers(const gmtl::Vec4f& color) override;
+        void FillColorBuffers(const glm::vec4& color) override;
         void RetrieveDirect3DSurfaces();
         void GenerateMips();
 

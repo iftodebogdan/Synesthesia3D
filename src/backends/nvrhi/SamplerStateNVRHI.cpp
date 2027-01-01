@@ -46,7 +46,7 @@ namespace
         }
 
         // Like on D3D9, anisotropic filtering overrides the min filter
-        desc.setMaxAnisotropy((float)Math::Max(state.nAnisotropy, 1u));
+        desc.setMaxAnisotropy((float)std::max(state.nAnisotropy, 1u));
         desc.setMipBias(state.fLodBias);
         desc.setBorderColor(nvrhi::Color(state.vBorderColor[0], state.vBorderColor[1], state.vBorderColor[2], state.vBorderColor[3]));
         desc.setAddressU(SamplerAddressingModeNVRHI(state.eAddressingMode[SamplerStateDesc::COORD_U]));

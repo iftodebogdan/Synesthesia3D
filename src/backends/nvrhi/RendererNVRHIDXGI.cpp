@@ -228,9 +228,9 @@ nvrhi::IFramebuffer* const RendererNVRHIDXGI::GetBackBufferFramebuffer(const boo
     return m_SwapChainFramebuffers[index * 2 + (srgb ? 1 : 0)];
 }
 
-const Vec2i RendererNVRHIDXGI::GetBackBufferSize() const
+const glm::ivec2 RendererNVRHIDXGI::GetBackBufferSize() const
 {
-    return Vec2i(m_SwapChainDesc.Width, m_SwapChainDesc.Height);
+    return glm::ivec2(m_SwapChainDesc.Width, m_SwapChainDesc.Height);
 }
 
 nvrhi::RefCountPtr<IDXGIOutput> RendererNVRHIDXGI::GetPrimaryOutput() const
@@ -283,7 +283,7 @@ const bool RendererNVRHIDXGI::CanEnterFullscreen() const
     return m_hWnd && GetForegroundWindow() == m_hWnd && !IsIconic(m_hWnd);
 }
 
-const bool RendererNVRHIDXGI::ApplyDisplayMode(const Vec2i size, const bool fullscreen, const unsigned int refreshRate)
+const bool RendererNVRHIDXGI::ApplyDisplayMode(const glm::ivec2 size, const bool fullscreen, const unsigned int refreshRate)
 {
     // ResizeBuffers() requires all references to the back buffers to be released
     ReleaseRenderTargets();

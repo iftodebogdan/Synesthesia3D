@@ -292,7 +292,7 @@ void RendererNVRHI::WriteConstantBuffer(nvrhi::ICommandList* const commandList, 
         const unsigned int requiredVersions = (++cb.nWritesThisFrame) * (framesInFlight + 1);
         if (requiredVersions > cb.nMaxVersions)
         {
-            cb.nMaxVersions = Math::Max(requiredVersions, cb.nMaxVersions * 2);
+            cb.nMaxVersions = std::max(requiredVersions, cb.nMaxVersions * 2);
             ShaderProgramNVRHI::CreateConstantBufferObject(cb);
         }
     }
@@ -439,16 +439,16 @@ void RendererNVRHI::ExecuteCommands(const std::function<void(nvrhi::ICommandList
         RunGarbageCollection();
 }
 
-const bool RendererNVRHI::SetDisplayResolution(const Vec2i size, const Vec2i offset, const bool fullscreen, const unsigned int refreshRate, const bool vsync)
+const bool RendererNVRHI::SetDisplayResolution(const glm::ivec2 size, const glm::ivec2 offset, const bool fullscreen, const unsigned int refreshRate, const bool vsync)
 {
     m_bVSync = vsync;
 
     // NB: the window offset is not supported, since flip model swap chains always present to the whole window
-    m_vBackBufferOffset = fullscreen ? Vec2i(0, 0) : offset;
+    m_vBackBufferOffset = fullscreen ? glm::ivec2(0, 0) : offset;
 
     // Like D3D9, fullscreen modes are validated against the supported display modes (see DeviceCaps::arrSupportedScreenFormats),
     // while the refresh rate is irrelevant in windowed mode
-    Vec2i validSize = size;
+    glm::ivec2 validSize = size;
     unsigned int validRefreshRate = fullscreen ? refreshRate : 0;
     if (fullscreen)
         ValidateDisplayResolution(validSize, validRefreshRate);
@@ -473,7 +473,7 @@ const bool RendererNVRHI::SetDisplayResolution(const Vec2i size, const Vec2i off
     if (GetDeviceState() == DS_PRESENTING)
         SwapBuffers();
 
-    const Vec2i previousSize = GetBackBufferSize();
+    const glm::ivec2 previousSize = GetBackBufferSize();
 
     const bool success = ApplyDisplayMode(validSize, fullscreen, validRefreshRate);
 
@@ -506,7 +506,7 @@ void RendererNVRHI::RebindDynamicRenderTargets()
     // Framebuffers are recreated on demand (see RenderTargetNVRHI::GetFramebuffer())
 }
 
-const Vec2i RendererNVRHI::GetDisplayResolution() const
+const glm::ivec2 RendererNVRHI::GetDisplayResolution() const
 {
     return GetBackBufferSize();
 }
@@ -533,7 +533,7 @@ const bool RendererNVRHI::IsFullscreen() const
     return m_bFullscreen;
 }
 
-void RendererNVRHI::SetViewport(const Vec2i size, const Vec2i offset)
+void RendererNVRHI::SetViewport(const glm::ivec2 size, const glm::ivec2 offset)
 {
     m_tViewport = nvrhi::Viewport(
         (float)offset[0], (float)(offset[0] + size[0]),
@@ -544,11 +544,11 @@ void RendererNVRHI::SetViewport(const Vec2i size, const Vec2i offset)
 void RendererNVRHI::OnRenderTargetChanged()
 {
     // Like D3D9, setting a render target resets the viewport to the size of the render target
-    const Vec2i size = GetActiveRenderTargetSize();
+    const glm::ivec2 size = GetActiveRenderTargetSize();
     m_tViewport = nvrhi::Viewport((float)size[0], (float)size[1]);
 }
 
-const Vec2i RendererNVRHI::GetActiveRenderTargetSize() const
+const glm::ivec2 RendererNVRHI::GetActiveRenderTargetSize() const
 {
     const RenderTarget* const rt = RenderTarget::GetActiveRenderTarget();
     return rt ? rt->GetSize() : GetBackBufferSize();
@@ -814,7 +814,7 @@ void RendererNVRHI::PurgeCaches()
     }
 }
 
-void RendererNVRHI::Clear(const Vec4f rgba, const float z, const unsigned int stencil)
+void RendererNVRHI::Clear(const glm::vec4 rgba, const float z, const unsigned int stencil)
 {
     assert(IsRecordingFrame());
     if (!IsRecordingFrame())

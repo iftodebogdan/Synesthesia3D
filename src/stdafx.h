@@ -18,5 +18,8 @@
 #include <assert.h>
 #include <malloc.h>
 
-#include <gmtl/gmtl.h>
-using namespace gmtl;
+#include <algorithm>
+
+#include <glm/glm.hpp>
+#include <glm/gtc/packing.hpp>
+#include <glm/gtc/type_ptr.hpp>

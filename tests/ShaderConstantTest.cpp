@@ -15,7 +15,7 @@ protected:
         return CompilePixelShader(source + "    return 0;\n}\n");
     }
 
-    void ExpectColumns(const Shader& shader, const std::vector<Vec4f>& expected)
+    void ExpectColumns(const Shader& shader, const std::vector<glm::vec4>& expected)
     {
         const Image image = Render(shader, PF_A32B32G32R32F);
         for (unsigned int i = 0; i < expected.size(); i++)
@@ -29,15 +29,15 @@ TEST_P(ShaderConstantTest, Floats)
     const Shader shader = CompileColumns("float A; float2 B; float3 C; float4 D;",
         { "float4(A, 0, 0, 0)", "float4(B, 0, 0)", "float4(C, 0)", "D" });
     shader.pInput->SetFloat(shader["A"], 1.5f);
-    shader.pInput->SetFloat2(shader["B"], Vec2f(2.f, 3.f));
-    shader.pInput->SetFloat3(shader["C"], Vec3f(4.f, 5.f, 6.f));
-    shader.pInput->SetFloat4(shader["D"], Vec4f(7.f, 8.f, 9.f, -10.f));
-    ExpectColumns(shader, { Vec4f(1.5f, 0.f, 0.f, 0.f), Vec4f(2.f, 3.f, 0.f, 0.f), Vec4f(4.f, 5.f, 6.f, 0.f), Vec4f(7.f, 8.f, 9.f, -10.f) });
+    shader.pInput->SetFloat2(shader["B"], glm::vec2(2.f, 3.f));
+    shader.pInput->SetFloat3(shader["C"], glm::vec3(4.f, 5.f, 6.f));
+    shader.pInput->SetFloat4(shader["D"], glm::vec4(7.f, 8.f, 9.f, -10.f));
+    ExpectColumns(shader, { glm::vec4(1.5f, 0.f, 0.f, 0.f), glm::vec4(2.f, 3.f, 0.f, 0.f), glm::vec4(4.f, 5.f, 6.f, 0.f), glm::vec4(7.f, 8.f, 9.f, -10.f) });
 
     EXPECT_EQ(shader.pInput->GetFloat(shader["A"]), 1.5f);
-    EXPECT_EQ(shader.pInput->GetFloat2(shader["B"]), Vec2f(2.f, 3.f));
-    EXPECT_EQ(shader.pInput->GetFloat3(shader["C"]), Vec3f(4.f, 5.f, 6.f));
-    EXPECT_EQ(shader.pInput->GetFloat4(shader["D"]), Vec4f(7.f, 8.f, 9.f, -10.f));
+    EXPECT_EQ(shader.pInput->GetFloat2(shader["B"]), glm::vec2(2.f, 3.f));
+    EXPECT_EQ(shader.pInput->GetFloat3(shader["C"]), glm::vec3(4.f, 5.f, 6.f));
+    EXPECT_EQ(shader.pInput->GetFloat4(shader["D"]), glm::vec4(7.f, 8.f, 9.f, -10.f));
 }
 
 TEST_P(ShaderConstantTest, FloatArrays)
@@ -46,14 +46,14 @@ TEST_P(ShaderConstantTest, FloatArrays)
         { "float4(A[0], A[1], A[2], 0)", "float4(B[0], B[1])", "float4(C[0], 0)", "float4(C[1], 0)", "D[0]", "D[1]" });
 
     const float a[] = { 1.f, 2.f, 3.f };
-    const Vec2f b[] = { Vec2f(4.f, 5.f), Vec2f(6.f, 7.f) };
-    const Vec3f c[] = { Vec3f(8.f, 9.f, 10.f), Vec3f(11.f, 12.f, 13.f) };
-    const Vec4f d[] = { Vec4f(14.f, 15.f, 16.f, 17.f), Vec4f(18.f, 19.f, 20.f, 21.f) };
+    const glm::vec2 b[] = { glm::vec2(4.f, 5.f), glm::vec2(6.f, 7.f) };
+    const glm::vec3 c[] = { glm::vec3(8.f, 9.f, 10.f), glm::vec3(11.f, 12.f, 13.f) };
+    const glm::vec4 d[] = { glm::vec4(14.f, 15.f, 16.f, 17.f), glm::vec4(18.f, 19.f, 20.f, 21.f) };
     shader.pInput->SetFloatArray(shader["A"], a);
     shader.pInput->SetFloatArray(shader["B"], b);
     shader.pInput->SetFloatArray(shader["C"], c);
     shader.pInput->SetFloatArray(shader["D"], d);
-    ExpectColumns(shader, { Vec4f(1.f, 2.f, 3.f, 0.f), Vec4f(4.f, 5.f, 6.f, 7.f), Vec4f(8.f, 9.f, 10.f, 0.f), Vec4f(11.f, 12.f, 13.f, 0.f), d[0], d[1] });
+    ExpectColumns(shader, { glm::vec4(1.f, 2.f, 3.f, 0.f), glm::vec4(4.f, 5.f, 6.f, 7.f), glm::vec4(8.f, 9.f, 10.f, 0.f), glm::vec4(11.f, 12.f, 13.f, 0.f), d[0], d[1] });
 
     EXPECT_EQ(shader.pInput->GetFloat(shader["A"], 2), a[2]);
     EXPECT_EQ(shader.pInput->GetFloat2(shader["B"], 1), b[1]);
@@ -66,20 +66,20 @@ TEST_P(ShaderConstantTest, Ints)
     const Shader shader = CompileColumns("int A; int2 B; int3 C; int4 D; int E[2]; int4 F[2];",
         { "float4(A, 0, 0, 0)", "float4(B, 0, 0)", "float4(C, 0)", "D", "float4(E[0], E[1], 0, 0)", "F[0]", "F[1]" });
     const int e[] = { 11, 12 };
-    const Vec4i f[] = { Vec4i(13, 14, 15, 16), Vec4i(17, 18, 19, 20) };
+    const glm::ivec4 f[] = { glm::ivec4(13, 14, 15, 16), glm::ivec4(17, 18, 19, 20) };
     shader.pInput->SetInt(shader["A"], -1);
-    shader.pInput->SetInt2(shader["B"], Vec2i(2, 3));
-    shader.pInput->SetInt3(shader["C"], Vec3i(4, 5, 6));
-    shader.pInput->SetInt4(shader["D"], Vec4i(7, 8, 9, 10));
+    shader.pInput->SetInt2(shader["B"], glm::ivec2(2, 3));
+    shader.pInput->SetInt3(shader["C"], glm::ivec3(4, 5, 6));
+    shader.pInput->SetInt4(shader["D"], glm::ivec4(7, 8, 9, 10));
     shader.pInput->SetIntArray(shader["E"], e);
     shader.pInput->SetIntArray(shader["F"], f);
-    ExpectColumns(shader, { Vec4f(-1.f, 0.f, 0.f, 0.f), Vec4f(2.f, 3.f, 0.f, 0.f), Vec4f(4.f, 5.f, 6.f, 0.f), Vec4f(7.f, 8.f, 9.f, 10.f),
-        Vec4f(11.f, 12.f, 0.f, 0.f), Vec4f(13.f, 14.f, 15.f, 16.f), Vec4f(17.f, 18.f, 19.f, 20.f) });
+    ExpectColumns(shader, { glm::vec4(-1.f, 0.f, 0.f, 0.f), glm::vec4(2.f, 3.f, 0.f, 0.f), glm::vec4(4.f, 5.f, 6.f, 0.f), glm::vec4(7.f, 8.f, 9.f, 10.f),
+        glm::vec4(11.f, 12.f, 0.f, 0.f), glm::vec4(13.f, 14.f, 15.f, 16.f), glm::vec4(17.f, 18.f, 19.f, 20.f) });
 
     EXPECT_EQ(shader.pInput->GetInt(shader["A"]), -1);
-    EXPECT_EQ(shader.pInput->GetInt2(shader["B"]), Vec2i(2, 3));
-    EXPECT_EQ(shader.pInput->GetInt3(shader["C"]), Vec3i(4, 5, 6));
-    EXPECT_EQ(shader.pInput->GetInt4(shader["D"]), Vec4i(7, 8, 9, 10));
+    EXPECT_EQ(shader.pInput->GetInt2(shader["B"]), glm::ivec2(2, 3));
+    EXPECT_EQ(shader.pInput->GetInt3(shader["C"]), glm::ivec3(4, 5, 6));
+    EXPECT_EQ(shader.pInput->GetInt4(shader["D"]), glm::ivec4(7, 8, 9, 10));
     EXPECT_EQ(shader.pInput->GetInt(shader["E"], 1), 12);
     EXPECT_EQ(shader.pInput->GetInt4(shader["F"], 1), f[1]);
 }
@@ -91,13 +91,13 @@ TEST_P(ShaderConstantTest, Bools)
     const bool d[] = { true, false, true };
     shader.pInput->SetBool(shader["A"], true);
     shader.pInput->SetBool(shader["B"], false);
-    shader.pInput->SetBool4(shader["C"], Vec<bool, 4>(false, true, true, false));
+    shader.pInput->SetBool4(shader["C"], glm::bvec4(false, true, true, false));
     shader.pInput->SetBoolArray(shader["D"], d);
-    ExpectColumns(shader, { Vec4f(1.f, 0.f, 0.f, 0.f), Vec4f(0.f, 1.f, 1.f, 0.f), Vec4f(1.f, 0.f, 1.f, 0.f) });
+    ExpectColumns(shader, { glm::vec4(1.f, 0.f, 0.f, 0.f), glm::vec4(0.f, 1.f, 1.f, 0.f), glm::vec4(1.f, 0.f, 1.f, 0.f) });
 
     EXPECT_TRUE(shader.pInput->GetBool(shader["A"]));
     EXPECT_FALSE(shader.pInput->GetBool(shader["B"]));
-    EXPECT_EQ(shader.pInput->GetBool4(shader["C"]), (Vec<bool, 4>(false, true, true, false)));
+    EXPECT_EQ(shader.pInput->GetBool4(shader["C"]), (glm::bvec4(false, true, true, false)));
     EXPECT_FALSE(shader.pInput->GetBool(shader["D"], 1));
     EXPECT_TRUE(shader.pInput->GetBool(shader["D"], 2));
 }
@@ -106,22 +106,22 @@ TEST_P(ShaderConstantTest, Matrices)
 {
     const Shader shader = CompileColumns("float4x4 A; float3x3 B; float4x4 C[2];",
         { "mul(A, float4(1, 0, 0, 0))", "mul(A, float4(0, 0, 0, 1))", "float4(mul(B, float3(0, 0, 1)), 0)", "mul(C[0], float4(0, 1, 0, 0))", "mul(C[1], float4(0, 0, 1, 0))" });
-    Matrix44f a, c[2];
-    Matrix33f b;
+    glm::mat4 a, c[2];
+    glm::mat3 b;
     for (unsigned int row = 0; row < 4; row++)
         for (unsigned int column = 0; column < 4; column++)
         {
-            a[row][column] = (float)(10 * row + column);
-            c[0][row][column] = 100.f + a[row][column];
-            c[1][row][column] = 200.f + a[row][column];
+            a[column][row] = (float)(10 * row + column);
+            c[0][column][row] = 100.f + a[column][row];
+            c[1][column][row] = 200.f + a[column][row];
             if (row < 3 && column < 3)
-                b[row][column] = 300.f + a[row][column];
+                b[column][row] = 300.f + a[column][row];
         }
     shader.pInput->SetMatrix4x4(shader["A"], a);
     shader.pInput->SetMatrix3x3(shader["B"], b);
     shader.pInput->SetMatrixArray(shader["C"], c);
-    ExpectColumns(shader, { Vec4f(0.f, 10.f, 20.f, 30.f), Vec4f(3.f, 13.f, 23.f, 33.f), Vec4f(302.f, 312.f, 322.f, 0.f),
-        Vec4f(101.f, 111.f, 121.f, 131.f), Vec4f(202.f, 212.f, 222.f, 232.f) });
+    ExpectColumns(shader, { glm::vec4(0.f, 10.f, 20.f, 30.f), glm::vec4(3.f, 13.f, 23.f, 33.f), glm::vec4(302.f, 312.f, 322.f, 0.f),
+        glm::vec4(101.f, 111.f, 121.f, 131.f), glm::vec4(202.f, 212.f, 222.f, 232.f) });
 
     EXPECT_EQ(shader.pInput->GetMatrix4x4(shader["A"]), a);
     EXPECT_EQ(shader.pInput->GetMatrix3x3(shader["B"]), b);
@@ -133,8 +133,8 @@ TEST_P(ShaderConstantTest, Structs)
     // Every member has a register of its own
     struct Light
     {
-        Vec4f vPosition;
-        Vec3f vColor;
+        glm::vec4 vPosition;
+        glm::vec3 vColor;
         float fPadding0;
         float fRadius;
         float arrPadding1[3];
@@ -143,17 +143,17 @@ TEST_P(ShaderConstantTest, Structs)
         { "A.Position", "float4(A.Color, A.Radius)", "B[0].Position", "float4(B[0].Color, B[0].Radius)", "B[1].Position", "float4(B[1].Color, B[1].Radius)" });
     const Light lights[] =
     {
-        { Vec4f(1.f, 2.f, 3.f, 4.f), Vec3f(5.f, 6.f, 7.f), 0.f, 8.f, {} },
-        { Vec4f(9.f, 10.f, 11.f, 12.f), Vec3f(13.f, 14.f, 15.f), 0.f, 16.f, {} },
-        { Vec4f(17.f, 18.f, 19.f, 20.f), Vec3f(21.f, 22.f, 23.f), 0.f, 24.f, {} }
+        { glm::vec4(1.f, 2.f, 3.f, 4.f), glm::vec3(5.f, 6.f, 7.f), 0.f, 8.f, {} },
+        { glm::vec4(9.f, 10.f, 11.f, 12.f), glm::vec3(13.f, 14.f, 15.f), 0.f, 16.f, {} },
+        { glm::vec4(17.f, 18.f, 19.f, 20.f), glm::vec3(21.f, 22.f, 23.f), 0.f, 24.f, {} }
     };
     shader.pInput->SetStruct(shader["A"], lights[0]);
     shader.pInput->SetStructArray(shader["B"], lights + 1);
-    std::vector<Vec4f> expected;
+    std::vector<glm::vec4> expected;
     for (const Light& light : lights)
     {
         expected.push_back(light.vPosition);
-        expected.push_back(Vec4f(light.vColor[0], light.vColor[1], light.vColor[2], light.fRadius));
+        expected.push_back(glm::vec4(light.vColor[0], light.vColor[1], light.vColor[2], light.fRadius));
     }
     ExpectColumns(shader, expected);
 }
@@ -169,42 +169,42 @@ TEST_P(ShaderConstantTest, VertexShaderHasItsOwn)
         }
     )");
     const Shader pixelShader = CompileColor();
-    vertexShader.pInput->SetFloat4(vertexShader["Offset"], Vec4f(1.f, 0.f, 0.f, 0.f)); // half of the width
-    pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
-    VertexBuffer& vertices = CreateRect({ 0, 0, 8, 16 }, Vec2i(16, 16));
+    vertexShader.pInput->SetFloat4(vertexShader["Offset"], glm::vec4(1.f, 0.f, 0.f, 0.f)); // half of the width
+    pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(0.2f, 0.4f, 0.6f, 0.8f));
+    VertexBuffer& vertices = CreateRect({ 0, 0, 8, 16 }, glm::ivec2(16, 16));
     const Image image = DrawInto(CreateTarget(), [&]() { Draw(vertexShader, pixelShader, vertices); });
-    EXPECT_PIXEL(image, 7, 0, Vec4f(0.f, 0.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 8, 0, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+    EXPECT_PIXEL(image, 7, 0, glm::vec4(0.f, 0.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 8, 0, glm::vec4(0.2f, 0.4f, 0.6f, 0.8f));
 }
 
 TEST_P(ShaderConstantTest, SmallBoolVectors)
 {
     const Shader shader = CompileColumns("bool2 A; bool3 B;",
         { "float4(A.x ? 1 : 0, A.y ? 1 : 0, 0, 0)", "float4(B.x ? 1 : 0, B.y ? 1 : 0, B.z ? 1 : 0, 0)" });
-    shader.pInput->SetBool2(shader["A"], Vec<bool, 2>(false, true));
-    shader.pInput->SetBool3(shader["B"], Vec<bool, 3>(true, false, true));
-    ExpectColumns(shader, { Vec4f(0.f, 1.f, 0.f, 0.f), Vec4f(1.f, 0.f, 1.f, 0.f) });
+    shader.pInput->SetBool2(shader["A"], glm::bvec2(false, true));
+    shader.pInput->SetBool3(shader["B"], glm::bvec3(true, false, true));
+    ExpectColumns(shader, { glm::vec4(0.f, 1.f, 0.f, 0.f), glm::vec4(1.f, 0.f, 1.f, 0.f) });
 
-    EXPECT_EQ(shader.pInput->GetBool2(shader["A"]), (Vec<bool, 2>(false, true)));
-    EXPECT_EQ(shader.pInput->GetBool3(shader["B"]), (Vec<bool, 3>(true, false, true)));
+    EXPECT_EQ(shader.pInput->GetBool2(shader["A"]), (glm::bvec2(false, true)));
+    EXPECT_EQ(shader.pInput->GetBool3(shader["B"]), (glm::bvec3(true, false, true)));
 }
 
 TEST_P(ShaderConstantTest, MatricesThatAreNotSquare)
 {
     const Shader shader = CompileColumns("float4x3 A; float4x2 B;",
         { "mul(A, float3(1, 0, 0))", "mul(A, float3(0, 0, 1))", "mul(B, float2(0, 1))" });
-    Matrix<float, 4, 3> a;
-    Matrix<float, 4, 2> b;
+    glm::mat3x4 a; // GLM names the columns first
+    glm::mat2x4 b;
     for (unsigned int row = 0; row < 4; row++)
     {
         for (unsigned int column = 0; column < 3; column++)
-            a[row][column] = (float)(10 * row + column);
+            a[column][row] = (float)(10 * row + column);
         for (unsigned int column = 0; column < 2; column++)
-            b[row][column] = 100.f + (float)(10 * row + column);
+            b[column][row] = 100.f + (float)(10 * row + column);
     }
     shader.pInput->SetMatrix(shader["A"], a);
     shader.pInput->SetMatrix(shader["B"], b);
-    ExpectColumns(shader, { Vec4f(0.f, 10.f, 20.f, 30.f), Vec4f(2.f, 12.f, 22.f, 32.f), Vec4f(101.f, 111.f, 121.f, 131.f) });
+    ExpectColumns(shader, { glm::vec4(0.f, 10.f, 20.f, 30.f), glm::vec4(2.f, 12.f, 22.f, 32.f), glm::vec4(101.f, 111.f, 121.f, 131.f) });
     EXPECT_EQ((shader.pInput->GetMatrix<float, 4, 3>(shader["A"])), a);
 }
 
@@ -224,16 +224,16 @@ TEST_P(ShaderConstantTest, ReadsOnlyTheCallersData)
     {
         return (const float*)memcpy(pages + info.dwPageSize - sizeof(values), &values, sizeof(values));
     };
-    Matrix33f c;
-    c[1][2] = 5.f;
+    glm::mat3 c;
+    c[2][1] = 5.f;
     const float a[] = { 1.f, 2.f, 3.f };
     const float b[] = { 1.f, 2.f, 3.f, 10.f, 20.f, 30.f };
     shader.pInput->SetFloatArray(shader["A"], atEnd(a));
     shader.pInput->SetFloatArray(shader["B"], atEnd(b));
-    shader.pInput->SetMatrixArray(shader["C"], (const Matrix33f*)atEnd(c));
-    ExpectColumns(shader, { Vec4f(1.f, 2.f, 3.f, 0.f), Vec4f(11.f, 22.f, 33.f, 0.f), Vec4f(1.f, 6.f, 1.f, 0.f) });
+    shader.pInput->SetMatrixArray(shader["C"], (const glm::mat3*)atEnd(c));
+    ExpectColumns(shader, { glm::vec4(1.f, 2.f, 3.f, 0.f), glm::vec4(11.f, 22.f, 33.f, 0.f), glm::vec4(1.f, 6.f, 1.f, 0.f) });
 
-    const Matrix33f* const result = new (pages + info.dwPageSize - sizeof(Matrix33f)) Matrix33f(shader.pInput->GetMatrix3x3(shader["C"]));
+    const glm::mat3* const result = new (pages + info.dwPageSize - sizeof(glm::mat3)) glm::mat3(shader.pInput->GetMatrix3x3(shader["C"]));
     EXPECT_EQ(*result, c);
     VirtualFree(pages, 0, MEM_RELEASE);
 }
@@ -243,16 +243,16 @@ TEST_P(ShaderConstantTest, PartlyUsedOnes)
     // Direct3D 9 only has registers for what the shader uses
     const Shader shader = CompileColumns("float4x4 A; float4 B; float C[4]; float4 D;",
         { "mul(A, float4(1, 0, 0, 0))", "B", "float4(C[0], 0, 0, 0)", "D" });
-    Matrix44f a;
+    glm::mat4 a;
     for (unsigned int row = 0; row < 4; row++)
         for (unsigned int column = 0; column < 4; column++)
-            a[row][column] = (float)(10 * row + column);
+            a[column][row] = (float)(10 * row + column);
     const float c[] = { 1.f, 2.f, 3.f, 4.f };
-    shader.pInput->SetFloat4(shader["B"], Vec4f(5.f, 6.f, 7.f, 8.f));
-    shader.pInput->SetFloat4(shader["D"], Vec4f(9.f, 10.f, 11.f, 12.f));
+    shader.pInput->SetFloat4(shader["B"], glm::vec4(5.f, 6.f, 7.f, 8.f));
+    shader.pInput->SetFloat4(shader["D"], glm::vec4(9.f, 10.f, 11.f, 12.f));
     shader.pInput->SetMatrix4x4(shader["A"], a);
     shader.pInput->SetFloatArray(shader["C"], c);
-    ExpectColumns(shader, { Vec4f(0.f, 10.f, 20.f, 30.f), Vec4f(5.f, 6.f, 7.f, 8.f), Vec4f(1.f, 0.f, 0.f, 0.f), Vec4f(9.f, 10.f, 11.f, 12.f) });
+    ExpectColumns(shader, { glm::vec4(0.f, 10.f, 20.f, 30.f), glm::vec4(5.f, 6.f, 7.f, 8.f), glm::vec4(1.f, 0.f, 0.f, 0.f), glm::vec4(9.f, 10.f, 11.f, 12.f) });
 }
 
 TEST_P(ShaderConstantTest, FlowControl)
@@ -282,11 +282,11 @@ TEST_P(ShaderConstantTest, FlowControl)
     shader.pInput->SetInt(shader["Count"], 100000);
     EXPECT_EQ(shader.pInput->GetInt(shader["Count"]), 100000);
 
-    const Vec<bool, 2> flags[] = { Vec<bool, 2>(false, true), Vec<bool, 2>(true, false) };
+    const glm::bvec2 flags[] = { glm::bvec2(false, true), glm::bvec2(true, false) };
     shader.pInput->SetInt(shader["Count"], 3);
     shader.pInput->SetBoolArray(shader["Flags"], flags);
-    shader.pInput->SetFloat4(shader["Step"], Vec4f(1.f, 2.f, 0.f, 4.f));
-    EXPECT_PIXEL_NEAR(Render(shader, PF_A32B32G32R32F), 8, 8, Vec4f(3.f, 6.f, 4.f, 12.f), 0.0001f);
+    shader.pInput->SetFloat4(shader["Step"], glm::vec4(1.f, 2.f, 0.f, 4.f));
+    EXPECT_PIXEL_NEAR(Render(shader, PF_A32B32G32R32F), 8, 8, glm::vec4(3.f, 6.f, 4.f, 12.f), 0.0001f);
     EXPECT_EQ(shader.pInput->GetInt(shader["Count"]), 3);
     EXPECT_EQ(shader.pInput->GetBool2(shader["Flags"], 0), flags[0]);
     EXPECT_EQ(shader.pInput->GetBool2(shader["Flags"], 1), flags[1]);

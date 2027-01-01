@@ -175,7 +175,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromR5G6B5(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromR5G6B5(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A1R5G5B5 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -187,7 +187,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA1R5G5B5(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA1R5G5B5(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A4R4G4B4 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -199,7 +199,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA4R4G4B4(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA4R4G4B4(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -211,7 +211,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a L8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -223,7 +223,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromL8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromL8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A8L8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -235,7 +235,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA8L8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA8L8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a R8G8B8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -247,7 +247,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromR8G8B8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromR8G8B8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a X8R8G8B8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -259,7 +259,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromX8R8G8B8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromX8R8G8B8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A8R8G8B8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -271,7 +271,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA8R8G8B8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA8R8G8B8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A8B8G8R8 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -283,7 +283,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA8B8G8R8(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA8B8G8R8(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a L16 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -295,7 +295,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromL16(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromL16(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a G16R16 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -307,7 +307,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromG16R16(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromG16R16(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A16B16G16R16 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -319,7 +319,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA16B16G16R16(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA16B16G16R16(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a R16F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -330,7 +330,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromR16F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromR16F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a G16R16F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -341,7 +341,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromG16R16F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromG16R16F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A16B16G16R16F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -352,7 +352,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA16B16G16R16F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA16B16G16R16F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a R32F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -363,7 +363,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromR32F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromR32F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a G32R32F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -374,7 +374,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromG32R32F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromG32R32F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a A32B32G32R32F texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -385,7 +385,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromA32B32G32R32F(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromA32B32G32R32F(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a DXT1 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -397,7 +397,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromDXT1(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromDXT1(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a DXT3 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -409,7 +409,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromDXT3(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromDXT3(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Decodes a DXT5 texture buffer to an array of floating-point red, green, blue and alpha values (in this order).
@@ -421,7 +421,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertFromDXT5(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertFromDXT5(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
 
 
@@ -435,7 +435,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToR5G6B5(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToR5G6B5(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A1R5G5B5 texture buffer.
@@ -447,7 +447,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA1R5G5B5(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA1R5G5B5(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A4R4G4B4 texture buffer.
@@ -459,7 +459,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA4R4G4B4(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA4R4G4B4(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A8 texture buffer.
@@ -471,7 +471,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a L8 texture buffer.
@@ -483,7 +483,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToL8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToL8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A8L8 texture buffer.
@@ -495,7 +495,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA8L8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA8L8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a R8G8B8 texture buffer.
@@ -507,7 +507,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToR8G8B8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToR8G8B8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a X8R8G8B8 texture buffer.
@@ -519,7 +519,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToX8R8G8B8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToX8R8G8B8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A8R8G8B8 texture buffer.
@@ -531,7 +531,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA8R8G8B8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA8R8G8B8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A8B8G8R8 texture buffer.
@@ -543,7 +543,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA8B8G8R8(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA8B8G8R8(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a L16 texture buffer.
@@ -555,7 +555,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToL16(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToL16(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a G16R16 texture buffer.
@@ -567,7 +567,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToG16R16(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToG16R16(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A16B16G16R16 texture buffer.
@@ -579,7 +579,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA16B16G16R16(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA16B16G16R16(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a R16F texture buffer.
@@ -590,7 +590,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToR16F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToR16F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a G16R16F texture buffer.
@@ -601,7 +601,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToG16R16F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToG16R16F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A16B16G16R16F texture buffer.
@@ -612,7 +612,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA16B16G16R16F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA16B16G16R16F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a R32F texture buffer.
@@ -623,7 +623,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToR32F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToR32F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a G32R32F texture buffer.
@@ -634,7 +634,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToG32R32F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToG32R32F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a A32B32G32R32F texture buffer.
@@ -645,7 +645,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToA32B32G32R32F(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToA32B32G32R32F(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a DXT1 texture buffer.
@@ -657,7 +657,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToDXT1(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToDXT1(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a DXT3 texture buffer.
@@ -669,7 +669,7 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToDXT3(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToDXT3(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Encodes an array of floating-point red, green, blue and alpha values (in this order) into a DXT5 texture buffer.
@@ -681,18 +681,18 @@ namespace Synesthesia3D
          * @param[in]   height      Texture height.
          * @param[in]   depth       Texture depth.
          */
-        static  void        ConvertToDXT5(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
+        static  void        ConvertToDXT5(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth = 1);
 
         /**
          * @brief   Allows convenient usage of "convert from" functions.
          */
-        typedef void(*ConvertFromFunc)(const s3dByte* const inData, gmtl::Vec4f* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth);
+        typedef void(*ConvertFromFunc)(const s3dByte* const inData, glm::vec4* const outRGBA, const unsigned int width, const unsigned int height, const unsigned int depth);
         static  ConvertFromFunc ConvertFrom[PF_MAX]; /**< @brief "Convert from" function look up table, for convenience. */
         
         /**
          * @brief   Allows convenient usage of "convert to" functions.
          */
-        typedef void(*ConvertToFunc)(const gmtl::Vec4f* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth);
+        typedef void(*ConvertToFunc)(const glm::vec4* const inRGBA, s3dByte* const outData, const unsigned int width, const unsigned int height, const unsigned int depth);
         static  ConvertToFunc ConvertTo[PF_MAX]; /**< @brief "Convert to" function look up table, for convenience. */
     };
 }

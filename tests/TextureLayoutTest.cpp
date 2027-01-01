@@ -91,7 +91,7 @@ TEST_F(TextureLayoutTest, GeneratesMips)
 
 TEST_F(TextureLayoutTest, GeneratesMipsOfNarrowTextures)
 {
-    for (const auto& size : { Vec3i(8, 1, 1), Vec3i(1, 8, 1), Vec3i(1, 1, 8) })
+    for (const auto& size : { glm::ivec3(8, 1, 1), glm::ivec3(1, 8, 1), glm::ivec3(1, 1, 8) })
     {
         SCOPED_TRACE(size[0] > 1 ? "wide" : size[1] > 1 ? "high" : "deep");
         Texture& texture = Create(PF_A16B16G16R16F, size[2] > 1 ? TT_3D : TT_2D, size[0], size[1], size[2]);
@@ -110,10 +110,10 @@ TEST_F(TextureLayoutTest, GeneratesCompressedMips)
 {
     // The left half is white, the right half black
     Texture& texture = Create(PF_DXT1, TT_2D, 8, 8);
-    std::vector<Vec4f> pixels(8 * 8, Vec4f(0.f, 0.f, 0.f, 1.f));
+    std::vector<glm::vec4> pixels(8 * 8, glm::vec4(0.f, 0.f, 0.f, 1.f));
     for (unsigned int i = 0; i < pixels.size(); i++)
         if (i % 8 < 4)
-            pixels[i] = Vec4f(1.f, 1.f, 1.f, 1.f);
+            pixels[i] = glm::vec4(1.f, 1.f, 1.f, 1.f);
     ColorUtility::ConvertTo[PF_DXT1](pixels.data(), texture.GetMipData(0), 8, 8, 1);
 
     ASSERT_TRUE(texture.GenerateMips());
@@ -121,7 +121,7 @@ TEST_F(TextureLayoutTest, GeneratesCompressedMips)
     {
         SCOPED_TRACE(mip);
         const unsigned int size = texture.GetWidth(mip);
-        Vec4f result[4 * 4];
+        glm::vec4 result[4 * 4];
         ColorUtility::ConvertFrom[PF_DXT1](texture.GetMipData(mip), result, 4, 4, 1);
         for (unsigned int y = 0; y < size; y++)
             for (unsigned int x = 0; x < size; x++)

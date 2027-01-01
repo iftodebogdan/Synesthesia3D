@@ -93,7 +93,7 @@ protected:
         for (unsigned int i = 0; i < 3; i++)
         {
             indices->SetIndex(i, 2 - i);
-            vertices->Position<Vec3f>(i) = Vec3f((float)i, 5.f, -1.f);
+            vertices->Position<glm::vec3>(i) = glm::vec3((float)i, 5.f, -1.f);
         }
 
         writeName("model");
@@ -155,7 +155,7 @@ TEST_F(FileTest, LoadsModel)
     EXPECT_EQ(model->arrMesh[0]->pVertexFormat->GetStride(), 12u);
     EXPECT_EQ(model->arrMesh[0]->pIndexBuffer->GetElementCount(), 3u);
     EXPECT_EQ(model->arrMesh[0]->pVertexBuffer->GetElementCount(), 3u);
-    EXPECT_EQ(model->arrMesh[0]->pVertexBuffer->Position<Vec3f>(2), Vec3f(2.f, 5.f, -1.f));
+    EXPECT_EQ(model->arrMesh[0]->pVertexBuffer->Position<glm::vec3>(2), glm::vec3(2.f, 5.f, -1.f));
 }
 
 TEST_F(FileTest, ReportsDamagedTexture)

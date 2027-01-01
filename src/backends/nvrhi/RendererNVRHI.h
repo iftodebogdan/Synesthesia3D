@@ -79,24 +79,24 @@ namespace Synesthesia3D
         static RendererNVRHI* const GetInstance();
 
         const bool SetDisplayResolution(
-            const Vec2i size,
-            const Vec2i offset = Vec2i(0, 0),
+            const glm::ivec2 size,
+            const glm::ivec2 offset = glm::ivec2(0, 0),
             const bool fullscreen = false,
             const unsigned int refreshRate = 0,
             const bool vsync = true) override;
-        const Vec2i GetDisplayResolution() const override;
+        const glm::ivec2 GetDisplayResolution() const override;
         const bool GetVSyncStatus() const override;
         const unsigned int GetDisplayRefreshRate() const override;
         const PixelFormat GetBackBufferFormat() const override;
 
         const bool IsFullscreen() const override;
-        void SetViewport(const Vec2i size, const Vec2i offset = Vec2i(0, 0)) override;
+        void SetViewport(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0)) override;
 
         const bool BeginFrame() override;
         void EndFrame() override;
         const bool CopyBackBuffer(Texture* const texture) override;
 
-        void Clear(const Vec4f rgba, const float z, const unsigned int stencil) override;
+        void Clear(const glm::vec4 rgba, const float z, const unsigned int stencil) override;
 
         void DrawVertexBuffer(VertexBuffer* const vb, const unsigned int vtxOffset = 0, const unsigned int primCount = 0, const unsigned int vtxCount = 0, const unsigned int idxOffset = 0) override;
 
@@ -135,7 +135,7 @@ namespace Synesthesia3D
         void OnRenderTargetChanged();
 
         // Returns the size of the active render target (or back buffer)
-        const Vec2i GetActiveRenderTargetSize() const;
+        const glm::ivec2 GetActiveRenderTargetSize() const;
 
         // Caches
         nvrhi::ISampler* const GetSampler(const nvrhi::SamplerDesc& desc);
@@ -199,11 +199,11 @@ namespace Synesthesia3D
         virtual const unsigned int QueryFormatSupport(const nvrhi::Format format) const PURE_VIRTUAL;
 
         virtual nvrhi::IFramebuffer* const GetBackBufferFramebuffer(const bool srgb) const PURE_VIRTUAL;
-        virtual const Vec2i GetBackBufferSize() const PURE_VIRTUAL;
+        virtual const glm::ivec2 GetBackBufferSize() const PURE_VIRTUAL;
 
         // Resizes the back buffers and enters/leaves exclusive fullscreen mode (with the given refresh rate, if fullscreen).
         // Called outside of frames. The back buffers must remain valid (at their previous size) if this fails.
-        virtual const bool ApplyDisplayMode(const Vec2i size, const bool fullscreen, const unsigned int refreshRate) PURE_VIRTUAL;
+        virtual const bool ApplyDisplayMode(const glm::ivec2 size, const bool fullscreen, const unsigned int refreshRate) PURE_VIRTUAL;
 
         // Whether exclusive fullscreen mode was requested, but the swap chain isn't in fullscreen mode anymore (e.g. because
         // the application lost focus), and whether it can currently be (re)entered (e.g. the application is in the foreground)

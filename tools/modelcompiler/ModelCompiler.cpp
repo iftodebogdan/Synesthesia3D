@@ -294,25 +294,25 @@ bool ModelCompiler::Run(int argc, char* argv[])
         for (unsigned int vertIdx = 0; vertIdx < scene->mMeshes[meshIdx]->mNumVertices; vertIdx++)
         {
             if (model.arrMesh.back()->pVertexBuffer->HasPosition())
-                model.arrMesh.back()->pVertexBuffer->Position<Vec3f>(iterVertices) = Vec3f(
+                model.arrMesh.back()->pVertexBuffer->Position<glm::vec3>(iterVertices) = glm::vec3(
                     scene->mMeshes[meshIdx]->mVertices[vertIdx].x,
                     scene->mMeshes[meshIdx]->mVertices[vertIdx].y,
                     scene->mMeshes[meshIdx]->mVertices[vertIdx].z);
 
             if (model.arrMesh.back()->pVertexBuffer->HasNormal())
-                model.arrMesh.back()->pVertexBuffer->Normal<Vec3f>(iterVertices) = Vec3f(
+                model.arrMesh.back()->pVertexBuffer->Normal<glm::vec3>(iterVertices) = glm::vec3(
                     scene->mMeshes[meshIdx]->mNormals[vertIdx].x,
                     scene->mMeshes[meshIdx]->mNormals[vertIdx].y,
                     scene->mMeshes[meshIdx]->mNormals[vertIdx].z);
 
             if (model.arrMesh.back()->pVertexBuffer->HasTangent())
-                model.arrMesh.back()->pVertexBuffer->Tangent<Vec3f>(iterVertices) = Vec3f(
+                model.arrMesh.back()->pVertexBuffer->Tangent<glm::vec3>(iterVertices) = glm::vec3(
                     scene->mMeshes[meshIdx]->mTangents[vertIdx].x,
                     scene->mMeshes[meshIdx]->mTangents[vertIdx].y,
                     scene->mMeshes[meshIdx]->mTangents[vertIdx].z);
 
             if (model.arrMesh.back()->pVertexBuffer->HasBinormal())
-                model.arrMesh.back()->pVertexBuffer->Binormal<Vec3f>(iterVertices) = Vec3f(
+                model.arrMesh.back()->pVertexBuffer->Binormal<glm::vec3>(iterVertices) = glm::vec3(
                     scene->mMeshes[meshIdx]->mBitangents[vertIdx].x,
                     scene->mMeshes[meshIdx]->mBitangents[vertIdx].y,
                     scene->mMeshes[meshIdx]->mBitangents[vertIdx].z);
@@ -325,12 +325,12 @@ bool ModelCompiler::Run(int argc, char* argv[])
                         model.arrMesh.back()->pVertexBuffer->TexCoord<float>(iterVertices, tcIdx) = scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].x;
                         break;
                     case 2:
-                        model.arrMesh.back()->pVertexBuffer->TexCoord<Vec2f>(iterVertices, tcIdx) = Vec2f(
+                        model.arrMesh.back()->pVertexBuffer->TexCoord<glm::vec2>(iterVertices, tcIdx) = glm::vec2(
                             scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].x,
                             scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].y);
                         break;
                     case 3:
-                        model.arrMesh.back()->pVertexBuffer->TexCoord<Vec3f>(iterVertices, tcIdx) = Vec3f(
+                        model.arrMesh.back()->pVertexBuffer->TexCoord<glm::vec3>(iterVertices, tcIdx) = glm::vec3(
                             scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].x,
                             scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].y,
                             scene->mMeshes[meshIdx]->mTextureCoords[tcIdx][vertIdx].z);
@@ -433,32 +433,32 @@ bool ModelCompiler::Run(int argc, char* argv[])
         aiColor3D vColorDiffuse(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_DIFFUSE, vColorDiffuse) == AI_SUCCESS)
             Log << "\tColor diffuse: " << "RGB(" << vColorDiffuse.r << ", " << vColorDiffuse.g << ", " << vColorDiffuse.b << ")" << "\n";
-        model.arrMaterial.back()->vColorDiffuse = Vec3f(vColorDiffuse.r, vColorDiffuse.g, vColorDiffuse.b);
+        model.arrMaterial.back()->vColorDiffuse = glm::vec3(vColorDiffuse.r, vColorDiffuse.g, vColorDiffuse.b);
 
         aiColor3D vColorAmbient(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_AMBIENT, vColorAmbient) == AI_SUCCESS)
             Log << "\tColor ambient: " << "RGB(" << vColorAmbient.r << ", " << vColorAmbient.g << ", " << vColorAmbient.b << ")" << "\n";
-        model.arrMaterial.back()->vColorAmbient = Vec3f(vColorAmbient.r, vColorAmbient.g, vColorAmbient.b);
+        model.arrMaterial.back()->vColorAmbient = glm::vec3(vColorAmbient.r, vColorAmbient.g, vColorAmbient.b);
 
         aiColor3D vColorSpecular(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_SPECULAR, vColorSpecular) == AI_SUCCESS)
             Log << "\tColor specular: " << "RGB(" << vColorSpecular.r << ", " << vColorSpecular.g << ", " << vColorSpecular.b << ")" << "\n";
-        model.arrMaterial.back()->vColorSpecular = Vec3f(vColorSpecular.r, vColorSpecular.g, vColorSpecular.b);
+        model.arrMaterial.back()->vColorSpecular = glm::vec3(vColorSpecular.r, vColorSpecular.g, vColorSpecular.b);
 
         aiColor3D vColorEmissive(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_EMISSIVE, vColorEmissive) == AI_SUCCESS)
             Log << "\tColor emissive: " << "RGB(" << vColorEmissive.r << ", " << vColorEmissive.g << ", " << vColorEmissive.b << ")" << "\n";
-        model.arrMaterial.back()->vColorEmissive = Vec3f(vColorEmissive.r, vColorEmissive.g, vColorEmissive.b);
+        model.arrMaterial.back()->vColorEmissive = glm::vec3(vColorEmissive.r, vColorEmissive.g, vColorEmissive.b);
 
         aiColor3D vColorTransparent(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_TRANSPARENT, vColorTransparent) == AI_SUCCESS)
             Log << "\tColor transparent: " << "RGB(" << vColorTransparent.r << ", " << vColorTransparent.g << ", " << vColorTransparent.b << ")" << "\n";
-        model.arrMaterial.back()->vColorTransparent = Vec3f(vColorTransparent.r, vColorTransparent.g, vColorTransparent.b);
+        model.arrMaterial.back()->vColorTransparent = glm::vec3(vColorTransparent.r, vColorTransparent.g, vColorTransparent.b);
 
         aiColor3D vColorReflective(0.f, 0.f, 0.f);
         if (mat->Get(AI_MATKEY_COLOR_REFLECTIVE, vColorReflective) == AI_SUCCESS)
             Log << "\tColor reflective: " << "RGB(" << vColorReflective.r << ", " << vColorReflective.g << ", " << vColorReflective.b << ")" << "\n";
-        model.arrMaterial.back()->vColorReflective = Vec3f(vColorReflective.r, vColorReflective.g, vColorReflective.b);
+        model.arrMaterial.back()->vColorReflective = glm::vec3(vColorReflective.r, vColorReflective.g, vColorReflective.b);
 
         for (unsigned int type = aiTextureType_NONE; type <= AI_TEXTURE_TYPE_MAX; type++)
         {

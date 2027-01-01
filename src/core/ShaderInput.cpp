@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <iostream>
+
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ShaderInput.h>
 #include <Synesthesia3D/ResourceManager.h>
@@ -112,17 +114,17 @@ void ShaderInput::SetBoolArray(const unsigned int handle, const bool* const data
     }
 }
 
-void ShaderInput::SetBoolArray(const unsigned int handle, const Vec<bool, 2>* const data)
+void ShaderInput::SetBoolArray(const unsigned int handle, const glm::bvec2* const data)
 {
     SetBoolArray(handle, (const bool* const)data);
 }
 
-void ShaderInput::SetBoolArray(const unsigned int handle, const Vec<bool, 3>* const data)
+void ShaderInput::SetBoolArray(const unsigned int handle, const glm::bvec3* const data)
 {
     SetBoolArray(handle, (const bool* const)data);
 }
 
-void ShaderInput::SetBoolArray(const unsigned int handle, const Vec<bool, 4>* const data)
+void ShaderInput::SetBoolArray(const unsigned int handle, const glm::bvec4* const data)
 {
     SetBoolArray(handle, (const bool* const)data);
 }
@@ -132,19 +134,19 @@ void ShaderInput::SetBool(const unsigned int handle, const bool data)
     SetBoolArray(handle, &data);
 }
 
-void ShaderInput::SetBool2(const unsigned int handle, const Vec<bool, 2> data)
+void ShaderInput::SetBool2(const unsigned int handle, const glm::bvec2 data)
 {
-    SetBoolArray(handle, data.getData());
+    SetBoolArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetBool3(const unsigned int handle, const Vec<bool, 3> data)
+void ShaderInput::SetBool3(const unsigned int handle, const glm::bvec3 data)
 {
-    SetBoolArray(handle, data.getData());
+    SetBoolArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetBool4(const unsigned int handle, const Vec<bool, 4> data)
+void ShaderInput::SetBool4(const unsigned int handle, const glm::bvec4 data)
 {
-    SetBoolArray(handle, data.getData());
+    SetBoolArray(handle, glm::value_ptr(data));
 }
 
 void ShaderInput::SetFloatArray(const unsigned int handle, const float* const data)
@@ -161,17 +163,17 @@ void ShaderInput::SetFloatArray(const unsigned int handle, const float* const da
     }
 }
 
-void ShaderInput::SetFloatArray(const unsigned int handle, const Vec2f* const data)
+void ShaderInput::SetFloatArray(const unsigned int handle, const glm::vec2* const data)
 {
     SetFloatArray(handle, (const float* const)data);
 }
 
-void ShaderInput::SetFloatArray(const unsigned int handle, const Vec3f* const data)
+void ShaderInput::SetFloatArray(const unsigned int handle, const glm::vec3* const data)
 {
     SetFloatArray(handle, (const float* const)data);
 }
 
-void ShaderInput::SetFloatArray(const unsigned int handle, const Vec4f* const data)
+void ShaderInput::SetFloatArray(const unsigned int handle, const glm::vec4* const data)
 {
     SetFloatArray(handle, (const float* const)data);
 }
@@ -181,19 +183,19 @@ void ShaderInput::SetFloat(const unsigned int handle, const float data)
     SetFloatArray(handle, &data);
 }
 
-void ShaderInput::SetFloat2(const unsigned int handle, const Vec2f data)
+void ShaderInput::SetFloat2(const unsigned int handle, const glm::vec2 data)
 {
-    SetFloatArray(handle, data.getData());
+    SetFloatArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetFloat3(const unsigned int handle, const Vec3f data) 
+void ShaderInput::SetFloat3(const unsigned int handle, const glm::vec3 data)
 {
-    SetFloatArray(handle, data.getData());
+    SetFloatArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetFloat4(const unsigned int handle, const Vec4f data)
+void ShaderInput::SetFloat4(const unsigned int handle, const glm::vec4 data)
 {
-    SetFloatArray(handle, data.getData());
+    SetFloatArray(handle, glm::value_ptr(data));
 }
 
 void ShaderInput::SetIntArray(const unsigned int handle, const int* const data)
@@ -228,17 +230,17 @@ void ShaderInput::SetIntArray(const unsigned int handle, const int* const data)
     }
 }
 
-void ShaderInput::SetIntArray(const unsigned int handle, const Vec2i* const data)
+void ShaderInput::SetIntArray(const unsigned int handle, const glm::ivec2* const data)
 {
     SetIntArray(handle, (const int* const)data);
 }
 
-void ShaderInput::SetIntArray(const unsigned int handle, const Vec3i* const data)
+void ShaderInput::SetIntArray(const unsigned int handle, const glm::ivec3* const data)
 {
     SetIntArray(handle, (const int* const)data);
 }
 
-void ShaderInput::SetIntArray(const unsigned int handle, const Vec4i* const data)
+void ShaderInput::SetIntArray(const unsigned int handle, const glm::ivec4* const data)
 {
     SetIntArray(handle, (const int* const)data);
 }
@@ -248,19 +250,19 @@ void ShaderInput::SetInt(const unsigned int handle, const int data)
     SetIntArray(handle, &data);
 }
 
-void ShaderInput::SetInt2(const unsigned int handle, const Vec2i data)
+void ShaderInput::SetInt2(const unsigned int handle, const glm::ivec2 data)
 {
-    SetIntArray(handle, data.getData());
+    SetIntArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetInt3(const unsigned int handle, const Vec3i data)
+void ShaderInput::SetInt3(const unsigned int handle, const glm::ivec3 data)
 {
-    SetIntArray(handle, data.getData());
+    SetIntArray(handle, glm::value_ptr(data));
 }
 
-void ShaderInput::SetInt4(const unsigned int handle, const Vec4i data)
+void ShaderInput::SetInt4(const unsigned int handle, const glm::ivec4 data)
 {
-    SetIntArray(handle, data.getData());
+    SetIntArray(handle, glm::value_ptr(data));
 }
 
 const bool ShaderInput::GetBool(const unsigned int handle, const unsigned int idx) const
@@ -276,14 +278,14 @@ const bool ShaderInput::GetBool(const unsigned int handle, const unsigned int id
         return *((bool*)(m_pData + desc.nOffsetInBytes) + idx);
 }
 
-const Vec<bool, 2> ShaderInput::GetBool2(const unsigned int handle, const unsigned int idx) const
+const glm::bvec2 ShaderInput::GetBool2(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 2);
-    Vec<bool, 2> retVec;
+    glm::bvec2 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float))) != 0; // see headnote about Compiler Warning(level 3) C4800
@@ -297,14 +299,14 @@ const Vec<bool, 2> ShaderInput::GetBool2(const unsigned int handle, const unsign
     return retVec;
 }
 
-const Vec<bool, 3> ShaderInput::GetBool3(const unsigned int handle, const unsigned int idx) const
+const glm::bvec3 ShaderInput::GetBool3(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 3);
-    Vec<bool, 3> retVec;
+    glm::bvec3 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float))) != 0; // see headnote about Compiler Warning(level 3) C4800
@@ -320,14 +322,14 @@ const Vec<bool, 3> ShaderInput::GetBool3(const unsigned int handle, const unsign
     return retVec;
 }
 
-const Vec<bool, 4> ShaderInput::GetBool4(const unsigned int handle, const unsigned int idx) const
+const glm::bvec4 ShaderInput::GetBool4(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_BOOL || desc.eInputType == IT_INT);
     assert(desc.nColumns == 4);
-    Vec<bool, 4> retVec;
+    glm::bvec4 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float))) != 0; // see headnote about Compiler Warning(level 3) C4800
@@ -358,14 +360,14 @@ const int ShaderInput::GetInt(const unsigned int handle, const unsigned int idx)
         return *((int*)(m_pData + desc.nOffsetInBytes) + idx * 4u);
 }
 
-const Vec2i ShaderInput::GetInt2(const unsigned int handle, const unsigned int idx) const
+const glm::ivec2 ShaderInput::GetInt2(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     const ShaderInputDesc& desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_INT);
     assert(desc.nColumns == 2);
-    Vec2i retVec;
+    glm::ivec2 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (int)*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
@@ -379,14 +381,14 @@ const Vec2i ShaderInput::GetInt2(const unsigned int handle, const unsigned int i
     return retVec;
 }
 
-const Vec3i ShaderInput::GetInt3(const unsigned int handle, const unsigned int idx) const
+const glm::ivec3 ShaderInput::GetInt3(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     ShaderInputDesc desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_INT);
     assert(desc.nColumns == 3);
-    Vec3i retVec;
+    glm::ivec3 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (int)*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
@@ -402,14 +404,14 @@ const Vec3i ShaderInput::GetInt3(const unsigned int handle, const unsigned int i
     return retVec;
 }
 
-const Vec4i ShaderInput::GetInt4(const unsigned int handle, const unsigned int idx) const
+const glm::ivec4 ShaderInput::GetInt4(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     ShaderInputDesc desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_INT);
     assert(desc.nColumns == 4);
-    Vec4i retVec;
+    glm::ivec4 retVec;
     if (desc.eRegisterType == RT_FLOAT4)
     {
         retVec[0] = (int)*(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
@@ -437,41 +439,41 @@ const float ShaderInput::GetFloat(const unsigned int handle, const unsigned int 
     return *((float*)(m_pData + desc.nOffsetInBytes) + idx * 4u);
 }
 
-const Vec2f ShaderInput::GetFloat2(const unsigned int handle, const unsigned int idx) const
+const glm::vec2 ShaderInput::GetFloat2(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     ShaderInputDesc desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_FLOAT);
     assert(desc.nColumns == 2);
-    Vec2f retVec;
+    glm::vec2 retVec;
     retVec[0] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
     retVec[1] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float) + 1u * sizeof(float));
     return retVec;
 }
 
-const Vec3f ShaderInput::GetFloat3(const unsigned int handle, const unsigned int idx) const
+const glm::vec3 ShaderInput::GetFloat3(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     ShaderInputDesc desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_FLOAT);
     assert(desc.nColumns == 3);
-    Vec3f retVec;
+    glm::vec3 retVec;
     retVec[0] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
     retVec[1] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float) + 1u * sizeof(float));
     retVec[2] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float) + 2u * sizeof(float));
     return retVec;
 }
 
-const Vec4f ShaderInput::GetFloat4(const unsigned int handle, const unsigned int idx) const
+const glm::vec4 ShaderInput::GetFloat4(const unsigned int handle, const unsigned int idx) const
 {
     assert(handle < m_pShaderProgram->m_arrInputDesc.size());
     ShaderInputDesc desc = m_pShaderProgram->m_arrInputDesc[handle];
     assert(idx < desc.nArrayElements);
     assert(desc.eInputType == IT_FLOAT);
     assert(desc.nColumns == 4);
-    Vec4f retVec;
+    glm::vec4 retVec;
     retVec[0] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float));
     retVec[1] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float) + 1u * sizeof(float));
     retVec[2] = *(float*)(m_pData + desc.nOffsetInBytes + idx * 4u * sizeof(float) + 2u * sizeof(float));
@@ -479,22 +481,22 @@ const Vec4f ShaderInput::GetFloat4(const unsigned int handle, const unsigned int
     return retVec;
 }
 
-void ShaderInput::SetMatrix3x3(const unsigned int handle, const Matrix33f data)
+void ShaderInput::SetMatrix3x3(const unsigned int handle, const glm::mat3 data)
 {
     SetMatrixArray<float, 3, 3>(handle, &data);
 }
 
-void ShaderInput::SetMatrix4x4(const unsigned int handle, const Matrix44f data)
+void ShaderInput::SetMatrix4x4(const unsigned int handle, const glm::mat4 data)
 {
     SetMatrixArray<float, 4, 4>(handle, &data);
 }
 
-const Matrix33f ShaderInput::GetMatrix3x3(const unsigned int handle, const unsigned int idx) const
+const glm::mat3 ShaderInput::GetMatrix3x3(const unsigned int handle, const unsigned int idx) const
 {
     return GetMatrix<float, 3, 3>(handle, idx);
 }
 
-const Matrix44f ShaderInput::GetMatrix4x4(const unsigned int handle, const unsigned int idx) const
+const glm::mat4 ShaderInput::GetMatrix4x4(const unsigned int handle, const unsigned int idx) const
 {
     return GetMatrix<float, 4, 4>(handle, idx);
 }

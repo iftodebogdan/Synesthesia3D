@@ -20,8 +20,8 @@ TEST_P(RendererCreationTest, CanBeRepeated)
     DestroyRenderer();
     EXPECT_EQ(Renderer::GetInstance(), nullptr);
     CreateRenderer();
-    const Image image = DrawInto(CreateTarget(), [this]() { DrawColumn(3, Vec4f(1.f, 1.f, 1.f, 1.f)); });
-    EXPECT_PIXEL(image, 3, 3, Vec4f(1.f, 1.f, 1.f, 1.f));
+    const Image image = DrawInto(CreateTarget(), [this]() { DrawColumn(3, glm::vec4(1.f, 1.f, 1.f, 1.f)); });
+    EXPECT_PIXEL(image, 3, 3, glm::vec4(1.f, 1.f, 1.f, 1.f));
 }
 
 TEST(SoftwareRendererTest, IsNotOnDirect3D9)
@@ -54,7 +54,7 @@ TEST(SoftwareRendererTest, NeedsDriverOnVulkan)
 TEST_P(RendererCreationTest, DescribesItself)
 {
     EXPECT_STRNE(Renderer::GetAPIName(), "");
-    EXPECT_EQ(GetRenderer().GetDisplayResolution(), Vec2i(SIZE, SIZE));
+    EXPECT_EQ(GetRenderer().GetDisplayResolution(), glm::ivec2(SIZE, SIZE));
     EXPECT_FALSE(GetRenderer().IsFullscreen());
     EXPECT_EQ(GetRenderer().GetDeviceState(), DS_READY);
     EXPECT_NE(GetRenderer().GetBackBufferFormat(), PF_NONE);
@@ -80,12 +80,12 @@ TEST_P(RendererCreationTest, KeepsResourcesForNewDeviceObjects)
     const Shader vertexShader = CompilePassThrough();
     const Shader pixelShader = CompilePixelShader("Sampler2D Map; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D(Map, float2(0.5, 0.5)); }");
     pixelShader.SetTexture("Map", handle);
-    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
+    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, glm::ivec2(16, 16));
     RenderTarget& target = CreateTarget();
 
     for (unsigned int i = 0; i < 2; i++)
     {
-        EXPECT_PIXEL(DrawInto(target, [&]() { Draw(vertexShader, pixelShader, vertices); }), 8, 8, Vec4f(0.6f, 0.4f, 0.2f, 0.8f));
+        EXPECT_PIXEL(DrawInto(target, [&]() { Draw(vertexShader, pixelShader, vertices); }), 8, 8, glm::vec4(0.6f, 0.4f, 0.2f, 0.8f));
         GetResources().UnbindAll();
         GetResources().UnbindShaderPrograms();
         GetResources().BindShaderPrograms();

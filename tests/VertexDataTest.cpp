@@ -59,7 +59,7 @@ TEST_F(VertexDataTest, FormatCanHaveGaps)
 
     const VertexBuffer& vertices = *GetResources().GetVertexBuffer(GetResources().CreateVertexBuffer(&format, 3));
     EXPECT_EQ(vertices.GetSize(), 120u);
-    EXPECT_EQ((s3dByte*)&vertices.TexCoord<Vec2f>(2, 0), vertices.GetData() + 2 * 40 + 24);
+    EXPECT_EQ((s3dByte*)&vertices.TexCoord<glm::vec2>(2, 0), vertices.GetData() + 2 * 40 + 24);
 }
 
 TEST_F(VertexDataTest, TypesHaveTheirSizes)
@@ -77,16 +77,16 @@ TEST_F(VertexDataTest, FindsAttributes)
     EXPECT_EQ(vertices.GetElementSize(), 88u);
 
     s3dByte* const vertex = vertices.GetData() + 3 * 88;
-    EXPECT_EQ((s3dByte*)&vertices.Position<Vec3f>(3), vertex);
+    EXPECT_EQ((s3dByte*)&vertices.Position<glm::vec3>(3), vertex);
     EXPECT_EQ((s3dByte*)&vertices.Normal<HalfFloat>(3), vertex + 12);
-    EXPECT_EQ((s3dByte*)&vertices.Tangent<Vec4f>(3), vertex + 20);
-    EXPECT_EQ((s3dByte*)&vertices.Binormal<Vec3f>(3), vertex + 36);
-    EXPECT_EQ((s3dByte*)&vertices.TexCoord<Vec2f>(3, 0), vertex + 48);
+    EXPECT_EQ((s3dByte*)&vertices.Tangent<glm::vec4>(3), vertex + 20);
+    EXPECT_EQ((s3dByte*)&vertices.Binormal<glm::vec3>(3), vertex + 36);
+    EXPECT_EQ((s3dByte*)&vertices.TexCoord<glm::vec2>(3, 0), vertex + 48);
     EXPECT_EQ((s3dByte*)&vertices.TexCoord<float>(3, 1), vertex + 56);
     EXPECT_EQ((s3dByte*)&vertices.Color<s3dDword>(3, 0), vertex + 60);
     EXPECT_EQ((s3dByte*)&vertices.Color<s3dDword>(3, 1), vertex + 64);
     EXPECT_EQ((s3dByte*)&vertices.BlendIndices<s3dDword>(3), vertex + 68);
-    EXPECT_EQ((s3dByte*)&vertices.BlendWeight<Vec4f>(3), vertex + 72);
+    EXPECT_EQ((s3dByte*)&vertices.BlendWeight<glm::vec4>(3), vertex + 72);
 
     EXPECT_TRUE(vertices.HasPosition() && vertices.HasNormal() && vertices.HasTangent() && vertices.HasBinormal());
     EXPECT_TRUE(vertices.HasTexCoord(0) && vertices.HasTexCoord(1) && vertices.HasColor(0) && vertices.HasColor(1));

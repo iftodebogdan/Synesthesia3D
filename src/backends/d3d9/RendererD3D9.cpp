@@ -199,7 +199,7 @@ void RendererD3D9::ValidatePresentParameters(D3DPRESENT_PARAMETERS& pp)
     // Validate backbuffer size
     if (!pp.Windowed)
     {
-        Vec2i screenSize(pp.BackBufferWidth, pp.BackBufferHeight);
+        glm::ivec2 screenSize(pp.BackBufferWidth, pp.BackBufferHeight);
         ValidateDisplayResolution(screenSize, pp.FullScreen_RefreshRateInHz);
         pp.BackBufferWidth = screenSize[0];
         pp.BackBufferHeight = screenSize[1];
@@ -210,7 +210,7 @@ void RendererD3D9::ValidatePresentParameters(D3DPRESENT_PARAMETERS& pp)
     }
 
     // Validate backbuffer count
-    pp.BackBufferCount = Math::clamp(pp.BackBufferCount, 0u, (unsigned int)D3DPRESENT_BACK_BUFFERS_MAX);
+    pp.BackBufferCount = std::clamp(pp.BackBufferCount, 0u, (unsigned int)D3DPRESENT_BACK_BUFFERS_MAX);
 
     // Validate depth-stencil format
     if (pp.EnableAutoDepthStencil)
@@ -260,7 +260,7 @@ void RendererD3D9::ValidatePresentParameters(D3DPRESENT_PARAMETERS& pp)
         }
 
         pp.MultiSampleType = validType;
-        pp.MultiSampleQuality = Math::clamp(pp.MultiSampleQuality, 0ul, validQuality - 1);
+        pp.MultiSampleQuality = std::clamp(pp.MultiSampleQuality, 0ul, validQuality - 1);
 
         if(pp.MultiSampleType != D3DMULTISAMPLE_NONE)
             pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
@@ -429,9 +429,9 @@ const Result RendererD3D9::Initialize(void* hWnd)
     return Result::OK;
 }
 
-const bool RendererD3D9::SetDisplayResolution(const Vec2i size, const Vec2i offset, const bool fullscreen, const unsigned int refreshRate, const bool vsync)
+const bool RendererD3D9::SetDisplayResolution(const glm::ivec2 size, const glm::ivec2 offset, const bool fullscreen, const unsigned int refreshRate, const bool vsync)
 {
-    Vec2i validOffset(offset);
+    glm::ivec2 validOffset(offset);
     if (fullscreen)
         validOffset[0] = validOffset[1] = 0;
 
@@ -516,7 +516,7 @@ const bool RendererD3D9::SetDisplayResolution(const Vec2i size, const Vec2i offs
     return bSuccess;
 }
 
-void RendererD3D9::SetViewport(const Vec2i size, const Vec2i offset)
+void RendererD3D9::SetViewport(const glm::ivec2 size, const glm::ivec2 offset)
 {
     D3DVIEWPORT9 vp;
     vp.X = offset[0];
@@ -725,7 +725,7 @@ void RendererD3D9::DrawVertexBuffer(VertexBuffer* const vb, const unsigned int v
     POP_PROFILE_MARKER();
 }
 
-void RendererD3D9::Clear(const Vec4f rgba, const float z, const unsigned int stencil)
+void RendererD3D9::Clear(const glm::vec4 rgba, const float z, const unsigned int stencil)
 {
     PUSH_PROFILE_MARKER(__FUNCSIG__);
 

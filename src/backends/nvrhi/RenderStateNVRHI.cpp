@@ -19,7 +19,7 @@ RenderStateNVRHI::~RenderStateNVRHI()
 {
 }
 
-const bool RenderStateNVRHI::SetScissor(const Vec2i size, const Vec2i offset)
+const bool RenderStateNVRHI::SetScissor(const glm::ivec2 size, const glm::ivec2 offset)
 {
     m_tScissorRect = nvrhi::Rect(offset[0], offset[0] + size[0], offset[1], offset[1] + size[1]);
     m_bScissorRectSet = true;
@@ -35,10 +35,10 @@ const nvrhi::Rect RenderStateNVRHI::GetScissorRect(const nvrhi::Viewport& viewpo
 
     // Like D3D9, rendering is limited to the intersection of the viewport and scissor rectangles
     nvrhi::Rect rect;
-    rect.minX = Math::Max(m_tScissorRect.minX, viewportRect.minX);
-    rect.minY = Math::Max(m_tScissorRect.minY, viewportRect.minY);
-    rect.maxX = Math::Max(Math::Min(m_tScissorRect.maxX, viewportRect.maxX), rect.minX);
-    rect.maxY = Math::Max(Math::Min(m_tScissorRect.maxY, viewportRect.maxY), rect.minY);
+    rect.minX = std::max(m_tScissorRect.minX, viewportRect.minX);
+    rect.minY = std::max(m_tScissorRect.minY, viewportRect.minY);
+    rect.maxX = std::max(std::min(m_tScissorRect.maxX, viewportRect.maxX), rect.minX);
+    rect.maxY = std::max(std::min(m_tScissorRect.maxY, viewportRect.maxY), rect.minY);
     return rect;
 }
 

@@ -3,7 +3,7 @@
 
 #include <string>
 #include <vector>
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 // This header holds all defines, enums and
 // structures used by the rendering library
@@ -320,7 +320,7 @@ namespace Synesthesia3D
         unsigned int            nAnisotropy;        /**< @brief Anisotropic filter quality level. */
         float                   fLodBias;           /**< @brief Offset for mip sampling. */
         SamplerFilter           eFilter;            /**< @brief Sampling filter used. */
-        gmtl::Vec4f             vBorderColor;       /**< @brief Color of bolder when using SAM_BORDER as the addressing mode. */
+        glm::vec4               vBorderColor;       /**< @brief Color of bolder when using SAM_BORDER as the addressing mode. */
         SamplerAddressingMode   eAddressingMode[3]; /**< @brief Texture addressing mode for each axis. */
         bool                    bSRGBEnabled;       /**< @brief Linear gamma conversion before presenting it to the pixel shader. */
     };
@@ -768,12 +768,12 @@ namespace Synesthesia3D
             float                       fReflectivity;      /**< @brief Reflectivity of the material. */
             float                       fShininessStrength; /**< @brief Scale value for the specular color. */
             float                       fRefractIndex;      /**< @brief The material's refraction index (useful for raytracing). */
-            gmtl::Vec3f                 vColorDiffuse;      /**< @brief Diffuse base color; Normalized RGB color components (i.e. between [0, 1]). */
-            gmtl::Vec3f                 vColorAmbient;      /**< @brief Ambient base color; Normalized RGB color components (i.e. between [0, 1]). */
-            gmtl::Vec3f                 vColorSpecular;     /**< @brief Specular base color; Normalized RGB color components (i.e. between [0, 1]). */
-            gmtl::Vec3f                 vColorEmissive;     /**< @brief The amount of light emitted by the object; Normalized RGB color components (i.e. between [0, 1]). */
-            gmtl::Vec3f                 vColorTransparent;  /**< @brief The transparent color, to be multiplied with the color of translucent light; Normalized RGB color components (i.e. between [0, 1]). */
-            gmtl::Vec3f                 vColorReflective;   /**< @brief The reflective color, to be multiplied with the color of the reflected light; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorDiffuse;      /**< @brief Diffuse base color; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorAmbient;      /**< @brief Ambient base color; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorSpecular;     /**< @brief Specular base color; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorEmissive;     /**< @brief The amount of light emitted by the object; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorTransparent;  /**< @brief The transparent color, to be multiplied with the color of translucent light; Normalized RGB color components (i.e. between [0, 1]). */
+            glm::vec3                   vColorReflective;   /**< @brief The reflective color, to be multiplied with the color of the reflected light; Normalized RGB color components (i.e. between [0, 1]). */
             std::vector<TextureDesc*>   arrTexture;         /**< @brief Textures associated with the material. */
 
             /**

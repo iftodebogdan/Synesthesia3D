@@ -80,7 +80,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                const bool          SetColorBlendFactor(const gmtl::Vec4f rgba);
+                const bool          SetColorBlendFactor(const glm::vec4 rgba);
 
 
 
@@ -260,7 +260,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-        virtual const bool          SetScissor(const gmtl::Vec2i size, const gmtl::Vec2i offset = gmtl::Vec2i(0, 0)) PURE_VIRTUAL;
+        virtual const bool          SetScissor(const glm::ivec2 size, const glm::ivec2 offset = glm::ivec2(0, 0)) PURE_VIRTUAL;
 
 
 
@@ -310,7 +310,7 @@ namespace Synesthesia3D
         /**
          * @brief   Retrieves color blending factor.
          */
-                const gmtl::Vec4f   GetColorBlendFactor() const;
+                const glm::vec4     GetColorBlendFactor() const;
 
 
 
@@ -478,7 +478,7 @@ namespace Synesthesia3D
         bool            m_bColorBlendEnabled;       /**< @brief Color blending state. */
         Blend           m_eColorSrcBlend;           /**< @brief Source color blending operation. */
         Blend           m_eColorDstBlend;           /**< @brief Destination color blending operation. */
-        gmtl::Vec4f     m_vColorBlendFactor;        /**< @brief Color blending factor. */
+        glm::vec4       m_vColorBlendFactor;        /**< @brief Color blending factor. */
 
         bool            m_bAlphaTestEnabled;        /**< @brief Alpha testing state. */
         Cmp             m_eAlphaFunc;               /**< @brief Alpha testing comparison function. */

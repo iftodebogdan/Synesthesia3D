@@ -100,7 +100,7 @@ namespace
                 typename R::Type* const memberType = type->GetMemberTypeByIndex(m);
                 typename R::TypeDesc mtd;
                 memberType->GetDesc(&mtd);
-                structSize = Math::Max(structSize, mtd.Offset + GetTypeSizeSM5<R>(memberType));
+                structSize = std::max(structSize, mtd.Offset + GetTypeSizeSM5<R>(memberType));
             }
             const unsigned int stride = (structSize + 15) & ~15u;
             return (elements - 1) * stride + structSize;

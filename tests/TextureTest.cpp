@@ -15,7 +15,7 @@ protected:
             float4 psmain(PIXEL_POSITION) : OUT_COLOR(0) { return SAMPLE_2D(Map, (PIXEL_INDEX + 0.5) / Size.xy); }
         )");
         shader.SetTexture("Map", handle);
-        shader.pInput->SetFloat4(shader["Size"], Vec4f((float)texture.GetWidth(), (float)texture.GetHeight(), 0.f, 0.f));
+        shader.pInput->SetFloat4(shader["Size"], glm::vec4((float)texture.GetWidth(), (float)texture.GetHeight(), 0.f, 0.f));
         return Render(shader, PF_A32B32G32R32F, texture.GetWidth(), texture.GetHeight());
     }
 
@@ -33,7 +33,7 @@ protected:
     {
         const Shader shader = CompilePixelShader("Sampler2D Map; cbuffer Constants { float4 Place; }; float4 psmain() : OUT_COLOR(0) { return SAMPLE_2D_LOD(Map, Place.xy, Place.z); }");
         shader.SetTexture("Map", handle);
-        shader.pInput->SetFloat4(shader["Place"], Vec4f(u, 0.5f, 0.f, 0.f));
+        shader.pInput->SetFloat4(shader["Place"], glm::vec4(u, 0.5f, 0.f, 0.f));
         return Render(shader, PF_A32B32G32R32F, 1, 1).At(0, 0)[0];
     }
 
@@ -52,12 +52,12 @@ protected:
     }
 
     // The mip that is read when the texture is made smaller
-    float FindMip(const Handle<Texture> handle, const Vec2f& texelsPerPixel)
+    float FindMip(const Handle<Texture> handle, const glm::vec2& texelsPerPixel)
     {
         const Shader shader = CompilePixelShader("Sampler2D Map; cbuffer Constants { float4 Scale; }; float4 psmain(PIXEL_POSITION) : OUT_COLOR(0) { return SAMPLE_2D(Map, PIXEL_INDEX * Scale.xy); }");
         const float size = (float)GetResources().GetTexture(handle)->GetWidth();
         shader.SetTexture("Map", handle);
-        shader.pInput->SetFloat4(shader["Scale"], Vec4f(texelsPerPixel[0] / size, texelsPerPixel[1] / size, 0.f, 0.f));
+        shader.pInput->SetFloat4(shader["Scale"], glm::vec4(texelsPerPixel[0] / size, texelsPerPixel[1] / size, 0.f, 0.f));
         return Render(shader, PF_A32B32G32R32F).At(8, 8)[0] * 255.f / (float)MIP_STEP;
     }
 };
@@ -69,7 +69,7 @@ TEST_P(TextureTest, ReadsFormats)
     {
         PixelFormat eFormat;
         std::vector<s3dByte> arrData; // of a texel, or of a block of 4x4
-        Vec4f vExpected;
+        glm::vec4 vExpected;
         unsigned int nChannels; // that are the same with all APIs
     };
 
@@ -84,27 +84,27 @@ TEST_P(TextureTest, ReadsFormats)
 
     const Format formats[] =
     {
-        { PF_R5G6B5, bytes(Words { 0xF810 }), Vec4f(1.f, 0.f, 16.f / 31.f, 1.f), 4 },
-        { PF_A1R5G5B5, bytes(Words { 0xFC08 }), Vec4f(1.f, 0.f, 8.f / 31.f, 1.f), 4 },
-        { PF_A4R4G4B4, bytes(Words { 0x8F05 }), Vec4f(1.f, 0.f, 5.f / 15.f, 8.f / 15.f), 4 },
-        { PF_L8, { 51 }, Vec4f(0.2f, 0.f, 0.f, 0.f), 1 },
-        { PF_L16, bytes(Words { 13107 }), Vec4f(0.2f, 0.f, 0.f, 0.f), 1 },
-        { PF_A8L8, { 51, 102 }, Vec4f(0.2f, 0.f, 0.f, 0.f), 1 },
-        { PF_X8R8G8B8, { 51, 102, 153, 0 }, Vec4f(0.6f, 0.4f, 0.2f, 1.f), 4 },
-        { PF_A8R8G8B8, { 51, 102, 153, 204 }, Vec4f(0.6f, 0.4f, 0.2f, 0.8f), 4 },
-        { PF_A8B8G8R8, { 51, 102, 153, 204 }, Vec4f(0.2f, 0.4f, 0.6f, 0.8f), 4 },
-        { PF_G16R16, bytes(Words { 13107, 26214 }), Vec4f(0.2f, 0.4f, 0.f, 0.f), 2 },
-        { PF_A16B16G16R16, bytes(Words { 13107, 26214, 39321, 52428 }), Vec4f(0.2f, 0.4f, 0.6f, 0.8f), 4 },
-        { PF_R16F, bytes(Halves { 1.5f }), Vec4f(1.5f, 0.f, 0.f, 0.f), 1 },
-        { PF_G16R16F, bytes(Halves { 1.5f, -2.f }), Vec4f(1.5f, -2.f, 0.f, 0.f), 2 },
-        { PF_A16B16G16R16F, bytes(Halves { 1.5f, -2.f, 3.f, 4.f }), Vec4f(1.5f, -2.f, 3.f, 4.f), 4 },
-        { PF_R32F, bytes(Floats { 1.5f }), Vec4f(1.5f, 0.f, 0.f, 0.f), 1 },
-        { PF_G32R32F, bytes(Floats { 1.5f, -2.f }), Vec4f(1.5f, -2.f, 0.f, 0.f), 2 },
-        { PF_A32B32G32R32F, bytes(Floats { 1.5f, -2.f, 3.f, 4.f }), Vec4f(1.5f, -2.f, 3.f, 4.f), 4 },
+        { PF_R5G6B5, bytes(Words { 0xF810 }), glm::vec4(1.f, 0.f, 16.f / 31.f, 1.f), 4 },
+        { PF_A1R5G5B5, bytes(Words { 0xFC08 }), glm::vec4(1.f, 0.f, 8.f / 31.f, 1.f), 4 },
+        { PF_A4R4G4B4, bytes(Words { 0x8F05 }), glm::vec4(1.f, 0.f, 5.f / 15.f, 8.f / 15.f), 4 },
+        { PF_L8, { 51 }, glm::vec4(0.2f, 0.f, 0.f, 0.f), 1 },
+        { PF_L16, bytes(Words { 13107 }), glm::vec4(0.2f, 0.f, 0.f, 0.f), 1 },
+        { PF_A8L8, { 51, 102 }, glm::vec4(0.2f, 0.f, 0.f, 0.f), 1 },
+        { PF_X8R8G8B8, { 51, 102, 153, 0 }, glm::vec4(0.6f, 0.4f, 0.2f, 1.f), 4 },
+        { PF_A8R8G8B8, { 51, 102, 153, 204 }, glm::vec4(0.6f, 0.4f, 0.2f, 0.8f), 4 },
+        { PF_A8B8G8R8, { 51, 102, 153, 204 }, glm::vec4(0.2f, 0.4f, 0.6f, 0.8f), 4 },
+        { PF_G16R16, bytes(Words { 13107, 26214 }), glm::vec4(0.2f, 0.4f, 0.f, 0.f), 2 },
+        { PF_A16B16G16R16, bytes(Words { 13107, 26214, 39321, 52428 }), glm::vec4(0.2f, 0.4f, 0.6f, 0.8f), 4 },
+        { PF_R16F, bytes(Halves { 1.5f }), glm::vec4(1.5f, 0.f, 0.f, 0.f), 1 },
+        { PF_G16R16F, bytes(Halves { 1.5f, -2.f }), glm::vec4(1.5f, -2.f, 0.f, 0.f), 2 },
+        { PF_A16B16G16R16F, bytes(Halves { 1.5f, -2.f, 3.f, 4.f }), glm::vec4(1.5f, -2.f, 3.f, 4.f), 4 },
+        { PF_R32F, bytes(Floats { 1.5f }), glm::vec4(1.5f, 0.f, 0.f, 0.f), 1 },
+        { PF_G32R32F, bytes(Floats { 1.5f, -2.f }), glm::vec4(1.5f, -2.f, 0.f, 0.f), 2 },
+        { PF_A32B32G32R32F, bytes(Floats { 1.5f, -2.f, 3.f, 4.f }), glm::vec4(1.5f, -2.f, 3.f, 4.f), 4 },
         // The two colors of the block, then which one each texel has
-        { PF_DXT1, bytes(Words { 0xF810, 0, 0, 0 }), Vec4f(1.f, 0.f, 16.f / 31.f, 1.f), 4 },
-        { PF_DXT3, bytes(Words { 0x8888, 0x8888, 0x8888, 0x8888, 0xF810, 0, 0, 0 }), Vec4f(1.f, 0.f, 16.f / 31.f, 8.f / 15.f), 4 },
-        { PF_DXT5, bytes(Words { 0x0088, 0, 0, 0, 0xF810, 0, 0, 0 }), Vec4f(1.f, 0.f, 16.f / 31.f, 136.f / 255.f), 4 }
+        { PF_DXT1, bytes(Words { 0xF810, 0, 0, 0 }), glm::vec4(1.f, 0.f, 16.f / 31.f, 1.f), 4 },
+        { PF_DXT3, bytes(Words { 0x8888, 0x8888, 0x8888, 0x8888, 0xF810, 0, 0, 0 }), glm::vec4(1.f, 0.f, 16.f / 31.f, 8.f / 15.f), 4 },
+        { PF_DXT5, bytes(Words { 0x0088, 0, 0, 0, 0xF810, 0, 0, 0 }), glm::vec4(1.f, 0.f, 16.f / 31.f, 136.f / 255.f), 4 }
     };
 
     for (const Format& format : formats)
@@ -155,10 +155,10 @@ TEST_P(TextureTest, ReadsMips)
     for (unsigned int mip = 0; mip < 4; mip++)
     {
         const float value = 0.2f * (float)(mip + 1);
-        EXPECT_PIXEL(nearest, 2 * mip, 0, Vec4f(value, value, value, value));
-        EXPECT_PIXEL(linear, 2 * mip, 0, Vec4f(value, value, value, value));
+        EXPECT_PIXEL(nearest, 2 * mip, 0, glm::vec4(value, value, value, value));
+        EXPECT_PIXEL(linear, 2 * mip, 0, glm::vec4(value, value, value, value));
         if (mip < 3)
-            EXPECT_PIXEL_NEAR(linear, 2 * mip + 1, 0, Vec4f(value + 0.1f, value + 0.1f, value + 0.1f, value + 0.1f), 2.f / 255.f);
+            EXPECT_PIXEL_NEAR(linear, 2 * mip + 1, 0, glm::vec4(value + 0.1f, value + 0.1f, value + 0.1f, value + 0.1f), 2.f / 255.f);
     }
 }
 
@@ -183,7 +183,7 @@ TEST_P(TextureTest, ReadsVolume)
     for (unsigned int z = 0; z < 4; z++)
         for (unsigned int y = 0; y < 2; y++)
             for (unsigned int x = 0; x < 2; x++)
-                EXPECT_PIXEL(image, z * 2 + x, y, Vec4f((float)((z * 4 + y * 2 + x) * 16) / 255.f, (float)z * 0.2f, 0.f, 1.f));
+                EXPECT_PIXEL(image, z * 2 + x, y, glm::vec4((float)((z * 4 + y * 2 + x) * 16) / 255.f, (float)z * 0.2f, 0.f, 1.f));
 }
 
 TEST_P(TextureTest, ReadsCubeFaces)
@@ -199,8 +199,8 @@ TEST_P(TextureTest, ReadsCubeFaces)
     }
 
     // In the order of the graphics APIs, which the names in CubeFace do not have
-    const Vec4f directions[] = { Vec4f(1.f, 0.f, 0.f, 0.f), Vec4f(-1.f, 0.f, 0.f, 0.f), Vec4f(0.f, 1.f, 0.f, 0.f),
-        Vec4f(0.f, -1.f, 0.f, 0.f), Vec4f(0.f, 0.f, 1.f, 0.f), Vec4f(0.f, 0.f, -1.f, 0.f) };
+    const glm::vec4 directions[] = { glm::vec4(1.f, 0.f, 0.f, 0.f), glm::vec4(-1.f, 0.f, 0.f, 0.f), glm::vec4(0.f, 1.f, 0.f, 0.f),
+        glm::vec4(0.f, -1.f, 0.f, 0.f), glm::vec4(0.f, 0.f, 1.f, 0.f), glm::vec4(0.f, 0.f, -1.f, 0.f) };
 
     const Shader shader = CompilePixelShader("SamplerCube Map; cbuffer Constants { float4 Direction; }; float4 psmain() : OUT_COLOR(0) { return SAMPLE_CUBE(Map, Direction.xyz); }");
     shader.SetTexture("Map", handle);
@@ -215,7 +215,7 @@ TEST_P(TextureTest, ReadsCubeFaces)
     for (unsigned int face = 0; face < FACE_MAX; face++)
     {
         const float value = (float)(40 * (face + 1)) / 255.f;
-        EXPECT_PIXEL(image, face, 0, Vec4f(value, value, value, value));
+        EXPECT_PIXEL(image, face, 0, glm::vec4(value, value, value, value));
     }
 }
 
@@ -225,7 +225,7 @@ TEST_P(TextureTest, Reads1D)
     shader.SetTexture("Map", CreateRow(TT_1D));
     const Image image = Render(shader, PF_A8R8G8B8, 4, 1);
     for (unsigned int i = 0; i < 4; i++)
-        EXPECT_PIXEL(image, i, 0, Vec4f(0.2f * (float)(i + 1), 0.f, 0.f, 1.f));
+        EXPECT_PIXEL(image, i, 0, glm::vec4(0.2f * (float)(i + 1), 0.f, 0.f, 1.f));
 }
 
 TEST_P(TextureTest, ReadsCompressedMipsWithPartlyUsedBlocks)
@@ -243,17 +243,17 @@ TEST_P(TextureTest, ReadsCompressedMipsWithPartlyUsedBlocks)
     const Shader shader = CompilePixelShader("Sampler2D Map; float4 psmain(PIXEL_POSITION) : OUT_COLOR(0) { return SAMPLE_2D_LOD(Map, (PIXEL_INDEX + 0.5) / 6, 1); }");
     shader.SetTexture("Map", handle);
     const Image image = Render(shader, PF_A8R8G8B8, 6, 6);
-    EXPECT_PIXEL(image, 3, 3, Vec4f(1.f, 0.f, 0.f, 1.f));
-    EXPECT_PIXEL(image, 5, 3, Vec4f(0.f, 1.f, 0.f, 1.f));
-    EXPECT_PIXEL(image, 3, 5, Vec4f(0.f, 0.f, 1.f, 1.f));
-    EXPECT_PIXEL(image, 5, 5, Vec4f(1.f, 1.f, 1.f, 1.f));
+    EXPECT_PIXEL(image, 3, 3, glm::vec4(1.f, 0.f, 0.f, 1.f));
+    EXPECT_PIXEL(image, 5, 3, glm::vec4(0.f, 1.f, 0.f, 1.f));
+    EXPECT_PIXEL(image, 3, 5, glm::vec4(0.f, 0.f, 1.f, 1.f));
+    EXPECT_PIXEL(image, 5, 5, glm::vec4(1.f, 1.f, 1.f, 1.f));
 }
 
 TEST_P(TextureTest, AddressesOutsideTexels)
 {
     const Handle<Texture> handle = CreateRow(TT_2D);
     Texture& texture = *GetResources().GetTexture(handle);
-    texture.SetBorderColor(Vec4f(1.f, 1.f, 1.f, 1.f));
+    texture.SetBorderColor(glm::vec4(1.f, 1.f, 1.f, 1.f));
     const std::pair<SamplerAddressingMode, float> modes[] = { { SAM_WRAP, 0.4f }, { SAM_CLAMP, 0.8f }, { SAM_MIRROR, 0.6f }, { SAM_BORDER, 1.f } };
     for (const auto& mode : modes)
     {
@@ -280,31 +280,31 @@ TEST_P(TextureTest, ConvertsFromSRGB)
     Texture& texture = *GetResources().GetTexture(handle);
     Upload(texture, texel);
 
-    EXPECT_PIXEL_NEAR(DrawTexture(texture, handle), 0, 0, Vec4f(0.737f, 0.349f, 1.f, 0.502f), 0.001f);
+    EXPECT_PIXEL_NEAR(DrawTexture(texture, handle), 0, 0, glm::vec4(0.737f, 0.349f, 1.f, 0.502f), 0.001f);
     texture.SetSRGBEnabled(true);
-    EXPECT_PIXEL_NEAR(DrawTexture(texture, handle), 0, 0, Vec4f(0.503f, 0.1f, 1.f, 0.502f), 0.002f);
+    EXPECT_PIXEL_NEAR(DrawTexture(texture, handle), 0, 0, glm::vec4(0.503f, 0.1f, 1.f, 0.502f), 0.002f);
 }
 
 TEST_P(TextureTest, ChoosesMip)
 {
     const Handle<Texture> handle = CreateNumberedMips(64);
     Texture& texture = *GetResources().GetTexture(handle);
-    EXPECT_NEAR(FindMip(handle, Vec2f(1.f, 1.f)), 0.f, 0.1f);
-    EXPECT_NEAR(FindMip(handle, Vec2f(4.f, 4.f)), 2.f, 0.1f);
-    EXPECT_NEAR(FindMip(handle, Vec2f(8.f, 1.f)), 3.f, 0.1f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(1.f, 1.f)), 0.f, 0.1f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(4.f, 4.f)), 2.f, 0.1f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(8.f, 1.f)), 3.f, 0.1f);
 
     texture.SetMipLodBias(1.f);
-    EXPECT_NEAR(FindMip(handle, Vec2f(4.f, 4.f)), 3.f, 0.1f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(4.f, 4.f)), 3.f, 0.1f);
     texture.SetMipLodBias(-1.5f);
-    EXPECT_NEAR(FindMip(handle, Vec2f(4.f, 4.f)), 0.5f, 0.1f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(4.f, 4.f)), 0.5f, 0.1f);
 }
 
 TEST_P(TextureTest, AnisotropicFilterReadsLargerMip)
 {
     const Handle<Texture> handle = CreateNumberedMips(64);
     GetResources().GetTexture(handle)->SetAnisotropy(16);
-    EXPECT_LT(FindMip(handle, Vec2f(8.f, 1.f)), 1.f);
-    EXPECT_NEAR(FindMip(handle, Vec2f(4.f, 4.f)), 2.f, 0.2f);
+    EXPECT_LT(FindMip(handle, glm::vec2(8.f, 1.f)), 1.f);
+    EXPECT_NEAR(FindMip(handle, glm::vec2(4.f, 4.f)), 2.f, 0.2f);
 }
 
 TEST_P(TextureTest, AddressesAxesIndependently)
@@ -322,5 +322,5 @@ TEST_P(TextureTest, AddressesAxesIndependently)
 
     const Shader shader = CompilePixelShader("Sampler3D Map; float4 psmain() : OUT_COLOR(0) { return SAMPLE_3D_LOD(Map, float3(1.375, 1.375, 1.375), 0); }");
     shader.SetTexture("Map", handle);
-    EXPECT_PIXEL(Render(shader), 8, 8, Vec4f(0.6f, 0.2f, 0.4f, 1.f));
+    EXPECT_PIXEL(Render(shader), 8, 8, glm::vec4(0.6f, 0.2f, 0.4f, 1.f));
 }

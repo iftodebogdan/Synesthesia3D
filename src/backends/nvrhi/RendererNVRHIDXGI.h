@@ -105,8 +105,8 @@ namespace Synesthesia3D
         void DestroyDeviceAndSwapchain();
 
         nvrhi::IFramebuffer* const GetBackBufferFramebuffer(const bool srgb) const override;
-        const Vec2i GetBackBufferSize() const override;
-        const bool ApplyDisplayMode(const Vec2i size, const bool fullscreen, const unsigned int refreshRate) override;
+        const glm::ivec2 GetBackBufferSize() const override;
+        const bool ApplyDisplayMode(const glm::ivec2 size, const bool fullscreen, const unsigned int refreshRate) override;
         const bool IsDeviceLost() const override;
         const bool UpdateDisplayModes() override;
         const bool RecreateDevice() override;

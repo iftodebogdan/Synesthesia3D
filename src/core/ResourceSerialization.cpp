@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <iostream>
+
 #include <Synesthesia3D/ResourceData.h>
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ResourceManager.h>
@@ -284,22 +286,22 @@ namespace Synesthesia3D
         output_out.write((const char*)&mat_in.fRefractIndex, sizeof(float));
 
         // diffuse base color
-        output_out.write((const char*)mat_in.vColorDiffuse.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorDiffuse, sizeof(glm::vec3));
 
         // ambient base color
-        output_out.write((const char*)mat_in.vColorAmbient.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorAmbient, sizeof(glm::vec3));
 
         // specular base color
-        output_out.write((const char*)mat_in.vColorSpecular.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorSpecular, sizeof(glm::vec3));
 
         // emissive base color
-        output_out.write((const char*)mat_in.vColorEmissive.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorEmissive, sizeof(glm::vec3));
 
         // transparency base color
-        output_out.write((const char*)mat_in.vColorTransparent.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorTransparent, sizeof(glm::vec3));
 
         // reflection base color
-        output_out.write((const char*)mat_in.vColorReflective.getData(), sizeof(Vec3f));
+        output_out.write((const char*)&mat_in.vColorReflective, sizeof(glm::vec3));
 
         // number of associated textures
         unsigned int texCount = (unsigned int)mat_in.arrTexture.size();
@@ -357,22 +359,22 @@ namespace Synesthesia3D
         s_in.read((char*)&mat_out.fRefractIndex, sizeof(float));
 
         // diffuse base color
-        s_in.read((char*)mat_out.vColorDiffuse.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorDiffuse, sizeof(glm::vec3));
 
         // ambient base color
-        s_in.read((char*)mat_out.vColorAmbient.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorAmbient, sizeof(glm::vec3));
 
         // specular base color
-        s_in.read((char*)mat_out.vColorSpecular.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorSpecular, sizeof(glm::vec3));
 
         // emissive base color
-        s_in.read((char*)mat_out.vColorEmissive.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorEmissive, sizeof(glm::vec3));
 
         // transparency base color
-        s_in.read((char*)mat_out.vColorTransparent.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorTransparent, sizeof(glm::vec3));
 
         // reflection base color
-        s_in.read((char*)mat_out.vColorReflective.getData(), sizeof(Vec3f));
+        s_in.read((char*)&mat_out.vColorReflective, sizeof(glm::vec3));
 
         // number of associated textures
         unsigned int texCount = (unsigned int)mat_out.arrTexture.size();
@@ -525,7 +527,7 @@ namespace Synesthesia3D
 
         output_out.write((char*)&tex_in.m_nDimensionCount, sizeof(unsigned int));
         for (unsigned int i = 0; i < tex_in.m_nMipCount; i++)
-            output_out.write((char*)&tex_in.m_nDimension[i], sizeof(Vec<unsigned int, 3U>));
+            output_out.write((char*)&tex_in.m_nDimension[i], sizeof(glm::uvec3));
         for (unsigned int i = 0; i < tex_in.m_nMipCount; i++)
             output_out.write((char*)&tex_in.m_nMipSizeBytes[i], sizeof(unsigned int));
         for (unsigned int i = 0; i < tex_in.m_nMipCount; i++)
@@ -544,7 +546,7 @@ namespace Synesthesia3D
 
         s_in.read((char*)&tex_out.m_nDimensionCount, sizeof(unsigned int));
         for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)
-            s_in.read((char*)&tex_out.m_nDimension[i], sizeof(Vec<unsigned int, 3U>));
+            s_in.read((char*)&tex_out.m_nDimension[i], sizeof(glm::uvec3));
         for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)
             s_in.read((char*)&tex_out.m_nMipSizeBytes[i], sizeof(unsigned int));
         for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)

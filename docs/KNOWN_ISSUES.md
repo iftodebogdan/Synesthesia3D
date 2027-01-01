@@ -18,7 +18,6 @@ Unless an entry says otherwise, it was found by reading the code on 2026-12-20 a
 | Where | Problem |
 |---|---|
 | `ColorUtility` | DXT3 and DXT5 conversion is not implemented, so `TextureCompiler` cannot convert to or from them or generate their mips |
-| `HalfFloat` | 0.0 converts to the smallest normal half (about 6e-5) |
 | `ResourceManager::CreateVertexFormat()` | each backend repeats the code of `VertexFormat::Initialize()`, which nothing calls |
 | `CubeFace` | the names do not match the order of the graphics APIs: `FACE_XNEG`, the first one, is their +X |
 | asset loading | the sizes stored in a decompressed file are not checked, which makes untrusted files unsafe |

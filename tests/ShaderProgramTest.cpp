@@ -91,7 +91,7 @@ TEST_P(ShaderProgramTest, UsesOtherEntryPoint)
     EXPECT_STREQ(shader.pProgram->GetEntryPoint(), "other");
     EXPECT_EQ(shader.pProgram->GetFilePath(), path);
     shader.pInput = GetResources().GetShaderInput(GetResources().CreateShaderInput(shader.pProgram));
-    EXPECT_PIXEL(Render(shader), 8, 8, Vec4f(0.2f, 0.4f, 0.6f, 0.8f));
+    EXPECT_PIXEL(Render(shader), 8, 8, glm::vec4(0.2f, 0.4f, 0.6f, 0.8f));
 }
 
 TEST_P(ShaderProgramTest, InputsAreIndependent)
@@ -99,8 +99,8 @@ TEST_P(ShaderProgramTest, InputsAreIndependent)
     const Shader red = CompileColor();
     Shader green = red;
     green.pInput = GetResources().GetShaderInput(GetResources().CreateShaderInput(green.pProgram));
-    red.pInput->SetFloat4(red["Color"], Vec4f(1.f, 0.f, 0.f, 0.f));
-    green.pInput->SetFloat4(green["Color"], Vec4f(0.f, 1.f, 0.f, 0.f));
+    red.pInput->SetFloat4(red["Color"], glm::vec4(1.f, 0.f, 0.f, 0.f));
+    green.pInput->SetFloat4(green["Color"], glm::vec4(0.f, 1.f, 0.f, 0.f));
 
     const Image image = DrawInto(CreateTarget(), [&]()
     {
@@ -108,34 +108,34 @@ TEST_P(ShaderProgramTest, InputsAreIndependent)
         DrawRect(green, { 4, 0, 8, 16 });
         DrawRect(red, { 8, 0, 12, 16 });
     });
-    EXPECT_PIXEL(image, 2, 8, Vec4f(1.f, 0.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 6, 8, Vec4f(0.f, 1.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 10, 8, Vec4f(1.f, 0.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 2, 8, glm::vec4(1.f, 0.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 6, 8, glm::vec4(0.f, 1.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 10, 8, glm::vec4(1.f, 0.f, 0.f, 0.f));
 }
 
 TEST_P(ShaderProgramTest, CommitsChangesWhileEnabled)
 {
     const Shader vertexShader = CompilePassThrough(), pixelShader = CompileColor();
-    VertexBuffer& left = CreateRect({ 0, 0, 4, 16 }, Vec2i(16, 16)), &middle = CreateRect({ 4, 0, 8, 16 }, Vec2i(16, 16)),
-        &right = CreateRect({ 8, 0, 16, 16 }, Vec2i(16, 16));
+    VertexBuffer& left = CreateRect({ 0, 0, 4, 16 }, glm::ivec2(16, 16)), &middle = CreateRect({ 4, 0, 8, 16 }, glm::ivec2(16, 16)),
+        &right = CreateRect({ 8, 0, 16, 16 }, glm::ivec2(16, 16));
     const Image image = DrawInto(CreateTarget(), [&]()
     {
         vertexShader.pProgram->Enable(vertexShader.pInput);
-        pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(1.f, 0.f, 0.f, 0.f));
+        pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(1.f, 0.f, 0.f, 0.f));
         pixelShader.pProgram->Enable(pixelShader.pInput);
         GetRenderer().DrawVertexBuffer(&left);
-        pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.f, 1.f, 0.f, 0.f));
+        pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(0.f, 1.f, 0.f, 0.f));
         pixelShader.pProgram->CommitShaderInput(pixelShader.pInput);
         GetRenderer().DrawVertexBuffer(&middle);
-        pixelShader.pInput->SetFloat4(pixelShader["Color"], Vec4f(0.f, 0.f, 1.f, 0.f));
+        pixelShader.pInput->SetFloat4(pixelShader["Color"], glm::vec4(0.f, 0.f, 1.f, 0.f));
         pixelShader.pProgram->CommitShaderInput();
         GetRenderer().DrawVertexBuffer(&right);
         pixelShader.pProgram->Disable();
         vertexShader.pProgram->Disable();
     });
-    EXPECT_PIXEL(image, 2, 8, Vec4f(1.f, 0.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 6, 8, Vec4f(0.f, 1.f, 0.f, 0.f));
-    EXPECT_PIXEL(image, 12, 8, Vec4f(0.f, 0.f, 1.f, 0.f));
+    EXPECT_PIXEL(image, 2, 8, glm::vec4(1.f, 0.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 6, 8, glm::vec4(0.f, 1.f, 0.f, 0.f));
+    EXPECT_PIXEL(image, 12, 8, glm::vec4(0.f, 0.f, 1.f, 0.f));
 }
 
 TEST_P(ShaderProgramTest, VertexShaderHasItsOwnTextures)
@@ -155,9 +155,9 @@ TEST_P(ShaderProgramTest, VertexShaderHasItsOwnTextures)
     )");
 
     // One is read without filtering, the other one between two texels
-    const Vec4f colors[] = { Vec4f(0.2f, 0.4f, 0.f, 0.f), Vec4f(1.f, 1.f, 0.f, 0.f) };
-    const Vec4f map[] = { Vec4f(0.f, 0.2f, 0.f, 0.f), Vec4f(1.f, 0.6f, 0.f, 0.f) };
-    const auto create = [&](const Vec4f* const texels, const SamplerFilter filter)
+    const glm::vec4 colors[] = { glm::vec4(0.2f, 0.4f, 0.f, 0.f), glm::vec4(1.f, 1.f, 0.f, 0.f) };
+    const glm::vec4 map[] = { glm::vec4(0.f, 0.2f, 0.f, 0.f), glm::vec4(1.f, 0.6f, 0.f, 0.f) };
+    const auto create = [&](const glm::vec4* const texels, const SamplerFilter filter)
     {
         const Handle<Texture> handle = GetResources().CreateTexture(PF_A32B32G32R32F, TT_2D, 2, 1, 1, 1);
         Upload(*GetResources().GetTexture(handle), texels);
@@ -167,9 +167,9 @@ TEST_P(ShaderProgramTest, VertexShaderHasItsOwnTextures)
     vertexShader.SetTexture("Colors", create(colors, SF_MIN_MAG_POINT_MIP_NONE));
     pixelShader.SetTexture("Map", create(map, SF_MIN_MAG_LINEAR_MIP_NONE));
 
-    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, Vec2i(16, 16));
+    VertexBuffer& vertices = CreateRect({ 0, 0, 16, 16 }, glm::ivec2(16, 16));
     const Image image = DrawInto(CreateTarget(), [&]() { Draw(vertexShader, pixelShader, vertices); });
-    EXPECT_PIXEL(image, 8, 8, Vec4f(0.2f, 0.4f, 0.5f, 0.4f));
+    EXPECT_PIXEL(image, 8, 8, glm::vec4(0.2f, 0.4f, 0.5f, 0.4f));
 }
 
 TEST_P(ShaderProgramTest, CanBeReleased)

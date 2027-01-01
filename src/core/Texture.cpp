@@ -273,7 +273,7 @@ Texture::Texture(
     m_tSamplerStates.nAnisotropy = 1u;
     m_tSamplerStates.fLodBias = 0.f;
     m_tSamplerStates.eFilter = SF_MIN_MAG_POINT_MIP_NONE;
-    m_tSamplerStates.vBorderColor = Vec4f(0.f, 0.f, 0.f, 0.f);
+    m_tSamplerStates.vBorderColor = glm::vec4(0.f, 0.f, 0.f, 0.f);
     for (unsigned int dim = 0; dim < 3; dim++)
         m_tSamplerStates.eAddressingMode[dim] = SAM_WRAP;
     m_tSamplerStates.bSRGBEnabled = false;
@@ -302,7 +302,7 @@ Texture::Texture(
     ValidatePixelFormat(m_ePixelFormat, texType, usage);
 
     // Calculate mipmap properties (dimensions, memory used, etc.)
-    ComputeTextureProperties(Vec3i(sizeX, sizeY, sizeZ));
+    ComputeTextureProperties(glm::ivec3(sizeX, sizeY, sizeZ));
 
     // Allocate memory for our texture
     if (!IsRenderTarget() && !IsDepthStencil())
@@ -318,7 +318,7 @@ Texture::Texture(
 Texture::~Texture()
 {}
 
-void Texture::ComputeTextureProperties(const Vec3i dimensions)
+void Texture::ComputeTextureProperties(const glm::ivec3 dimensions)
 {
     if ((dimensions[0] <= 0 || dimensions[1] <= 0) && (IsRenderTarget() || IsDepthStencil()))
         m_bIsDynamicRT = true;
@@ -368,7 +368,7 @@ void Texture::ComputeTextureProperties(const Vec3i dimensions)
         _BitScanReverse((unsigned long*)&maxMipmapLevelsX, m_nDimension[0][0]);
         _BitScanReverse((unsigned long*)&maxMipmapLevelsY, m_nDimension[0][1]);
         _BitScanReverse((unsigned long*)&maxMipmapLevelsZ, m_nDimension[0][2]);
-        unsigned int maxMipmapLevels = (unsigned int)Math::Max(maxMipmapLevelsX, maxMipmapLevelsY, maxMipmapLevelsZ) + 1;
+        unsigned int maxMipmapLevels = (unsigned int)std::max({ maxMipmapLevelsX, maxMipmapLevelsY, maxMipmapLevelsZ }) + 1;
 
         if (m_nMipCount == 0 || m_nMipCount > maxMipmapLevels || IsRenderTarget())
             m_nMipCount = maxMipmapLevels;
@@ -454,7 +454,7 @@ void Texture::SetDynamicSizeRatios(const float widthRatio, const float heightRat
 
         Unbind();
 
-        ComputeTextureProperties(Vec3i(0, 0, 1));
+        ComputeTextureProperties(glm::ivec3(0, 0, 1));
 
         // GetMipData() allocates it again on demand
         delete[] m_pData;
@@ -504,7 +504,7 @@ const bool Texture::GenerateMips()
 
     // Compressed mips are stored in whole blocks of 4x4 texels
     const unsigned int minSize = IsCompressed() ? 4 : 1;
-    std::vector<Vec4f> rgba(Math::Max(GetWidth(), minSize) * Math::Max(GetHeight(), minSize) * GetDepth());
+    std::vector<glm::vec4> rgba(std::max(GetWidth(), minSize) * std::max(GetHeight(), minSize) * GetDepth());
 
     const bool isCube = GetTextureType() == TT_CUBE;
     const unsigned int faceCount = isCube ? FACE_MAX : 1;
@@ -524,10 +524,10 @@ const bool Texture::GenerateMips()
             const unsigned int heightDst = GetHeight(mip);
             const unsigned int depthDst = GetDepth(mip);
 
-            const unsigned int rowSrc = Math::Max(widthSrc, minSize);
-            const unsigned int rowDst = Math::Max(widthDst, minSize);
-            const unsigned int areaSrc = rowSrc * Math::Max(heightSrc, minSize);
-            const unsigned int areaDst = rowDst * Math::Max(heightDst, minSize);
+            const unsigned int rowSrc = std::max(widthSrc, minSize);
+            const unsigned int rowDst = std::max(widthDst, minSize);
+            const unsigned int areaSrc = rowSrc * std::max(heightSrc, minSize);
+            const unsigned int areaDst = rowDst * std::max(heightDst, minSize);
 
             assert(widthDst < widthSrc || heightDst < heightSrc || depthDst < depthSrc);
 
@@ -535,15 +535,15 @@ const bool Texture::GenerateMips()
 
             // Averages 2 texels in every direction in which there are that many. The result can go into the same
             // buffer, because no texel is written before it was read for the last time.
-            const unsigned int countX = Math::Min(widthSrc, 2u);
-            const unsigned int countY = Math::Min(heightSrc, 2u);
-            const unsigned int countZ = Math::Min(depthSrc, 2u);
+            const unsigned int countX = std::min(widthSrc, 2u);
+            const unsigned int countY = std::min(heightSrc, 2u);
+            const unsigned int countZ = std::min(depthSrc, 2u);
 
             for (unsigned int z = 0; z < depthDst; z++)
                 for (unsigned int y = 0; y < heightDst; y++)
                     for (unsigned int x = 0; x < widthDst; x++)
                     {
-                        Vec4f sum(0.f, 0.f, 0.f, 0.f);
+                        glm::vec4 sum(0.f, 0.f, 0.f, 0.f);
                         for (unsigned int k = 0; k < countZ; k++)
                             for (unsigned int j = 0; j < countY; j++)
                                 for (unsigned int i = 0; i < countX; i++)
@@ -563,7 +563,7 @@ void Texture::Bind()
 {
     if (m_bIsDynamicRT)
     {
-        ComputeTextureProperties(Vec3i(0, 0, 1));
+        ComputeTextureProperties(glm::ivec3(0, 0, 1));
 
         // GetMipData() allocates it again on demand
         delete[] m_pData;
@@ -694,7 +694,7 @@ const CubeFace Texture::GetLockedCubeFace() const
 
 void Texture::SetAnisotropy(const unsigned int anisotropy)
 {
-    m_tSamplerStates.nAnisotropy = Math::clamp(anisotropy, 1u, (unsigned int)MAX_ANISOTROPY);
+    m_tSamplerStates.nAnisotropy = std::clamp(anisotropy, 1u, (unsigned int)MAX_ANISOTROPY);
 }
 
 void Texture::SetMipLodBias(const float lodBias)
@@ -707,7 +707,7 @@ void Texture::SetFilter(const SamplerFilter filter)
     m_tSamplerStates.eFilter = filter;
 }
 
-void Texture::SetBorderColor(const Vec4f rgba)
+void Texture::SetBorderColor(const glm::vec4 rgba)
 {
     m_tSamplerStates.vBorderColor = rgba;
 }
@@ -754,7 +754,7 @@ const SamplerFilter Texture::GetFilter() const
     return m_tSamplerStates.eFilter;
 }
 
-const Vec4f Texture::GetBorderColor() const
+const glm::vec4 Texture::GetBorderColor() const
 {
     return m_tSamplerStates.vBorderColor;
 }

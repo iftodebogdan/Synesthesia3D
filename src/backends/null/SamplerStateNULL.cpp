@@ -18,7 +18,7 @@ const bool SamplerStateNULL::SetFilter(const unsigned int slot, const SamplerFil
     return SamplerState::SetFilter(slot, filter);
 }
 
-const bool SamplerStateNULL::SetBorderColor(const unsigned int slot, const Vec4f& rgba)
+const bool SamplerStateNULL::SetBorderColor(const unsigned int slot, const glm::vec4& rgba)
 {
     return SamplerState::SetBorderColor(slot, rgba);
 }

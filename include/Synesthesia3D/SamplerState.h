@@ -55,7 +55,7 @@ namespace Synesthesia3D
          *
          * @return  Success of operation.
          */
-                const bool                  SetBorderColor(const unsigned int slot, const gmtl::Vec4f& rgba);
+                const bool                  SetBorderColor(const unsigned int slot, const glm::vec4& rgba);
 
         /**
          * @brief   Sets the texture addressing mode on the U axis.
@@ -145,7 +145,7 @@ namespace Synesthesia3D
          *
          * @return  Border color for specified sampler slot.
          */
-                const gmtl::Vec4f&          GetBorderColor(const unsigned int slot) const;
+                const glm::vec4&            GetBorderColor(const unsigned int slot) const;
 
         /**
          * @brief   Retrieves the texture addressing mode on the U axis.

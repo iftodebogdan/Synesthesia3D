@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
 #include <windows.h>
 
 #include <algorithm>
@@ -36,6 +35,3 @@
 #include <Synesthesia3D/VertexFormat.h>
 #include <Synesthesia3D/utils/ColorUtility.h>
 #include <Synesthesia3D/utils/HalfFloat.h>
-
-// The private headers of Synesthesia3D need this
-using namespace gmtl;

@@ -176,7 +176,7 @@ void RenderTargetNVRHI::Bind()
     ApplyInitialColor();
 }
 
-void RenderTargetNVRHI::FillColorBuffers(const Vec4f& color)
+void RenderTargetNVRHI::FillColorBuffers(const glm::vec4& color)
 {
     RendererNVRHI* const renderContext = RendererNVRHI::GetInstance();
     renderContext->ExecuteCommands(

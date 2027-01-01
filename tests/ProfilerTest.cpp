@@ -17,9 +17,9 @@ TEST_P(ProfilerTest, MeasuresMarkers)
         DrawInto(target, [this]()
         {
             PUSH_PROFILE_MARKER_WITH_GPU_QUERY("outer");
-            DrawRect(Vec4f(1.f, 0.f, 0.f, 0.f), { 0, 0, 256, 256 });
+            DrawRect(glm::vec4(1.f, 0.f, 0.f, 0.f), { 0, 0, 256, 256 });
             PUSH_PROFILE_MARKER_WITH_GPU_QUERY("inner");
-            DrawRect(Vec4f(0.f, 1.f, 0.f, 0.f), { 0, 0, 256, 256 });
+            DrawRect(glm::vec4(0.f, 1.f, 0.f, 0.f), { 0, 0, 256, 256 });
             POP_PROFILE_MARKER();
             PUSH_PROFILE_MARKER("not measured");
             POP_PROFILE_MARKER();
