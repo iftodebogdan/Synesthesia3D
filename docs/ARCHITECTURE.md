@@ -67,7 +67,7 @@ src/                          precompiled header
 external/                     vendored: d3d9, d3d9on12, gmtl
 external/vcpkg-ports/         vcpkg recipes of our own: NVRHI
 tools/                        ModelCompiler, TextureCompiler, common code, and vcpkg.json with the libraries only they need
-tests/                        the test program, and vcpkg.json with Google Test
+tests/                        the test program, vcpkg.json with Google Test, and a script that downloads WARP and lavapipe
 sharpmake/                    build scripts, also included by consumers
 docs/                         this document, AI journal, Doxygen config and logo
 .github/workflows/            builds everything and runs the tests for every pull request on GitHub, and merges it
@@ -143,6 +143,7 @@ It runs [Sharpmake](https://github.com/ubisoft/Sharpmake), which creates the pro
 | `sharpmake/Synesthesia3D.sharpmake.cs` | the library, with the list of its backends, and `ShaderBuildStep`, which compiles a shader of an application for every graphics API, to find errors early |
 | `sharpmake/Synesthesia3DTools.sharpmake.cs` | the asset tools, and `AssetProject` for applications |
 | `sharpmake/Synesthesia3DTests.sharpmake.cs` | the test program. Consumers do not include it |
+| `sharpmake/generate.ps1`, `download.ps1` | what `generate.bat` runs, and its function for downloads with a hash |
 | `sharpmake/BuildSteps.props` | runs build steps in parallel, for which Sharpmake has no setting |
 
 A project takes every source file in its folders. **Run `generate.bat` again after adding, moving or deleting files**, and never edit a generated project.
@@ -730,12 +731,13 @@ General rules:
 
 ### Test a change
 
-`Synesthesia3DTests` draws small pictures into render targets, reads them back and compares pixels with calculated numbers. There are no stored pictures. Its window stays hidden. Visual Studio's Test Explorer lists the tests, and can run and debug a single one.
+`Synesthesia3DTests` renders small images into render targets, reads them back and compares pixels with calculated numbers. There are no reference images. Its window stays hidden. Visual Studio's Test Explorer lists the tests, and can run and debug a single one.
 
-- `RendererTest` is the base class of a test that draws. `INSTANTIATE_FOR_ALL_APIS` runs it on every API, and a second time on Direct3D 11 and 12 in software. The name says where: `Vulkan/DrawTest.UsesIndices/0`. To run one API, use `--gtest_filter=Vulkan*`.
+- `RendererTest` is the base class of a test that draws. `INSTANTIATE_FOR_ALL_APIS` runs it on every API, and a second time on Direct3D 11 and 12 in software rendering mode (`RendererSettings::bSoftwareRenderer`), which uses the processor instead of a graphics card. The name says where: `Vulkan/DrawTest.UsesIndices/0`. To run one API, use `--gtest_filter=Vulkan*`.
 - The tests of an API share one renderer, because creating it takes longest. A test that fails or changes the size gets it replaced.
 - In Debug, a test also fails if a debug layer complains (`ExpectNoProblems()`), and the program fails if memory leaks. A missing debug layer is reported once.
-- GitHub runs the tests without an API, those in software and those of Vulkan, in Debug and Release. Its machines have no graphics card, so the workflow installs lavapipe there, Mesa's Vulkan driver that draws on the processor. Direct3D 9 and graphics cards are only tested on a developer's PC.
+- GitHub runs the tests that need no graphics API, those of Direct3D 11 and 12 in software rendering mode, and those of Vulkan, in Debug and Release. Its machines have no graphics card, so the Vulkan tests use lavapipe, Mesa's software rendering driver. Direct3D 9 and graphics cards are only tested on a developer's PC.
+- `tests/get_software_renderer.ps1` downloads lavapipe, or Microsoft's package of WARP, in a pinned version. The render tests of applications use it too, because every version renders slightly different images. To update one, change its version and hash there. On GitHub, it also installs Vulkan's loader and registers lavapipe.
 - To run the Vulkan tests with lavapipe on a PC with a graphics card, set the environment variable `VK_DRIVER_FILES` to the path of its `lvp_icd.x86_64.json`, with backslashes.
 - The asset tools are tested with a tiny model and a tiny image. The test program starts them from its own folder.
 - Not covered: exclusive fullscreen, Alt+Tab, Remote Desktop and a real reset of the graphics card.
