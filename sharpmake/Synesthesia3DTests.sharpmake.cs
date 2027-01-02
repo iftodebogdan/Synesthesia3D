@@ -34,7 +34,6 @@ namespace Synesthesia
             conf.IncludePrivatePaths.Add("[project.SourceRootPath]");
             conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "src")); // for tests of the inside
             conf.AddPrivateDependency<TestLibraries>(target);
-            conf.AddPrivateDependency<Synesthesia3DLibraries>(target); // LZ4
             conf.AddPrivateDependency<Synesthesia3D>(target);
             Synesthesia3D.ConfigureProgram(conf);
 

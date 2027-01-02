@@ -4,13 +4,12 @@
 #include <IL/ilu.h>
 //#include <IL/ilut.h>
 
-#include <lz4hc.h>
-
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/Texture.h>
 #include <Synesthesia3D/ResourceManager.h>
 using namespace Synesthesia3D;
 
+#include "utils/AssetFile.h"
 #include "../common/Directories.h"
 #include "../common/Logging.h"
 #include "TextureCompiler.h"
@@ -635,28 +634,7 @@ bool TextureCompiler::Run(int argc, char* argv[])
     ostringstream rawTextureBuffer;
     rawTextureBuffer << *texDst;
 
-    const unsigned int uncompressedSize = (unsigned int)rawTextureBuffer.str().size();
-    const unsigned int compressedSizeMax = (unsigned int)LZ4_compressBound(uncompressedSize);
-    char* const compressedBuffer = new char[compressedSizeMax];
-    const int compressedSize = LZ4_compress_HC(rawTextureBuffer.str().c_str(), compressedBuffer, (int)rawTextureBuffer.str().size(), compressedSizeMax, LZ4HC_CLEVEL_DEFAULT);
-    //const int compressedSize = LZ4_compress_default(rawTextureBuffer.str().c_str(), compressedBuffer, (int)rawTextureBuffer.str().size(), compressedSizeMax);
-
-    ofstream outTexture;
-    outTexture.open(outFilePath.c_str(), ofstream::trunc | ofstream::binary);
-#ifdef _DEBUG
-    outTexture.setf(ios_base::unitbuf);
-#endif
-    outTexture.write(S3D_TEXTURE_FILE_HEADER, S3D_TEXTURE_FILE_HEADER_SIZE);
-    const unsigned int fileVersion = S3D_TEXTURE_FILE_VERSION;
-    outTexture.write((char*)&fileVersion, sizeof(unsigned int));
-    outTexture.write((char*)&compressedSize, sizeof(unsigned int));
-    outTexture.write((char*)&uncompressedSize, sizeof(unsigned int));
-    outTexture.write(compressedBuffer, compressedSize);
-    outTexture.close();
-
-    delete[] compressedBuffer;
-
-    if (!outTexture)
+    if (!WriteAssetFile(outFilePath, { S3D_TEXTURE_FILE_HEADER, S3D_TEXTURE_FILE_HEADER_SIZE }, S3D_TEXTURE_FILE_VERSION, rawTextureBuffer.str()))
     {
         LogError(Log, argv[argc - 1], "Could not write " + outFilePath);
         Renderer::DestroyInstance();

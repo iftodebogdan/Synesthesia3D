@@ -58,8 +58,8 @@ namespace Synesthesia
             conf.Options.Add(Options.Vc.Linker.SubSystem.Console);
             AddPrecompiledHeader(conf);
             conf.IncludePrivatePaths.Add("[project.SourceRootPath]");
+            conf.IncludePrivatePaths.Add(Path.Combine(Folders.Synesthesia3D, "src")); // for the format of the files
             conf.AddPrivateDependency<AssetToolLibraries>(target);
-            conf.AddPrivateDependency<Synesthesia3DLibraries>(target); // LZ4
             conf.AddPrivateDependency<Synesthesia3DForTools>(target);
             if (IsForApplication)
                 conf.TargetPath = Folders.Tools;
@@ -133,6 +133,7 @@ namespace Synesthesia
                 Path.Combine(Folders.Synesthesia3D, @"include\Synesthesia3D\ResourceData.h"),
                 Path.Combine(Folders.Synesthesia3D, @"src\core\ResourceSerialization.cpp"),
                 Path.Combine(Folders.Synesthesia3D, @"src\core\Texture.cpp"),
+                Path.Combine(Folders.Synesthesia3D, @"src\utils\AssetFile.cpp"),
                 Path.Combine(Folders.Synesthesia3D, @"src\utils\ColorUtility.cpp"));
 
             conf.CustomFileBuildSteps.Add(step);

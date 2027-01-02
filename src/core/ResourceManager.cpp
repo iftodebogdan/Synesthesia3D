@@ -12,26 +12,11 @@
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
 
-#include <fstream>
+#include <sstream>
 
+#include "utils/AssetFile.h"
 #include "utils/Debug.h"
 #include "utils/ResourcePool.h"
-
-#include <lz4.h>
-
-struct membuf : std::streambuf {
-    membuf(char const* base, size_t size) {
-        char* p(const_cast<char*>(base));
-        this->setg(p, p, p + size);
-    }
-};
-
-struct imemstream : virtual membuf, std::istream {
-    imemstream(char const* base, size_t size)
-        : membuf(base, size)
-        , std::istream(static_cast<std::streambuf*>(this)) {
-    }
-};
 
 struct ResourceManager::ResourcePools
 {
@@ -195,73 +180,20 @@ const Handle<ShaderInput> ResourceManager::CreateShaderInput(ShaderProgram* cons
 
 const Handle<Texture> ResourceManager::CreateTexture(const char* pathToFile)
 {
-    Handle<Texture> texHandle;
-    std::ifstream texFile;
-    texFile.open(pathToFile, std::ios::binary);
+    std::string contents;
+    if (!ReadAssetFile(pathToFile, { S3D_TEXTURE_FILE_HEADER, S3D_TEXTURE_FILE_HEADER_SIZE }, S3D_TEXTURE_FILE_VERSION, contents))
+        return NullHandle;
 
-    if (texFile.is_open())
+    const Handle<Texture> texHandle = CreateTexture(PF_NONE, TT_1D, 0, 0, 0, 0, BU_NONE);
+    Texture* const tex = GetTexture(texHandle);
+    tex->m_szSourceFile = pathToFile;
+    std::istringstream stream(std::move(contents), std::ios::binary);
+    if (!(stream >> *tex))
     {
-        char fileSignature[S3D_TEXTURE_FILE_HEADER_SIZE];
-        texFile.read(fileSignature, S3D_TEXTURE_FILE_HEADER_SIZE);
-
-        if (memcmp(S3D_TEXTURE_FILE_HEADER, fileSignature, S3D_TEXTURE_FILE_HEADER_SIZE) == 0)
-        {
-            unsigned int fileVersion = 0;
-            texFile.read((char*)&fileVersion, sizeof(unsigned int));
-
-            if (fileVersion == S3D_TEXTURE_FILE_VERSION)
-            {
-                unsigned int compressedBufferSize = 0, decompressedBufferSize = 0;
-                texFile.read((char*)&compressedBufferSize, sizeof(unsigned int));
-                texFile.read((char*)&decompressedBufferSize, sizeof(unsigned int));
-
-                S3D_DBGPRINT("Info: Loading texture %s (compressed size: %.3f KB, decompressed size: %.3f KB, %.2f%% compression ratio)\n",
-                    pathToFile, (float)compressedBufferSize / 1024.f, (float)decompressedBufferSize / 1024.f,
-                    (float)compressedBufferSize / (float)decompressedBufferSize * 100.f);
-
-                if (compressedBufferSize > 0 && compressedBufferSize <= LZ4_COMPRESSBOUND(LZ4_MAX_INPUT_SIZE) &&
-                    decompressedBufferSize > 0 && decompressedBufferSize <= LZ4_MAX_INPUT_SIZE)
-                {
-                    char* const compressedBuffer = new char[compressedBufferSize];
-                    char* const decompressedBuffer = new char[decompressedBufferSize];
-                    texFile.read(compressedBuffer, compressedBufferSize);
-                    const int decompressedBytes = texFile ? LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize) : -1;
-
-                    if (decompressedBytes == decompressedBufferSize)
-                    {
-                        imemstream  texBuffer(decompressedBuffer, decompressedBufferSize);
-                        texHandle = CreateTexture(PF_NONE, TT_1D, 0, 0, 0, 0, BU_NONE);
-                        GetTexture(texHandle)->m_szSourceFile = pathToFile;
-                        texBuffer >> *GetTexture(texHandle);
-                    }
-                    else
-                    {
-                        S3D_DBGPRINT("Error: Texture %s could not be decompressed", pathToFile);
-                        assert(0);
-                    }
-
-                    delete[] compressedBuffer;
-                    delete[] decompressedBuffer;
-                }
-                else
-                {
-                    S3D_DBGPRINT("Error: Texture %s has invalid data size", pathToFile);
-                    assert(0);
-                }
-            }
-            else
-            {
-                S3D_DBGPRINT("Error: Texture %s is version %u but version %u was expected", pathToFile, fileVersion, S3D_TEXTURE_FILE_VERSION);
-                assert(0);
-            }
-        }
-        else
-        {
-            S3D_DBGPRINT("Error: File %s is not a Synesthesia3D texture file", pathToFile);
-            assert(0);
-        }
-
-        texFile.close();
+        S3D_DBGPRINT("Error: Texture %s has invalid contents", pathToFile);
+        assert(0);
+        ReleaseTexture(texHandle);
+        return NullHandle;
     }
 
     return texHandle;
@@ -269,74 +201,20 @@ const Handle<Texture> ResourceManager::CreateTexture(const char* pathToFile)
 
 const Handle<Model> ResourceManager::CreateModel(const char* pathToFile)
 {
-    Handle<Model> modelHandle;
-    std::ifstream modelFile;
-    modelFile.open(pathToFile, std::ios::binary);
+    std::string contents;
+    if (!ReadAssetFile(pathToFile, { S3D_MODEL_FILE_HEADER, S3D_MODEL_FILE_HEADER_SIZE }, S3D_MODEL_FILE_VERSION, contents))
+        return NullHandle;
 
-    if (modelFile.is_open())
+    Model* const mdl = new Model;
+    mdl->szSourceFile = pathToFile;
+    const Handle<Model> modelHandle = AddModel(mdl);
+    std::istringstream stream(std::move(contents), std::ios::binary);
+    if (!(stream >> *mdl))
     {
-        char fileSignature[S3D_MODEL_FILE_HEADER_SIZE];
-        modelFile.read(fileSignature, S3D_MODEL_FILE_HEADER_SIZE);
-
-        if (memcmp(S3D_MODEL_FILE_HEADER, fileSignature, S3D_MODEL_FILE_HEADER_SIZE) == 0)
-        {
-            unsigned int fileVersion = 0;
-            modelFile.read((char*)&fileVersion, sizeof(unsigned int));
-
-            if (fileVersion == S3D_MODEL_FILE_VERSION)
-            {
-                unsigned int compressedBufferSize = 0, decompressedBufferSize = 0;
-                modelFile.read((char*)&compressedBufferSize, sizeof(unsigned int));
-                modelFile.read((char*)&decompressedBufferSize, sizeof(unsigned int));
-
-                S3D_DBGPRINT("Info: Loading model %s (compressed size: %.3f KB, decompressed size: %.3f KB, %.2f%% compression ratio)\n",
-                    pathToFile, (float)compressedBufferSize / 1024.f, (float)decompressedBufferSize / 1024.f,
-                    (float)compressedBufferSize / (float)decompressedBufferSize * 100.f);
-
-                if (compressedBufferSize > 0 && compressedBufferSize <= LZ4_COMPRESSBOUND(LZ4_MAX_INPUT_SIZE) &&
-                    decompressedBufferSize > 0 && decompressedBufferSize <= LZ4_MAX_INPUT_SIZE)
-                {
-                    char* const compressedBuffer = new char[compressedBufferSize];
-                    char* const decompressedBuffer = new char[decompressedBufferSize];
-                    modelFile.read(compressedBuffer, compressedBufferSize);
-                    const int decompressedBytes = modelFile ? LZ4_decompress_safe(compressedBuffer, decompressedBuffer, compressedBufferSize, decompressedBufferSize) : -1;
-
-                    if (decompressedBytes == decompressedBufferSize)
-                    {
-                        imemstream  modelBuffer(decompressedBuffer, decompressedBufferSize);
-                        Model* const mdl = new Model;
-                        mdl->szSourceFile = pathToFile;
-                        modelHandle = AddModel(mdl);
-                        modelBuffer >> *mdl;
-                    }
-                    else
-                    {
-                        S3D_DBGPRINT("Error: Model %s could not be decompressed", pathToFile);
-                        assert(0);
-                    }
-
-                    delete[] compressedBuffer;
-                    delete[] decompressedBuffer;
-                }
-                else
-                {
-                    S3D_DBGPRINT("Error: Model %s has invalid data size", pathToFile);
-                    assert(0);
-                }
-            }
-            else
-            {
-                S3D_DBGPRINT("Error: Model %s is version %u but version %u was expected", pathToFile, fileVersion, S3D_MODEL_FILE_VERSION);
-                assert(0);
-            }
-        }
-        else
-        {
-            S3D_DBGPRINT("Error: File %s is not a Synesthesia3D model file", pathToFile);
-            assert(0);
-        }
-
-        modelFile.close();
+        S3D_DBGPRINT("Error: Model %s has invalid contents", pathToFile);
+        assert(0);
+        ReleaseModel(modelHandle);
+        return NullHandle;
     }
 
     return modelHandle;

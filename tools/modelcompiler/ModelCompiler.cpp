@@ -1,7 +1,5 @@
 #include "stdafx.h"
 
-#include <lz4hc.h>
-
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ResourceManager.h>
 #include <Synesthesia3D/VertexBuffer.h>
@@ -10,6 +8,7 @@
 #include <Synesthesia3D/ResourceData.h>
 using namespace Synesthesia3D;
 
+#include "utils/AssetFile.h"
 #include "../common/Directories.h"
 #include "../common/Logging.h"
 #include "ModelCompiler.h"
@@ -539,28 +538,7 @@ bool ModelCompiler::Run(int argc, char* argv[])
     ostringstream rawModelBuffer;
     rawModelBuffer << model;
 
-    const unsigned int uncompressedSize = (unsigned int)rawModelBuffer.str().size();
-    const unsigned int compressedSizeMax = (unsigned int)LZ4_compressBound(uncompressedSize);
-    char* const compressedBuffer = new char[compressedSizeMax];
-    const int compressedSize = LZ4_compress_HC(rawModelBuffer.str().c_str(), compressedBuffer, (int)rawModelBuffer.str().size(), compressedSizeMax, LZ4HC_CLEVEL_DEFAULT);
-    //const int compressedSize = LZ4_compress_default(rawModelBuffer.str().c_str(), compressedBuffer, (int)rawModelBuffer.str().size(), compressedSizeMax);
-
-    ofstream outModel;
-    outModel.open(outFilePath.c_str(), ofstream::trunc | ofstream::binary);
-#ifdef _DEBUG
-    outModel.setf(ios_base::unitbuf);
-#endif
-    outModel.write(S3D_MODEL_FILE_HEADER, S3D_MODEL_FILE_HEADER_SIZE);
-    const unsigned int fileVersion = S3D_MODEL_FILE_VERSION;
-    outModel.write((char*)&fileVersion, sizeof(unsigned int));
-    outModel.write((char*)&compressedSize, sizeof(unsigned int));
-    outModel.write((char*)&uncompressedSize, sizeof(unsigned int));
-    outModel.write(compressedBuffer, compressedSize);
-    outModel.close();
-
-    delete[] compressedBuffer;
-
-    if (!outModel)
+    if (!WriteAssetFile(outFilePath, { S3D_MODEL_FILE_HEADER, S3D_MODEL_FILE_HEADER_SIZE }, S3D_MODEL_FILE_VERSION, rawModelBuffer.str()))
     {
         LogError(Log, argv[argc - 1], "Could not write " + outFilePath);
         Renderer::DestroyInstance();

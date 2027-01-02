@@ -183,7 +183,7 @@ Every `.cpp` uses the precompiled header `src/stdafx.h`.
 
 ### External libraries
 
-vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, GLM (vectors and matrices), DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL), and `tests/vcpkg.json` Google Test. The classes `Synesthesia3DLibraries`, `AssetToolLibraries` and `TestLibraries` install them when a project that uses them is generated, so an application only gets what it needs. The tools use both, because they write their files with the same LZ4 that Synesthesia3D reads them with.
+vcpkg builds the libraries of a `vcpkg.json` from source. The one in the root lists those of Synesthesia3D itself: NVRHI, LZ4, GLM (vectors and matrices), DXC (the shader compiler for Direct3D 12 and Vulkan, which `ShaderBuildStep` uses, too) and SPIRV-Reflect. `tools/vcpkg.json` lists the libraries that only the asset tools need (assimp and DevIL), and `tests/vcpkg.json` Google Test. The classes `Synesthesia3DLibraries`, `AssetToolLibraries` and `TestLibraries` install them when a project that uses them is generated, so an application only gets what it needs.
 
 - They are static: Debug versions for `Debug`, Release versions for the other configurations. A project links with all libraries of the `vcpkg.json`, and the linker takes what is used.
 - DXC is the exception: Microsoft only offers `dxcompiler.dll` and `dxil.dll`. The build copies them next to every program, and `ShaderCompilerNVRHI` loads them from there.
@@ -585,19 +585,20 @@ One renderer, one rendering thread. Only resource bookkeeping is designed for co
 
 ## 10. Serialization
 
-Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `ResourceManager::CreateTexture(path)` and `CreateModel(path)` in `src/core/ResourceManager.cpp`. The exported `operator<<` for `Model` and `Texture` is what the tools use to write the files.
+Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `ResourceManager::CreateTexture(path)` and `CreateModel(path)` in `src/core/ResourceManager.cpp`. The exported `operator<<` for `Model` and `Texture` is what the tools use to write the contents of the files. `src/utils/AssetFile.cpp` writes and reads the container around them.
 
 ### Container (both file types)
 
 | Field | Size | `.s3dtex` | `.s3dmdl` |
 |---|---|---|---|
 | magic | 11 bytes | `S3D_TEXTURE_FILE_HEADER` (`\x89S3DTEX\r\n\x1a\n`) | `S3D_MODEL_FILE_HEADER` (`\x89S3DMDL\r\n\x1a\n`) |
-| version | u32 | `S3D_TEXTURE_FILE_VERSION` = 1 | `S3D_MODEL_FILE_VERSION` = 1 |
-| compressed size | u32 | | |
-| decompressed size | u32 | | |
-| payload | compressed size | one LZ4 block | one LZ4 block |
+| version | u32 | `S3D_TEXTURE_FILE_VERSION` = 2 | `S3D_MODEL_FILE_VERSION` = 2 |
+| payload | the rest | one LZ4 frame | one LZ4 frame |
 
-The tools compress with `LZ4_compress_HC`; Synesthesia3D decompresses with `LZ4_decompress_safe`, which refuses damaged data. What comes out of it is not checked any further, so only load asset files you produced.
+A file that is damaged or manipulated is not loaded. The reason goes to the debugger's output window, and Debug builds assert.
+
+- **Damage:** the LZ4 frame states the size of the contents, which can be up to 2 GB, and has a checksum for each of its blocks of up to 4 MB.
+- **Manipulated files:** the reading operators compare each size with what is left of the file before they allocate memory, and check every number that is used as an index, an offset or an enum. If one is impossible, they set the stream's fail bit, and nothing is bound.
 
 All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `glm::vec3` is 12 bytes. Strings are a u32 length followed by the characters, without a terminator.
 
@@ -607,6 +608,8 @@ All fields are raw little-endian memory: enums are 4 bytes, `bool` is 1 byte, `g
 2. `PixelFormat`, `TextureType`, mip count, dimension count.
 3. For each mip: dimensions (`glm::uvec3`).
 4. For each mip: byte size. Then for each mip: byte offset.
+
+Everything but the data follows from the format, the type, the mip count and the dimensions of the first mip. Loading calculates it again with `Texture::ComputeTextureProperties()` and refuses a file that says something else.
 
 Sampler settings and the source path are not stored. Deserialization ends by calling `Texture::Bind()`.
 
@@ -622,7 +625,7 @@ Sampler settings and the source path are not stored. Deserialization ends by cal
 3. Material count.
 4. For each `Model::Material`: name, `bTwoSided`, `eShadingModel`, `bEnableWireframe`, `eBlendMode`, six floats (opacity, bump scaling, shininess, reflectivity, shininess strength, refraction index), six `glm::vec3` colors (diffuse, ambient, specular, emissive, transparent, reflective), texture count, then each `Model::TextureDesc`: file path, type, stack index, UV channel, blend op, mapping, blend factor, map mode U, map mode V.
 
-Loading a mesh creates and binds the three resources through the `ResourceManager`.
+Loading a mesh creates and binds the three resources through the `ResourceManager`. Each mesh needs a material.
 
 **Changing anything serialized** (these structs, `PixelFormat`, the vertex enums) means bumping the version constant and recompiling all assets with the tools. There is no backward compatibility.
 
@@ -633,6 +636,7 @@ Loading a mesh creates and binds the three resources through the `ResourceManage
 | `include/Synesthesia3D/utils/Hash.h` | public | `S3DHASH("...")`, for hashing constant names once instead of comparing strings |
 | `include/Synesthesia3D/utils/HalfFloat.h`, `src/utils/HalfFloat.cpp` | public | `HalfFloat` (`s3dHalf`), a 16-bit float |
 | `include/Synesthesia3D/utils/ColorUtility.h`, `src/utils/ColorUtility.cpp` | public | packing helpers and per-format conversion to and from `glm::vec4` |
+| `src/utils/AssetFile.h`, `AssetFile.cpp` | private | `WriteAssetFile()` and `ReadAssetFile()`, for the files of compiled models and textures (section 10). The tools use the first one |
 | `src/utils/ResourcePool.h` | private | `ResourcePool`, the locked storage behind the handles of `ResourceManager` |
 | `src/utils/Debug.h`, `Debug.cpp` | private | `S3D_DBGPRINT`, printed with `OutputDebugString` in `_DEBUG` builds only |
 | `src/utils/MemoryLeakDetector.cpp` | private | lists leaked memory when a `_DEBUG` program ends |

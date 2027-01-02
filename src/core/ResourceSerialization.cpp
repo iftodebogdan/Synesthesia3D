@@ -12,6 +12,59 @@
 
 namespace Synesthesia3D
 {
+    // The numbers in a file can be wrong, even if its checksum is right. Every operator checks those that it reads before it uses
+    // them, and sets the stream's fail bit if one is impossible. Nothing is read from the stream after that.
+    namespace
+    {
+        void Check(std::istream& s_in, const bool isValid)
+        {
+            if (!isValid)
+                s_in.setstate(std::ios::failbit);
+        }
+
+        template <typename T>
+        void Read(std::istream& s_in, T& value)
+        {
+            s_in.read((char*)&value, sizeof(T));
+        }
+
+        void Read(std::istream& s_in, bool& value)
+        {
+            s3dByte byte = 0;
+            Read(s_in, byte);
+            value = byte != 0;
+        }
+
+        template <typename T>
+        void ReadEnum(std::istream& s_in, T& value, const T first, const T last)
+        {
+            int number = 0;
+            Read(s_in, number);
+            Check(s_in, number >= first && number <= last);
+            if (s_in)
+                value = (T)number;
+        }
+
+        // Reads how many bytes or objects follow. Each object takes at least one byte.
+        unsigned int ReadCount(std::istream& s_in)
+        {
+            unsigned int count = 0;
+            Read(s_in, count);
+            const std::streamoff position = s_in.tellg();
+            s_in.seekg(0, std::ios::end);
+            const std::streamoff end = s_in.tellg();
+            s_in.seekg(position);
+            Check(s_in, count <= end - position);
+            return s_in ? count : 0;
+        }
+
+        void Read(std::istream& s_in, std::string& value)
+        {
+            value.resize(ReadCount(s_in));
+            s_in.read(value.data(), value.size());
+        }
+    }
+
     std::ostream& operator<<(std::ostream& output_out, const Model& model_in)
     {
         // model name size
@@ -42,41 +95,24 @@ namespace Synesthesia3D
 
     std::istream& operator>>(std::istream& s_in, Model& model_out)
     {
-        // model name size
-        unsigned int modelNameSize = 0;
-        s_in.read((char*)&modelNameSize, sizeof(unsigned int));
+        Read(s_in, model_out.szName);
 
-        // model name
-        char* modelName = nullptr;
-        modelName = new char[modelNameSize + 1];
-        s_in.read(modelName, modelNameSize);
-        modelName[modelNameSize] = '\0';
-        model_out.szName = modelName;
-        delete[] modelName;
-
-        // mesh count
-        unsigned int meshCount = 0;
-        s_in.read((char*)&meshCount, sizeof(unsigned int));
-        model_out.arrMesh.reserve(meshCount);
-
-        // meshes
-        for (unsigned int mesh = 0; mesh < meshCount; mesh++)
+        const unsigned int meshCount = ReadCount(s_in);
+        for (unsigned int mesh = 0; mesh < meshCount && s_in; mesh++)
         {
             model_out.arrMesh.push_back(new Model::Mesh);
             s_in >> *model_out.arrMesh.back();
         }
 
-        // material count
-        unsigned int matCount = 0;
-        s_in.read((char*)&matCount, sizeof(unsigned int));
-        model_out.arrMaterial.reserve(matCount);
-
-        // materials
-        for (unsigned int mat = 0; mat < matCount; mat++)
+        const unsigned int matCount = ReadCount(s_in);
+        for (unsigned int mat = 0; mat < matCount && s_in; mat++)
         {
             model_out.arrMaterial.push_back(new Model::Material);
             s_in >> *model_out.arrMaterial.back();
         }
+
+        for (const Model::Mesh* const mesh : model_out.arrMesh)
+            Check(s_in, mesh->nMaterialIdx < matCount);
 
         return s_in;
     }
@@ -93,10 +129,11 @@ namespace Synesthesia3D
 
     std::istream & operator>>(std::istream & s_in, VertexElement & ve_out)
     {
-        s_in.read((char*)&ve_out.nOffset, sizeof(unsigned int));
-        s_in.read((char*)&ve_out.eType, sizeof(VertexAttributeType));
-        s_in.read((char*)&ve_out.eSemantic, sizeof(VertexAttributeSemantic));
-        s_in.read((char*)&ve_out.nSemanticIdx, sizeof(unsigned int));
+        Read(s_in, ve_out.nOffset);
+        ReadEnum(s_in, ve_out.eType, VAT_FLOAT1, VAT_SHORT4);
+        ReadEnum(s_in, ve_out.eSemantic, VAS_POSITION, VAS_PSIZE);
+        Read(s_in, ve_out.nSemanticIdx);
+        Check(s_in, ve_out.nSemanticIdx < (ve_out.eSemantic == VAS_TEXCOORD ? VF_MAX_TCOORD_UNITS : ve_out.eSemantic == VAS_COLOR ? VF_MAX_COLOR_UNITS : 1u));
 
         return s_in;
     }
@@ -113,12 +150,21 @@ namespace Synesthesia3D
 
     std::istream &operator>>(std::istream &s_in, VertexFormat &vf_out)
     {
-        s_in.read((char*)&vf_out.m_nAttributeCount, sizeof(unsigned int));
+        unsigned int attributeCount = 0;
+        Read(s_in, attributeCount);
+        Check(s_in, attributeCount > 0 && attributeCount <= VF_MAX_ATTRIBUTES);
+        if (!s_in)
+            return s_in;
+
         delete[] vf_out.m_pElements;
-        vf_out.m_pElements = new VertexElement[vf_out.m_nAttributeCount];
-        for (unsigned int i = 0; i < vf_out.m_nAttributeCount; i++)
+        vf_out.m_nAttributeCount = attributeCount;
+        vf_out.m_pElements = new VertexElement[attributeCount]();
+        for (unsigned int i = 0; i < attributeCount; i++)
             s_in >> vf_out.m_pElements[i];
-        s_in.read((char*)&vf_out.m_nStride, sizeof(unsigned int));
+
+        Read(s_in, vf_out.m_nStride);
+        for (unsigned int i = 0; i < attributeCount && s_in; i++)
+            Check(s_in, (unsigned long long)vf_out.m_pElements[i].nOffset + VertexFormat::GetAttributeTypeSize(vf_out.m_pElements[i].eType) <= vf_out.m_nStride);
 
         return s_in;
     }
@@ -133,6 +179,8 @@ namespace Synesthesia3D
     std::istream& operator>>(std::istream& s_in, VertexBuffer& vb_out)
     {
         s_in >> *(Buffer*)&vb_out;
+        Check(s_in, vb_out.m_nElementSize == vb_out.m_pVertexFormat->GetStride());
+        Check(s_in, (unsigned long long)vb_out.m_nElementCount * vb_out.m_nElementSize == vb_out.m_nSize);
 
         return s_in;
     }
@@ -148,7 +196,9 @@ namespace Synesthesia3D
     std::istream& operator>>(std::istream& s_in, IndexBuffer& ib_out)
     {
         s_in >> *(Buffer*)&ib_out;
-        s_in.read((char*)&ib_out.m_eIndexFormat, sizeof(IndexBufferFormat));
+        ReadEnum(s_in, ib_out.m_eIndexFormat, IBF_INDEX16, IBF_INDEX32);
+        Check(s_in, ib_out.m_nElementSize == (ib_out.m_eIndexFormat == IBF_INDEX16 ? 2u : 4u));
+        Check(s_in, (unsigned long long)ib_out.m_nElementCount * ib_out.m_nElementSize == ib_out.m_nSize);
 
         return s_in;
     }
@@ -166,10 +216,15 @@ namespace Synesthesia3D
 
     std::istream& operator>>(std::istream& s_in, Buffer& buf_out)
     {
-        s_in.read((char*)&buf_out.m_nElementCount, sizeof(unsigned int));
-        s_in.read((char*)&buf_out.m_nElementSize, sizeof(unsigned int));
-        s_in.read((char*)&buf_out.m_eBufferUsage, sizeof(BufferUsage));
-        s_in.read((char*)&buf_out.m_nSize, sizeof(unsigned int));
+        Read(s_in, buf_out.m_nElementCount);
+        Read(s_in, buf_out.m_nElementSize);
+        ReadEnum(s_in, buf_out.m_eBufferUsage, BU_STATIC, BU_TEXTURE);
+        Check(s_in, buf_out.m_eBufferUsage != BU_RENDERTAGET && buf_out.m_eBufferUsage != BU_DEPTHSTENCIL); // they have no data
+        buf_out.m_nSize = ReadCount(s_in);
+        Check(s_in, buf_out.m_nSize > 0);
+        if (!s_in)
+            return s_in;
+
         delete[] buf_out.m_pData;
         buf_out.m_pData = new s3dByte[buf_out.m_nSize];
         s_in.read((char*)buf_out.m_pData, buf_out.m_nSize);
@@ -207,41 +262,34 @@ namespace Synesthesia3D
         if (!resMan)
             return s_in;
 
-        // mesh name size
-        unsigned int meshNameSize = 0;
-        s_in.read((char*)&meshNameSize, sizeof(unsigned int));
+        Read(s_in, mesh_out.szName);
 
-        // mesh name
-        char* meshName = nullptr;
-        meshName = new char[meshNameSize + 1];
-        s_in.read(meshName, meshNameSize);
-        meshName[meshNameSize] = '\0';
-        mesh_out.szName = meshName;
-        delete[] meshName;
-
-        // vertex format data
-        mesh_out.hVertexFormat = resMan->CreateVertexFormat(0);
+        mesh_out.hVertexFormat = resMan->CreateVertexFormat(1);
         mesh_out.pVertexFormat = resMan->GetVertexFormat(mesh_out.hVertexFormat);
         s_in >> *(mesh_out.pVertexFormat);
-        mesh_out.pVertexFormat->Bind();
 
-        // index buffer data
         mesh_out.hIndexBuffer = resMan->CreateIndexBuffer(0);
         mesh_out.pIndexBuffer = resMan->GetIndexBuffer(mesh_out.hIndexBuffer);
         s_in >> *(mesh_out.pIndexBuffer);
-        mesh_out.pIndexBuffer->Bind();
 
-        // vertex buffer data
         mesh_out.hVertexBuffer = resMan->CreateVertexBuffer(
             mesh_out.pVertexFormat,
             0,
             mesh_out.pIndexBuffer);
         mesh_out.pVertexBuffer = resMan->GetVertexBuffer(mesh_out.hVertexBuffer);
         s_in >> *(mesh_out.pVertexBuffer);
-        mesh_out.pVertexBuffer->Bind();
 
-        // material index
-        s_in.read((char*)&mesh_out.nMaterialIdx, sizeof(unsigned int));
+        Read(s_in, mesh_out.nMaterialIdx);
+
+        for (unsigned int i = 0; s_in && i < mesh_out.pIndexBuffer->GetElementCount(); i++)
+            Check(s_in, mesh_out.pIndexBuffer->GetIndex(i) < mesh_out.pVertexBuffer->GetElementCount());
+
+        if (s_in)
+        {
+            mesh_out.pVertexFormat->Bind();
+            mesh_out.pIndexBuffer->Bind();
+            mesh_out.pVertexBuffer->Bind();
+        }
 
         return s_in;
     }
@@ -316,72 +364,26 @@ namespace Synesthesia3D
 
     std::istream& operator>>(std::istream& s_in, Model::Material& mat_out)
     {
-        // material name size
-        unsigned int matNameSize = 0;
-        s_in.read((char*)&matNameSize, sizeof(unsigned int));
+        Read(s_in, mat_out.szName);
+        Read(s_in, mat_out.bTwoSided);
+        ReadEnum(s_in, mat_out.eShadingModel, Model::Material::SM_FLAT, Model::Material::SM_FRESNEL);
+        Read(s_in, mat_out.bEnableWireframe);
+        ReadEnum(s_in, mat_out.eBlendMode, Model::Material::BM_DEFAULT, Model::Material::BM_ADDITIVE);
+        Read(s_in, mat_out.fOpacity);
+        Read(s_in, mat_out.fBumpScaling);
+        Read(s_in, mat_out.fShininess);
+        Read(s_in, mat_out.fReflectivity);
+        Read(s_in, mat_out.fShininessStrength);
+        Read(s_in, mat_out.fRefractIndex);
+        Read(s_in, mat_out.vColorDiffuse);
+        Read(s_in, mat_out.vColorAmbient);
+        Read(s_in, mat_out.vColorSpecular);
+        Read(s_in, mat_out.vColorEmissive);
+        Read(s_in, mat_out.vColorTransparent);
+        Read(s_in, mat_out.vColorReflective);
 
-        // material name
-        char* matName = nullptr;
-        matName = new char[matNameSize + 1];
-        s_in.read(matName, matNameSize);
-        matName[matNameSize] = '\0';
-        mat_out.szName = matName;
-        delete[] matName;
-
-        // culling
-        s_in.read((char*)&mat_out.bTwoSided, sizeof(bool));
-
-        // shading model
-        s_in.read((char*)&mat_out.eShadingModel, sizeof(Model::Material::ShadingModel));
-
-        // wireframe
-        s_in.read((char*)&mat_out.bEnableWireframe, sizeof(bool));
-
-        // blend mode
-        s_in.read((char*)&mat_out.eBlendMode, sizeof(Model::Material::BlendMode));
-
-        // opacity
-        s_in.read((char*)&mat_out.fOpacity, sizeof(float));
-
-        // bump scaling
-        s_in.read((char*)&mat_out.fBumpScaling, sizeof(float));
-
-        // shininess
-        s_in.read((char*)&mat_out.fShininess, sizeof(float));
-
-        // reflectivity
-        s_in.read((char*)&mat_out.fReflectivity, sizeof(float));
-
-        // shininess strength
-        s_in.read((char*)&mat_out.fShininessStrength, sizeof(float));
-
-        // refraction index
-        s_in.read((char*)&mat_out.fRefractIndex, sizeof(float));
-
-        // diffuse base color
-        s_in.read((char*)&mat_out.vColorDiffuse, sizeof(glm::vec3));
-
-        // ambient base color
-        s_in.read((char*)&mat_out.vColorAmbient, sizeof(glm::vec3));
-
-        // specular base color
-        s_in.read((char*)&mat_out.vColorSpecular, sizeof(glm::vec3));
-
-        // emissive base color
-        s_in.read((char*)&mat_out.vColorEmissive, sizeof(glm::vec3));
-
-        // transparency base color
-        s_in.read((char*)&mat_out.vColorTransparent, sizeof(glm::vec3));
-
-        // reflection base color
-        s_in.read((char*)&mat_out.vColorReflective, sizeof(glm::vec3));
-
-        // number of associated textures
-        unsigned int texCount = (unsigned int)mat_out.arrTexture.size();
-        s_in.read((char*)&texCount, sizeof(unsigned int));
-
-        // texture descriptors
-        for (unsigned int tex = 0; tex < texCount; tex++)
+        const unsigned int texCount = ReadCount(s_in);
+        for (unsigned int tex = 0; tex < texCount && s_in; tex++)
         {
             mat_out.arrTexture.push_back(new Model::TextureDesc);
             s_in >> *mat_out.arrTexture.back();
@@ -428,41 +430,15 @@ namespace Synesthesia3D
 
     std::istream& operator>>(std::istream& s_in, Model::TextureDesc& tex_out)
     {
-        // file path size
-        unsigned int filePathSize = 0;
-        s_in.read((char*)&filePathSize, sizeof(unsigned int));
-
-        // file path
-        char* filePath = nullptr;
-        filePath = new char[filePathSize + 1];
-        s_in.read(filePath, filePathSize);
-        filePath[filePathSize] = '\0';
-        tex_out.szFilePath = filePath;
-        delete[] filePath;
-
-        // texture type
-        s_in.read((char*)&tex_out.eTexType, sizeof(Model::TextureDesc::TextureType));
-
-        // texture index
-        s_in.read((char*)&tex_out.nTexIndex, sizeof(unsigned int));
-
-        // UV channel
-        s_in.read((char*)&tex_out.nUVChannel, sizeof(unsigned int));
-
-        // texture blend operation
-        s_in.read((char*)&tex_out.eTexOp, sizeof(Model::TextureDesc::TextureOp));
-
-        // texture mapping
-        s_in.read((char*)&tex_out.eTexMapping, sizeof(Model::TextureDesc::TextureMapping));
-
-        // texture blend factor
-        s_in.read((char*)&tex_out.fTexBlend, sizeof(float));
-
-        // texture mapping mode on U
-        s_in.read((char*)&tex_out.eTexMapModeU, sizeof(Model::TextureDesc::TextureMappingMode));
-
-        // texture mapping mode on V
-        s_in.read((char*)&tex_out.eTexMapModeV, sizeof(Model::TextureDesc::TextureMappingMode));
+        Read(s_in, tex_out.szFilePath);
+        ReadEnum(s_in, tex_out.eTexType, Model::TextureDesc::TT_NONE, Model::TextureDesc::TT_UNKNOWN);
+        Read(s_in, tex_out.nTexIndex);
+        Read(s_in, tex_out.nUVChannel);
+        ReadEnum(s_in, tex_out.eTexOp, Model::TextureDesc::TO_MULTIPLY, Model::TextureDesc::TO_SIGNEDADD);
+        ReadEnum(s_in, tex_out.eTexMapping, Model::TextureDesc::TM_UV, Model::TextureDesc::TM_OTHER);
+        Read(s_in, tex_out.fTexBlend);
+        ReadEnum(s_in, tex_out.eTexMapModeU, Model::TextureDesc::TMM_WRAP, Model::TextureDesc::TMM_DECAL);
+        ReadEnum(s_in, tex_out.eTexMapModeV, Model::TextureDesc::TMM_WRAP, Model::TextureDesc::TMM_DECAL);
 
         return s_in;
     }
@@ -539,20 +515,47 @@ namespace Synesthesia3D
     std::istream& operator>>(std::istream& s_in, Texture& tex_out)
     {
         s_in >> *(Buffer*)&tex_out;
+        const unsigned int size = tex_out.m_nSize, elementCount = tex_out.m_nElementCount, elementSize = tex_out.m_nElementSize;
 
-        s_in.read((char*)&tex_out.m_ePixelFormat, sizeof(PixelFormat));
-        s_in.read((char*)&tex_out.m_eTexType, sizeof(TextureType));
-        s_in.read((char*)&tex_out.m_nMipCount, sizeof(unsigned int));
+        unsigned int mipCount = 0, dimensionCount = 0;
+        ReadEnum(s_in, tex_out.m_ePixelFormat, PF_R5G6B5, PF_INTZ);
+        ReadEnum(s_in, tex_out.m_eTexType, TT_1D, TT_CUBE);
+        Read(s_in, mipCount);
+        Read(s_in, dimensionCount);
+        Check(s_in, mipCount > 0 && mipCount <= TEX_MAX_MIPMAP_LEVELS);
+        if (!s_in)
+            return s_in;
 
-        s_in.read((char*)&tex_out.m_nDimensionCount, sizeof(unsigned int));
-        for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)
-            s_in.read((char*)&tex_out.m_nDimension[i], sizeof(glm::uvec3));
-        for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)
-            s_in.read((char*)&tex_out.m_nMipSizeBytes[i], sizeof(unsigned int));
-        for (unsigned int i = 0; i < tex_out.m_nMipCount; i++)
-            s_in.read((char*)&tex_out.m_nMipOffset[i], sizeof(unsigned int));
+        std::vector<glm::uvec3> dimensions(mipCount);
+        std::vector<unsigned int> mipSizes(mipCount), mipOffsets(mipCount);
+        for (glm::uvec3& dimension : dimensions)
+            Read(s_in, dimension);
+        for (unsigned int& mipSize : mipSizes)
+            Read(s_in, mipSize);
+        for (unsigned int& mipOffset : mipOffsets)
+            Read(s_in, mipOffset);
 
-        tex_out.Bind();
+        // The first mip has to fit into the data, so that the calculation below cannot overflow
+        const glm::u64vec3 firstMip = dimensions[0];
+        const unsigned int maxDimension = 1u << (TEX_MAX_MIPMAP_LEVELS - 1);
+        Check(s_in, firstMip.x > 0 && firstMip.y > 0 && firstMip.z > 0);
+        Check(s_in, firstMip.x <= maxDimension && firstMip.y <= maxDimension && firstMip.z <= maxDimension);
+        Check(s_in, firstMip.x * firstMip.y * firstMip.z / (tex_out.IsCompressed() ? 16 : 1) * Texture::GetBytesPerPixel(tex_out.m_ePixelFormat)
+            * (tex_out.m_eTexType == TT_CUBE ? FACE_MAX : 1) <= size);
+        if (!s_in)
+            return s_in;
+
+        // Everything else follows from the first mip
+        tex_out.m_nMipCount = mipCount;
+        tex_out.m_nElementCount = 0;
+        tex_out.ComputeTextureProperties(dimensions[0]);
+        Check(s_in, tex_out.m_nMipCount == mipCount && tex_out.m_nDimensionCount == dimensionCount);
+        Check(s_in, tex_out.m_nSize == size && tex_out.m_nElementCount == elementCount && tex_out.m_nElementSize == elementSize);
+        for (unsigned int i = 0; i < mipCount && s_in; i++)
+            Check(s_in, tex_out.m_nDimension[i] == dimensions[i] && tex_out.m_nMipSizeBytes[i] == mipSizes[i] && tex_out.m_nMipOffset[i] == mipOffsets[i]);
+
+        if (s_in)
+            tex_out.Bind();
 
         return s_in;
     }
