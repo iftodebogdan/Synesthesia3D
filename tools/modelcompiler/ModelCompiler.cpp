@@ -110,6 +110,12 @@ bool ModelCompiler::Run(int argc, char* argv[])
         return false;
     }
 
+    if (scene->HasTextures())
+    {
+        LogError(Log, argv[argc - 1], "The textures are embedded in this file, which is not supported. Store them as files of their own.");
+        return false;
+    }
+
     if (Renderer::CreateInstance(API_NULL) != Result::OK)
     {
         LogError(Log, argv[argc - 1], "Could not initialize the renderer!");
@@ -121,10 +127,16 @@ bool ModelCompiler::Run(int argc, char* argv[])
     unsigned int modelVertexCount = 0;
     unsigned int modelTexRefCount = 0;
 
-    Log << "\nMesh count: " << scene->mNumMeshes << "\n";
+    // Models have no scene graph. Each place where it puts a mesh becomes a mesh of its own.
+    std::vector<MeshInstance> meshInstances;
+    FindMeshes(*scene->mRootNode, aiMatrix4x4(), meshInstances);
+    std::stable_sort(meshInstances.begin(), meshInstances.end(), [](const MeshInstance& a, const MeshInstance& b) { return a.nMeshIdx < b.nMeshIdx; });
 
-    for (unsigned int meshIdx = 0; meshIdx < scene->mNumMeshes; meshIdx++)
+    Log << "\nMesh count: " << meshInstances.size() << "\n";
+
+    for (const MeshInstance& meshInstance : meshInstances)
     {
+        const unsigned int meshIdx = meshInstance.nMeshIdx;
         Log << "[MESH]" << "\n";
 
         model.arrMesh.push_back(new Model::Mesh);
@@ -350,6 +362,9 @@ bool ModelCompiler::Run(int argc, char* argv[])
         }
         assert(iterIndices + skippedIndices == totalIndexCount && iterVertices == meshVertexCount);
 
+        if (!meshInstance.tTransform.IsIdentity())
+            ApplyTransform(meshInstance.tTransform, *model.arrMesh.back()->pVertexBuffer, *model.arrMesh.back()->pIndexBuffer);
+
         model.arrMesh.back()->pIndexBuffer->Update();
         model.arrMesh.back()->pIndexBuffer->Unlock();
         model.arrMesh.back()->pVertexBuffer->Update();
@@ -466,8 +481,12 @@ bool ModelCompiler::Run(int argc, char* argv[])
             aiString szTexturePath("");
             unsigned int nTexIdx = 0;
 
-            while (mat->Get(AI_MATKEY_TEXTURE(type, nTexIdx), szTexturePath) == AI_SUCCESS)
+            for (; mat->Get(AI_MATKEY_TEXTURE(type, nTexIdx), szTexturePath) == AI_SUCCESS; nTexIdx++)
             {
+                // Assimp lists some textures again under another type
+                if (type == aiTextureType_GLTF_METALLIC_ROUGHNESS || FindTexture(*model.arrMaterial.back(), eTexType, szTexturePath.C_Str()))
+                    continue;
+
                 modelTexRefCount++;
                 Log << "\t[TEXTURE]" << "\n";
 
@@ -513,8 +532,6 @@ bool ModelCompiler::Run(int argc, char* argv[])
                 model.arrMaterial.back()->arrTexture.back()->eTexMapModeU = (Model::TextureDesc::TextureMappingMode)eTexMapModeU;
                 model.arrMaterial.back()->arrTexture.back()->eTexMapModeV = (Model::TextureDesc::TextureMappingMode)eTexMapModeV;
 
-                nTexIdx++;
-
                 Log << "\t[/TEXTURE]" << "\n";
             }
         }
@@ -530,7 +547,7 @@ bool ModelCompiler::Run(int argc, char* argv[])
 
     Log << "\nCompilation of \"" << argv[argc - 1] << "\" finished in " << (float)(GetTickCount64() - startTick) / 1000.f << " seconds\n";
     Log << "Total vertex count: " << modelVertexCount << " vertices\n";
-    Log << "Total mesh count: " << scene->mNumMeshes << " meshes\n";
+    Log << "Total mesh count: " << meshInstances.size() << " meshes\n";
     Log << "Total material count: " << scene->mNumMaterials << " materials\n";
     Log << "Total texture reference count: " << modelTexRefCount << " textures\n";
 
@@ -564,34 +581,102 @@ bool ModelCompiler::Run(int argc, char* argv[])
     return true;
 }
 
+void ModelCompiler::FindMeshes(const aiNode& node, const aiMatrix4x4& parentTransform, std::vector<MeshInstance>& instances)
+{
+    const aiMatrix4x4 transform = parentTransform * node.mTransformation;
+    for (unsigned int i = 0; i < node.mNumMeshes; i++)
+    {
+        // A file can contain copies of an object in the same place
+        const auto isSame = [&](const MeshInstance& other) { return other.nMeshIdx == node.mMeshes[i] && other.tTransform == transform; };
+        if (std::none_of(instances.begin(), instances.end(), isSame))
+            instances.push_back({ node.mMeshes[i], transform });
+    }
+    for (unsigned int i = 0; i < node.mNumChildren; i++)
+        FindMeshes(*node.mChildren[i], transform, instances);
+}
+
+void ModelCompiler::ApplyTransform(const aiMatrix4x4& transform, VertexBuffer& vertices, IndexBuffer& indices)
+{
+    const glm::mat4 positionMatrix = glm::transpose(glm::make_mat4(&transform.a1));
+    const glm::mat3 directionMatrix(positionMatrix);
+    const glm::mat3 normalMatrix = glm::inverseTranspose(directionMatrix);
+
+    for (unsigned int i = 0; i < vertices.GetElementCount(); i++)
+    {
+        if (vertices.HasPosition())
+            vertices.Position<glm::vec3>(i) = glm::vec3(positionMatrix * glm::vec4(vertices.Position<glm::vec3>(i), 1.f));
+        if (vertices.HasNormal())
+            vertices.Normal<glm::vec3>(i) = glm::normalize(normalMatrix * vertices.Normal<glm::vec3>(i));
+        if (vertices.HasTangent())
+            vertices.Tangent<glm::vec3>(i) = glm::normalize(directionMatrix * vertices.Tangent<glm::vec3>(i));
+        if (vertices.HasBinormal())
+            vertices.Binormal<glm::vec3>(i) = glm::normalize(directionMatrix * vertices.Binormal<glm::vec3>(i));
+    }
+
+    // Mirroring turns the triangles around
+    if (glm::determinant(directionMatrix) < 0.f)
+        for (unsigned int i = 0; i + 2 < indices.GetElementCount(); i += 3)
+        {
+            const unsigned int second = indices.GetIndex(i + 1);
+            indices.SetIndex(i + 1, indices.GetIndex(i + 2));
+            indices.SetIndex(i + 2, second);
+        }
+}
+
+Model::TextureDesc* ModelCompiler::FindTexture(const Model::Material& material, const Model::TextureDesc::TextureType type, const char* const path)
+{
+    for (Model::TextureDesc* const texture : material.arrTexture)
+        if (texture->eTexType == type && (!path || texture->szFilePath == path))
+            return texture;
+
+    return nullptr;
+}
+
 // Sets what depends on the textures
 void ModelCompiler::CompleteMaterial(const aiMaterial& source, Model::Material& material)
 {
-    const auto findTexture = [&](const Model::TextureDesc::TextureType type) -> Model::TextureDesc*
-    {
-        for (Model::TextureDesc* const texture : material.arrTexture)
-            if (texture->eTexType == type)
-                return texture;
-        return nullptr;
-    };
-    const bool hasMetalnessTexture = findTexture(Model::TextureDesc::TT_METALNESS) != nullptr;
-    const bool hasRoughnessTexture = findTexture(Model::TextureDesc::TT_ROUGHNESS) != nullptr;
+    Model::TextureDesc* const metalness = FindTexture(material, Model::TextureDesc::TT_METALNESS);
+    Model::TextureDesc* const roughness = FindTexture(material, Model::TextureDesc::TT_ROUGHNESS);
 
-    material.fMetalness = hasMetalnessTexture ? 1.f : 0.f;
+    material.fMetalness = metalness ? 1.f : 0.f;
     material.fRoughness = 1.f;
     const bool hasMetalness = source.Get(AI_MATKEY_METALLIC_FACTOR, material.fMetalness) == AI_SUCCESS;
     const bool hasRoughness = source.Get(AI_MATKEY_ROUGHNESS_FACTOR, material.fRoughness) == AI_SUCCESS;
 
     // Assimp does not say it for every format
-    if ((hasMetalness || hasRoughness || hasMetalnessTexture || hasRoughnessTexture) && material.eShadingModel != Model::Material::SM_NOSHADING)
+    if ((hasMetalness || hasRoughness || metalness || roughness) && material.eShadingModel != Model::Material::SM_NOSHADING)
         material.eShadingModel = Model::Material::SM_PBR;
 
-    Model::TextureDesc* const opacity = findTexture(Model::TextureDesc::TT_OPACITY);
-    const Model::TextureDesc* const color = findTexture(Model::TextureDesc::TT_DIFFUSE);
-    if (opacity && color && opacity->szFilePath == color->szFilePath)
-        opacity->eChannel = Model::TextureDesc::TC_ALPHA;
-    material.eAlphaMode = opacity ? Model::Material::AM_MASK : material.fOpacity < 1.f ? Model::Material::AM_BLEND : Model::Material::AM_OPAQUE;
+    Model::TextureDesc* const color = FindTexture(material, Model::TextureDesc::TT_DIFFUSE);
+    Model::TextureDesc* const opacity = FindTexture(material, Model::TextureDesc::TT_OPACITY);
     material.fAlphaCutoff = 0.5f;
+
+    aiString alphaMode;
+    if (source.Get(AI_MATKEY_GLTF_ALPHAMODE, alphaMode) != AI_SUCCESS)
+    {
+        if (opacity && color && opacity->szFilePath == color->szFilePath)
+            opacity->eChannel = Model::TextureDesc::TC_ALPHA;
+        material.eAlphaMode = opacity ? Model::Material::AM_MASK : material.fOpacity < 1.f ? Model::Material::AM_BLEND : Model::Material::AM_OPAQUE;
+        return;
+    }
+
+    // What the glTF format specifies, and Assimp does not tell
+    if (metalness)
+        metalness->eChannel = Model::TextureDesc::TC_BLUE;
+    if (roughness)
+        roughness->eChannel = Model::TextureDesc::TC_GREEN;
+    if (Model::TextureDesc* const occlusion = FindTexture(material, Model::TextureDesc::TT_LIGHTMAP))
+        occlusion->eChannel = Model::TextureDesc::TC_RED;
+
+    source.Get(AI_MATKEY_GLTF_TEXTURE_SCALE(aiTextureType_NORMALS, 0), material.fBumpScaling);
+    source.Get(AI_MATKEY_GLTF_ALPHACUTOFF, material.fAlphaCutoff);
+    material.eAlphaMode = alphaMode == aiString("MASK") ? Model::Material::AM_MASK : alphaMode == aiString("BLEND") ? Model::Material::AM_BLEND : Model::Material::AM_OPAQUE;
+    if (color && material.eAlphaMode != Model::Material::AM_OPAQUE)
+    {
+        material.arrTexture.push_back(new Model::TextureDesc(*color));
+        material.arrTexture.back()->eTexType = Model::TextureDesc::TT_OPACITY;
+        material.arrTexture.back()->eChannel = Model::TextureDesc::TC_ALPHA;
+    }
 }
 
 // Assimp has more types than Synesthesia3D, and new versions can add some

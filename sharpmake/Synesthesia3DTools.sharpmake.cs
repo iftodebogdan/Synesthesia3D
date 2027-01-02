@@ -89,7 +89,7 @@ namespace Synesthesia
         protected AssetProject(string name, string folder) : base(name, folder, Target.For(Optimization.Release))
         {
             SourceRootPath = folder;
-            SourceFilesExtensions.Add(".obj", ".mtl", ".dds", ".jpg", ".png", ".tga");
+            SourceFilesExtensions.Add(".obj", ".mtl", ".gltf", ".bin", ".dds", ".jpg", ".png", ".tga");
 
             // Without a type, Visual Studio would take the models for object files and link them
             CustomProperties.Add("ConfigurationType", "Utility");

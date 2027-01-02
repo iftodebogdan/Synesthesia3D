@@ -78,6 +78,39 @@ protected:
         Write(file, contents);
     }
 
+    void WriteGltf(const std::string& colorTexture) const
+    {
+        const float vertices[3][8] = { // position, normal, texture coordinates
+            { 0.f, 0.f, 1.f, 0.f, 0.f, 1.f, 0.f, 0.25f }, { 1.f, 0.f, 1.f, 0.f, 0.f, 1.f, 1.f, 0.25f }, { 1.f, 2.f, 1.f, 0.f, 0.f, 1.f, 0.5f, 0.25f } };
+        Write("model.bin", std::string((const char*)vertices, sizeof(vertices)));
+        Write("model.gltf", R"({
+            "asset": { "version": "2.0" }, "scene": 0, "scenes": [ { "nodes": [ 0, 1, 3 ] } ],
+            "nodes": [ { "mesh": 0, "translation": [ 10, 0, 0 ] }, { "translation": [ 0, 5, 0 ], "children": [ 2 ] }, { "mesh": 0, "scale": [ 2, 2, 2 ] },
+                { "mesh": 0, "scale": [ -1, 1, 1 ] } ],
+            "meshes": [ { "primitives": [ { "attributes": { "POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2 }, "material": 0 } ] } ],
+            "materials": [ { "name": "Stone", "doubleSided": true, "alphaMode": "MASK", "alphaCutoff": 0.25,
+                "pbrMetallicRoughness": { "baseColorFactor": [ 0.25, 0.5, 0.75, 0.875 ], "metallicFactor": 0.5, "roughnessFactor": 0.75,
+                    "baseColorTexture": { "index": 0 }, "metallicRoughnessTexture": { "index": 1 } },
+                "normalTexture": { "index": 2, "scale": 0.5 }, "occlusionTexture": { "index": 1 }, "emissiveTexture": { "index": 3 } } ],
+            "textures": [ { "source": 0 }, { "source": 1 }, { "source": 2 }, { "source": 3 } ],
+            "images": [ { "uri": ")" + colorTexture + R"(" }, { "uri": "orm.png" }, { "uri": "normal.png" }, { "uri": "emissive.png" } ],
+            "accessors": [ { "bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3", "min": [ 0, 0, 1 ], "max": [ 1, 2, 1 ] },
+                { "bufferView": 0, "byteOffset": 12, "componentType": 5126, "count": 3, "type": "VEC3" },
+                { "bufferView": 0, "byteOffset": 24, "componentType": 5126, "count": 3, "type": "VEC2" } ],
+            "bufferViews": [ { "buffer": 0, "byteLength": 96, "byteStride": 32 } ],
+            "buffers": [ { "byteLength": 96, "uri": "model.bin" } ] })");
+    }
+
+    using Textures = std::set<std::tuple<Model::TextureDesc::TextureType, std::string, Model::TextureDesc::TextureChannel>>;
+
+    static Textures GetTextures(const Model::Material& material)
+    {
+        Textures textures;
+        for (const Model::TextureDesc* const texture : material.arrTexture)
+            textures.emplace(texture->eTexType, texture->szFilePath, texture->eChannel);
+        return textures;
+    }
+
     Texture* LoadTexture(const std::string& name) const
     {
         return GetResources().GetTexture(GetResources().CreateTexture((m_szFolder + "\\out\\" + name + ".s3dtex").c_str()));
@@ -125,13 +158,15 @@ TEST_F(AssetToolTest, ConvertsTexture)
 TEST_F(AssetToolTest, CompilesModel)
 {
     Write("model.mtl", "newmtl Stone\nKd 0.25 0.5 0.75\nNs 20\nillum 2\nmap_Kd -clamp on textures\\stone.tga\n");
-    Write("model.obj",
-        "mtllib model.mtl\n"
+    const std::string object =
+        "g default\n"
         "v 0 0 1\nv 1 0 1\nv 1 2 1\nv 0 2 1\n"
         "vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\n"
         "vn 0 0 1\n"
+        "g Wall\n"
         "usemtl Stone\n"
-        "f 1/1/1 2/2/1 3/3/1 4/4/1\n");
+        "f -4/-4/-1 -3/-3/-1 -2/-2/-1 -1/-1/-1\n";
+    Write("model.obj", "mtllib model.mtl\n" + object + object); // the copy is left out
     EXPECT_EQ(Run("ModelCompiler", "", "model.obj"), (std::pair<DWORD, std::string>(0, "")));
 
     const std::string path = m_szFolder + "\\out\\model.s3dmdl";
@@ -207,14 +242,6 @@ TEST_F(AssetToolTest, CompilesMaterials)
                 return *material;
         throw std::runtime_error("There is no material " + name);
     };
-    using Textures = std::set<std::tuple<TextureDesc::TextureType, std::string, TextureDesc::TextureChannel>>;
-    const auto getTextures = [](const Material& material)
-    {
-        Textures textures;
-        for (const TextureDesc* const texture : material.arrTexture)
-            textures.emplace(texture->eTexType, texture->szFilePath, texture->eChannel);
-        return textures;
-    };
 
     const Material& textures = find("Textures");
     EXPECT_EQ(textures.eShadingModel, Material::SM_PBR);
@@ -222,7 +249,7 @@ TEST_F(AssetToolTest, CompilesMaterials)
     EXPECT_EQ(textures.fRoughness, 1.f);
     EXPECT_EQ(textures.eAlphaMode, Material::AM_MASK);
     EXPECT_EQ(textures.fAlphaCutoff, 0.5f);
-    EXPECT_EQ(getTextures(textures), (Textures {
+    EXPECT_EQ(GetTextures(textures), (Textures {
         { TextureDesc::TT_DIFFUSE, "color.tga", TextureDesc::TC_ALL },
         { TextureDesc::TT_METALNESS, "metalness.tga", TextureDesc::TC_ALL },
         { TextureDesc::TT_ROUGHNESS, "roughness.tga", TextureDesc::TC_ALL },
@@ -235,11 +262,75 @@ TEST_F(AssetToolTest, CompilesMaterials)
     EXPECT_EQ(values.fRoughness, 0.5f);
     EXPECT_EQ(values.fOpacity, 0.9f);
     EXPECT_EQ(values.eAlphaMode, Material::AM_MASK);
-    EXPECT_EQ(getTextures(values), (Textures { { TextureDesc::TT_OPACITY, "mask.tga", TextureDesc::TC_ALL } }));
+    EXPECT_EQ(GetTextures(values), (Textures { { TextureDesc::TT_OPACITY, "mask.tga", TextureDesc::TC_ALL } }));
 
     EXPECT_EQ(find("Both").fMetalness, 0.5f);
     EXPECT_NE(find("Glass").eShadingModel, Material::SM_PBR);
     EXPECT_EQ(find("Glass").eAlphaMode, Material::AM_BLEND);
+}
+
+// Three objects with the same triangle: moved, scaled by a node below another one, and mirrored
+TEST_F(AssetToolTest, CompilesGltf)
+{
+    WriteGltf("color.png");
+    EXPECT_EQ(Run("ModelCompiler", "", "model.gltf"), (std::pair<DWORD, std::string>(0, "")));
+    const Model* const model = GetResources().GetModel(GetResources().CreateModel((m_szFolder + "\\out\\model.s3dmdl").c_str()));
+    ASSERT_NE(model, nullptr);
+
+    std::set<std::array<float, 3>> positions;
+    for (const Model::Mesh* const mesh : model->arrMesh)
+        for (unsigned int i = 0; i < mesh->pVertexBuffer->GetElementCount(); i++)
+        {
+            const glm::vec3 position = mesh->pVertexBuffer->Position<glm::vec3>(i);
+            positions.insert({ position.x, position.y, position.z });
+            EXPECT_EQ(mesh->pVertexBuffer->Normal<glm::vec3>(i), glm::vec3(0.f, 0.f, -1.f));
+            EXPECT_EQ(mesh->pVertexBuffer->TexCoord<glm::vec2>(i, 0).y, 0.25f);
+        }
+
+    unsigned int triangleCount = 0;
+    for (const Model::Mesh* const mesh : model->arrMesh)
+        for (unsigned int i = 0; i < mesh->pIndexBuffer->GetElementCount(); i += 3, triangleCount++)
+        {
+            const auto getCorner = [&](const unsigned int corner) { return mesh->pVertexBuffer->Position<glm::vec3>(mesh->pIndexBuffer->GetIndex(i + corner)); };
+            const glm::vec3 direction = glm::cross(getCorner(1) - getCorner(0), getCorner(2) - getCorner(0));
+            EXPECT_LT(direction.z, 0.f) << "triangle " << triangleCount << " faces the other way";
+        }
+    EXPECT_EQ(triangleCount, 3u);
+    EXPECT_EQ(positions, (std::set<std::array<float, 3>> {
+        { 10.f, 0.f, -1.f }, { 11.f, 0.f, -1.f }, { 11.f, 2.f, -1.f },
+        { 0.f, 5.f, -2.f }, { 2.f, 5.f, -2.f }, { 2.f, 9.f, -2.f },
+        { 0.f, 0.f, -1.f }, { -1.f, 0.f, -1.f }, { -1.f, 2.f, -1.f } }));
+
+    ASSERT_EQ(model->arrMaterial.size(), 1u);
+    const Model::Material& material = *model->arrMaterial[0];
+    EXPECT_EQ(material.szName, "Stone");
+    EXPECT_TRUE(material.bTwoSided);
+    EXPECT_EQ(material.eShadingModel, Model::Material::SM_PBR);
+    EXPECT_EQ(material.vColorDiffuse, glm::vec3(0.25f, 0.5f, 0.75f));
+    EXPECT_EQ(material.fOpacity, 0.875f);
+    EXPECT_EQ(material.fBumpScaling, 0.5f);
+    EXPECT_EQ(material.fMetalness, 0.5f);
+    EXPECT_EQ(material.fRoughness, 0.75f);
+    EXPECT_EQ(material.eAlphaMode, Model::Material::AM_MASK);
+    EXPECT_EQ(material.fAlphaCutoff, 0.25f);
+    using TextureDesc = Model::TextureDesc;
+    EXPECT_EQ(material.arrTexture.size(), 7u); // without duplicates
+    EXPECT_EQ(GetTextures(material), (Textures {
+        { TextureDesc::TT_DIFFUSE, "color.png", TextureDesc::TC_ALL },
+        { TextureDesc::TT_OPACITY, "color.png", TextureDesc::TC_ALPHA },
+        { TextureDesc::TT_NORMALS, "normal.png", TextureDesc::TC_ALL },
+        { TextureDesc::TT_EMISSIVE, "emissive.png", TextureDesc::TC_ALL },
+        { TextureDesc::TT_LIGHTMAP, "orm.png", TextureDesc::TC_RED },
+        { TextureDesc::TT_ROUGHNESS, "orm.png", TextureDesc::TC_GREEN },
+        { TextureDesc::TT_METALNESS, "orm.png", TextureDesc::TC_BLUE } }));
+}
+
+TEST_F(AssetToolTest, ReportsEmbeddedTextures)
+{
+    WriteGltf("data:image/png;base64,iVBORw0KGgo=");
+    const std::pair<DWORD, std::string> result = Run("ModelCompiler", "", "model.gltf");
+    EXPECT_EQ(result.first, 1u);
+    EXPECT_NE(result.second.find("model.gltf : error : The textures are embedded"), std::string::npos) << result.second;
 }
 
 TEST_F(AssetToolTest, ReportsUnreadableFiles)

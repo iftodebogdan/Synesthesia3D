@@ -693,9 +693,10 @@ The `-d` and `-log` directories are created if they do not exist.
 ### ModelCompiler pipeline
 
 1. Assimp import with `aiProcessPreset_TargetRealtime_MaxQuality | aiProcess_ConvertToLeftHanded | aiProcess_OptimizeGraph`, without `aiProcess_FindDegenerates`.
-2. Per mesh, a vertex format is built from what the mesh has: position, normal (`FLOAT3`), texture coordinates (`FLOAT1`-`FLOAT3` per channel), colors (`UBYTE4`), tangent and binormal (`FLOAT3`).
-3. A 16-bit index buffer, or 32-bit above 65535 indices. Faces that are not triangles are skipped with a warning.
-4. Material properties and texture references are copied. **Textures are not converted**: run `TextureCompiler` on each one. The client looks for `<model directory>/<texture path with .s3dtex extension>`.
+2. Models have no scene graph. Every place where the file's scene graph puts a mesh becomes a mesh of its own, with the transform applied to its vertices. Copies in the same place are left out. (Assimp's `aiProcess_PreTransformVertices` would do it too, but it leaves mirrored objects inside out.)
+3. Per mesh, a vertex format is built from what the mesh has: position, normal (`FLOAT3`), texture coordinates (`FLOAT1`-`FLOAT3` per channel), colors (`UBYTE4`), tangent and binormal (`FLOAT3`).
+4. A 16-bit index buffer, or 32-bit above 65535 indices. Faces that are not triangles are skipped with a warning.
+5. Material properties and texture references are copied. **Textures are not converted**: run `TextureCompiler` on each one. The client looks for `<model directory>/<texture path with .s3dtex extension>`. Textures that are embedded in the model's file are an error.
 
 Material enum values are cast directly from Assimp's, so `Model::Material` and `Model::TextureDesc` enums must stay in Assimp's order. Only texture types are translated, in `ModelCompiler::GetTextureType()`, because Assimp has more of them. Those without a counterpart become `TT_UNKNOWN`. Ask `aiMaterial::Get()` for enums as `int`: with their own type, it only finds those that an importer has stored as raw bytes.
 
@@ -705,10 +706,12 @@ Material enum values are cast directly from Assimp's, so `Model::Material` and `
 |---|---|
 | `fMetalness`, `fRoughness` | the file's value, which is multiplied with the texture. Without one, the metalness is 1 if there is a texture for it, otherwise 0, and the roughness is 1 |
 | `eShadingModel` | `SM_PBR` if the file has a value or a texture for either of them, unless it says that the material is not lit |
-| `eAlphaMode` | `AM_MASK` with an opacity texture, `AM_BLEND` without one and an opacity below 1, otherwise `AM_OPAQUE` |
-| `eChannel` | `TC_ALPHA` if the opacity texture is also the color texture, otherwise `TC_ALL` |
+| `eAlphaMode` | what a glTF file says. In other formats, `AM_MASK` with an opacity texture, `AM_BLEND` without one and an opacity below 1, otherwise `AM_OPAQUE` |
+| `eChannel` | `TC_ALPHA` if the opacity texture is also the color texture, otherwise `TC_ALL`. glTF: occlusion (`TT_LIGHTMAP`) red, roughness green, metalness blue |
 
-A Wavefront material (`.mtl`) has physically based values as `Pm` and `Pr`, and the textures as `map_Pm`, `map_Pr`, `norm` and `map_d`.
+The opacity is always in a texture of the type `TT_OPACITY`, if there is one. glTF has it in the color texture, so `ModelCompiler` lists that one a second time.
+
+Wavefront (`.obj`) and glTF (`.gltf`) are the formats that the tests cover. Of glTF, it reads meshes and materials, not skeletons, animations, cameras and lights. A Wavefront material (`.mtl`) has physically based values as `Pm` and `Pr`, and the textures as `map_Pm`, `map_Pr`, `norm` and `map_d`.
 
 ### TextureCompiler pipeline
 
