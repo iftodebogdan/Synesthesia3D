@@ -384,9 +384,9 @@ bool ModelCompiler::Run(int argc, char* argv[])
             Log << "\tTwo sided: " << nTwoSided << "\n";
         model.arrMaterial.back()->bTwoSided = nTwoSided != 0;
 
-        aiShadingMode eShadingModel = aiShadingMode_Gouraud;
-        if (mat->Get(AI_MATKEY_SHADING_MODEL, eShadingModel) == AI_SUCCESS)
-            Log << "\tShading model: " << GetEnumString((Model::Material::ShadingModel)eShadingModel) << "\n";
+        // Some importers store enums as integers, others as raw bytes. Get() finds both only if it is asked for an integer.
+        int eShadingModel = aiShadingMode_Gouraud;
+        mat->Get(AI_MATKEY_SHADING_MODEL, eShadingModel);
         model.arrMaterial.back()->eShadingModel = (Model::Material::ShadingModel)eShadingModel;
 
         int bEnableWireframe = 0;
@@ -394,7 +394,7 @@ bool ModelCompiler::Run(int argc, char* argv[])
             Log << "\tEnable wireframe: " << bEnableWireframe << "\n";
         model.arrMaterial.back()->bEnableWireframe = bEnableWireframe != 0;
 
-        aiBlendMode eBlendMode = aiBlendMode_Default;
+        int eBlendMode = aiBlendMode_Default;
         if (mat->Get(AI_MATKEY_BLEND_FUNC, eBlendMode) == AI_SUCCESS)
             Log << "\tBlend mode: " << GetEnumString((Model::Material::BlendMode)eBlendMode) << "\n";
         model.arrMaterial.back()->eBlendMode = (Model::Material::BlendMode)eBlendMode;
@@ -477,6 +477,7 @@ bool ModelCompiler::Run(int argc, char* argv[])
                 Log << "\t\tFile: " << szTexturePath.C_Str() << "\n";
 
                 model.arrMaterial.back()->arrTexture.back()->eTexType = eTexType;
+                model.arrMaterial.back()->arrTexture.back()->eChannel = Model::TextureDesc::TC_ALL;
                 model.arrMaterial.back()->arrTexture.back()->nTexIndex = nTexIdx;
                 Log << "\t\tType: " << GetEnumString(eTexType) << "\n";
 
@@ -485,7 +486,7 @@ bool ModelCompiler::Run(int argc, char* argv[])
                     Log << "\t\tUV channel: " << nUVChannel << "\n";
                 model.arrMaterial.back()->arrTexture.back()->nUVChannel = nUVChannel;
 
-                aiTextureOp eTexOp = aiTextureOp_Add;
+                int eTexOp = aiTextureOp_Add;
                 if (mat->Get(AI_MATKEY_TEXOP(type, nTexIdx), eTexOp) == AI_SUCCESS)
                 {
                     Log << "\t\tOp index: " << nTexIdx << "\n";
@@ -498,13 +499,13 @@ bool ModelCompiler::Run(int argc, char* argv[])
                     Log << "\t\tBlend: " << fTexBlend << "\n";
                 model.arrMaterial.back()->arrTexture.back()->fTexBlend = fTexBlend;
 
-                aiTextureMapping eTexMapping = aiTextureMapping_OTHER;
+                int eTexMapping = aiTextureMapping_OTHER;
                 if (mat->Get(AI_MATKEY_MAPPING(type, nTexIdx), eTexMapping) == AI_SUCCESS)
                     Log << "\t\tMapping: " << GetEnumString((Model::TextureDesc::TextureMapping)eTexMapping) << "\n";
                 model.arrMaterial.back()->arrTexture.back()->eTexMapping = (Model::TextureDesc::TextureMapping)eTexMapping;
 
-                aiTextureMapMode eTexMapModeU = aiTextureMapMode_Wrap;
-                aiTextureMapMode eTexMapModeV = aiTextureMapMode_Wrap;
+                int eTexMapModeU = aiTextureMapMode_Wrap;
+                int eTexMapModeV = aiTextureMapMode_Wrap;
                 if (mat->Get(AI_MATKEY_MAPPINGMODE_U(type, nTexIdx), eTexMapModeU) == AI_SUCCESS)
                     Log << "\t\tMapping mode U: " << GetEnumString((Model::TextureDesc::TextureMappingMode)eTexMapModeU) << "\n";
                 if (mat->Get(AI_MATKEY_MAPPINGMODE_V(type, nTexIdx), eTexMapModeV) == AI_SUCCESS)
@@ -517,6 +518,12 @@ bool ModelCompiler::Run(int argc, char* argv[])
                 Log << "\t[/TEXTURE]" << "\n";
             }
         }
+
+        CompleteMaterial(*mat, *model.arrMaterial.back());
+        Log << "\tShading model: " << GetEnumString(model.arrMaterial.back()->eShadingModel) << "\n";
+        Log << "\tMetalness: " << model.arrMaterial.back()->fMetalness << "\n";
+        Log << "\tRoughness: " << model.arrMaterial.back()->fRoughness << "\n";
+        Log << "\tAlpha mode: " << GetEnumString(model.arrMaterial.back()->eAlphaMode) << "\n";
 
         Log << "[/MATERIAL]" << "\n";
     }
@@ -557,6 +564,36 @@ bool ModelCompiler::Run(int argc, char* argv[])
     return true;
 }
 
+// Sets what depends on the textures
+void ModelCompiler::CompleteMaterial(const aiMaterial& source, Model::Material& material)
+{
+    const auto findTexture = [&](const Model::TextureDesc::TextureType type) -> Model::TextureDesc*
+    {
+        for (Model::TextureDesc* const texture : material.arrTexture)
+            if (texture->eTexType == type)
+                return texture;
+        return nullptr;
+    };
+    const bool hasMetalnessTexture = findTexture(Model::TextureDesc::TT_METALNESS) != nullptr;
+    const bool hasRoughnessTexture = findTexture(Model::TextureDesc::TT_ROUGHNESS) != nullptr;
+
+    material.fMetalness = hasMetalnessTexture ? 1.f : 0.f;
+    material.fRoughness = 1.f;
+    const bool hasMetalness = source.Get(AI_MATKEY_METALLIC_FACTOR, material.fMetalness) == AI_SUCCESS;
+    const bool hasRoughness = source.Get(AI_MATKEY_ROUGHNESS_FACTOR, material.fRoughness) == AI_SUCCESS;
+
+    // Assimp does not say it for every format
+    if ((hasMetalness || hasRoughness || hasMetalnessTexture || hasRoughnessTexture) && material.eShadingModel != Model::Material::SM_NOSHADING)
+        material.eShadingModel = Model::Material::SM_PBR;
+
+    Model::TextureDesc* const opacity = findTexture(Model::TextureDesc::TT_OPACITY);
+    const Model::TextureDesc* const color = findTexture(Model::TextureDesc::TT_DIFFUSE);
+    if (opacity && color && opacity->szFilePath == color->szFilePath)
+        opacity->eChannel = Model::TextureDesc::TC_ALPHA;
+    material.eAlphaMode = opacity ? Model::Material::AM_MASK : material.fOpacity < 1.f ? Model::Material::AM_BLEND : Model::Material::AM_OPAQUE;
+    material.fAlphaCutoff = 0.5f;
+}
+
 // Assimp has more types than Synesthesia3D, and new versions can add some
 Model::TextureDesc::TextureType ModelCompiler::GetTextureType(aiTextureType type)
 {
@@ -590,6 +627,18 @@ Model::TextureDesc::TextureType ModelCompiler::GetTextureType(aiTextureType type
         return Model::TextureDesc::TT_LIGHTMAP;
     case aiTextureType_REFLECTION:
         return Model::TextureDesc::TT_REFLECTION;
+    case aiTextureType_METALNESS:
+        return Model::TextureDesc::TT_METALNESS;
+    case aiTextureType_DIFFUSE_ROUGHNESS:
+        return Model::TextureDesc::TT_ROUGHNESS;
+    case aiTextureType_SHEEN:
+        return Model::TextureDesc::TT_SHEEN;
+    case aiTextureType_CLEARCOAT:
+        return Model::TextureDesc::TT_CLEARCOAT;
+    case aiTextureType_TRANSMISSION:
+        return Model::TextureDesc::TT_TRANSMISSION;
+    case aiTextureType_ANISOTROPY:
+        return Model::TextureDesc::TT_ANISOTROPY;
     default:
         return Model::TextureDesc::TT_UNKNOWN;
     }
@@ -619,6 +668,23 @@ const char* ModelCompiler::GetEnumString(Model::Material::ShadingModel val)
         return "SM_NOSHADING";
     case Model::Material::SM_FRESNEL:
         return "SM_FRESNEL";
+    case Model::Material::SM_PBR:
+        return "SM_PBR";
+    default:
+        return "";
+    }
+}
+
+const char* ModelCompiler::GetEnumString(Model::Material::AlphaMode val)
+{
+    switch (val)
+    {
+    case Model::Material::AM_OPAQUE:
+        return "AM_OPAQUE";
+    case Model::Material::AM_MASK:
+        return "AM_MASK";
+    case Model::Material::AM_BLEND:
+        return "AM_BLEND";
     default:
         return "";
     }
@@ -665,6 +731,18 @@ const char* ModelCompiler::GetEnumString(Model::TextureDesc::TextureType val)
         return "TT_LIGHTMAP";
     case Model::TextureDesc::TT_REFLECTION:
         return "TT_REFLECTION";
+    case Model::TextureDesc::TT_METALNESS:
+        return "TT_METALNESS";
+    case Model::TextureDesc::TT_ROUGHNESS:
+        return "TT_ROUGHNESS";
+    case Model::TextureDesc::TT_SHEEN:
+        return "TT_SHEEN";
+    case Model::TextureDesc::TT_CLEARCOAT:
+        return "TT_CLEARCOAT";
+    case Model::TextureDesc::TT_TRANSMISSION:
+        return "TT_TRANSMISSION";
+    case Model::TextureDesc::TT_ANISOTROPY:
+        return "TT_ANISOTROPY";
     case Model::TextureDesc::TT_UNKNOWN:
         return "TT_UNKNOWN";
     default:

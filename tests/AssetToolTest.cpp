@@ -124,7 +124,7 @@ TEST_F(AssetToolTest, ConvertsTexture)
 
 TEST_F(AssetToolTest, CompilesModel)
 {
-    Write("model.mtl", "newmtl Stone\nKd 0.25 0.5 0.75\nNs 20\nmap_Kd textures\\stone.tga\n");
+    Write("model.mtl", "newmtl Stone\nKd 0.25 0.5 0.75\nNs 20\nillum 2\nmap_Kd -clamp on textures\\stone.tga\n");
     Write("model.obj",
         "mtllib model.mtl\n"
         "v 0 0 1\nv 1 0 1\nv 1 2 1\nv 0 2 1\n"
@@ -167,13 +167,79 @@ TEST_F(AssetToolTest, CompilesModel)
     EXPECT_EQ(material.vColorDiffuse, glm::vec3(0.25f, 0.5f, 0.75f));
     ASSERT_EQ(material.arrTexture.size(), 1u);
     EXPECT_EQ(material.arrTexture[0]->eTexType, Model::TextureDesc::TT_DIFFUSE);
+    EXPECT_EQ(material.arrTexture[0]->eChannel, Model::TextureDesc::TC_ALL);
+    EXPECT_EQ(material.arrTexture[0]->eTexMapModeU, Model::TextureDesc::TMM_CLAMP);
+    EXPECT_EQ(material.arrTexture[0]->eTexMapModeV, Model::TextureDesc::TMM_CLAMP);
     EXPECT_EQ(material.arrTexture[0]->szFilePath, "textures\\stone.tga");
+    EXPECT_EQ(material.eShadingModel, Model::Material::SM_PHONG);
+    EXPECT_EQ(material.eAlphaMode, Model::Material::AM_OPAQUE);
+    EXPECT_EQ(material.fMetalness, 0.f);
+    EXPECT_EQ(material.fRoughness, 1.f);
 
     GetResources().ReleaseModel(handle);
     EXPECT_EQ(GetResources().GetModelCount(), 0u);
     EXPECT_EQ(GetResources().GetVertexBufferCount(), 0u);
     EXPECT_EQ(GetResources().GetIndexBufferCount(), 0u);
     EXPECT_EQ(GetResources().GetVertexFormatCount(), 0u);
+}
+
+TEST_F(AssetToolTest, CompilesMaterials)
+{
+    Write("model.mtl",
+        "newmtl Textures\nmap_Kd color.tga\nmap_Pm metalness.tga\nmap_Pr roughness.tga\nnorm normals.tga\nmap_d color.tga\n"
+        "newmtl Values\nPm 0.25\nPr 0.5\nmap_d mask.tga\nd 0.9\n"
+        "newmtl Both\nPm 0.5\nmap_Pm metalness.tga\n"
+        "newmtl Glass\nd 0.5\n");
+    std::string object = "mtllib model.mtl\nv 0 0 1\nv 1 0 1\nv 1 2 1\nvt 0 0\nvt 1 0\nvt 1 1\nvn 0 0 1\n";
+    for (const char* const material : { "Textures", "Values", "Both", "Glass" })
+        object += std::string("usemtl ") + material + "\nf 1/1/1 2/2/1 3/3/1\n";
+    Write("model.obj", object);
+    EXPECT_EQ(Run("ModelCompiler", "", "model.obj"), (std::pair<DWORD, std::string>(0, "")));
+    const Model* const model = GetResources().GetModel(GetResources().CreateModel((m_szFolder + "\\out\\model.s3dmdl").c_str()));
+    ASSERT_NE(model, nullptr);
+
+    using Material = Model::Material;
+    using TextureDesc = Model::TextureDesc;
+    const auto find = [&](const std::string& name) -> const Material&
+    {
+        for (const Material* const material : model->arrMaterial)
+            if (material->szName == name)
+                return *material;
+        throw std::runtime_error("There is no material " + name);
+    };
+    using Textures = std::set<std::tuple<TextureDesc::TextureType, std::string, TextureDesc::TextureChannel>>;
+    const auto getTextures = [](const Material& material)
+    {
+        Textures textures;
+        for (const TextureDesc* const texture : material.arrTexture)
+            textures.emplace(texture->eTexType, texture->szFilePath, texture->eChannel);
+        return textures;
+    };
+
+    const Material& textures = find("Textures");
+    EXPECT_EQ(textures.eShadingModel, Material::SM_PBR);
+    EXPECT_EQ(textures.fMetalness, 1.f);
+    EXPECT_EQ(textures.fRoughness, 1.f);
+    EXPECT_EQ(textures.eAlphaMode, Material::AM_MASK);
+    EXPECT_EQ(textures.fAlphaCutoff, 0.5f);
+    EXPECT_EQ(getTextures(textures), (Textures {
+        { TextureDesc::TT_DIFFUSE, "color.tga", TextureDesc::TC_ALL },
+        { TextureDesc::TT_METALNESS, "metalness.tga", TextureDesc::TC_ALL },
+        { TextureDesc::TT_ROUGHNESS, "roughness.tga", TextureDesc::TC_ALL },
+        { TextureDesc::TT_NORMALS, "normals.tga", TextureDesc::TC_ALL },
+        { TextureDesc::TT_OPACITY, "color.tga", TextureDesc::TC_ALPHA } }));
+
+    const Material& values = find("Values");
+    EXPECT_EQ(values.eShadingModel, Material::SM_PBR);
+    EXPECT_EQ(values.fMetalness, 0.25f);
+    EXPECT_EQ(values.fRoughness, 0.5f);
+    EXPECT_EQ(values.fOpacity, 0.9f);
+    EXPECT_EQ(values.eAlphaMode, Material::AM_MASK);
+    EXPECT_EQ(getTextures(values), (Textures { { TextureDesc::TT_OPACITY, "mask.tga", TextureDesc::TC_ALL } }));
+
+    EXPECT_EQ(find("Both").fMetalness, 0.5f);
+    EXPECT_NE(find("Glass").eShadingModel, Material::SM_PBR);
+    EXPECT_EQ(find("Glass").eAlphaMode, Material::AM_BLEND);
 }
 
 TEST_F(AssetToolTest, ReportsUnreadableFiles)

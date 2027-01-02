@@ -568,7 +568,7 @@ namespace Synesthesia3D
 
     // MODELS ////////////////////////////////////////////////////////
 
-    #define S3D_MODEL_FILE_VERSION (2)
+    #define S3D_MODEL_FILE_VERSION (3)
     #define S3D_MODEL_FILE_HEADER "\x89S3DMDL\x0d\x0a\x1a\x0a"
     #define S3D_MODEL_FILE_HEADER_SIZE (ARRAYSIZE(S3D_MODEL_FILE_HEADER) - 1)
 
@@ -647,9 +647,27 @@ namespace Synesthesia3D
                 TT_DISPLACEMENT = 9,    /**< @brief Displacement map (purpose is implementation dependent). */
                 TT_LIGHTMAP     = 10,   /**< @brief Scaling value for the result of the lighting equation (e.g. ambient occlusion). */
                 TT_REFLECTION   = 11,   /**< @brief Contains the color of the reflection. */
-                TT_UNKNOWN      = 12,   /**< @brief Custom texture (i.e. application specific usage). */
+                TT_METALNESS    = 12,   /**< @brief How much the surface is a metal, multiplied with @ref Material::fMetalness. */
+                TT_ROUGHNESS    = 13,   /**< @brief Roughness of the surface, multiplied with @ref Material::fRoughness. */
+                TT_SHEEN        = 14,   /**< @brief Reflection of light at grazing angles, for cloth. */
+                TT_CLEARCOAT    = 15,   /**< @brief A second, clear layer on top of the surface. */
+                TT_TRANSMISSION = 16,   /**< @brief How much light passes through the surface. */
+                TT_ANISOTROPY   = 17,   /**< @brief Stretches reflections in a direction. */
+                TT_UNKNOWN      = 18,   /**< @brief Custom texture (i.e. application specific usage). */
 
                 TT_MAX                  /**< @brief DO NOT USE! INTERNAL USAGE ONLY! */
+            };
+
+            /**
+             * @brief   The part of the texture that holds what @ref TextureType says. Several types can share a file.
+             */
+            enum TextureChannel
+            {
+                TC_ALL      = 0,    /**< @brief A color or a vector, or a value that is the same in red, green and blue. */
+                TC_RED      = 1,    /**< @brief A value in the red channel. */
+                TC_GREEN    = 2,    /**< @brief A value in the green channel. */
+                TC_BLUE     = 3,    /**< @brief A value in the blue channel. */
+                TC_ALPHA    = 4     /**< @brief A value in the alpha channel. */
             };
 
             /**
@@ -691,6 +709,7 @@ namespace Synesthesia3D
 
             std::string         szFilePath;     /**< @brief Path to the texture file. */
             TextureType         eTexType;       /**< @brief Type of texture. */
+            TextureChannel      eChannel;       /**< @brief Where the texture holds it. */
             unsigned int        nTexIndex;      /**< @brief Index in this texture type's stack. */
             unsigned int        nUVChannel;     /**< @brief Used texcoord unit. */
             TextureOp           eTexOp;         /**< @brief Blend operation. */
@@ -744,7 +763,18 @@ namespace Synesthesia3D
                 SM_MINNAERT     = 7,    /**< @brief Extension to standard Lambertian shading, taking the darkness of the material into account. */
                 SM_COOKTORRANCE = 8,    /**< @brief Special shader for metallic surfaces. */
                 SM_NOSHADING    = 9,    /**< @brief No light influence. */
-                SM_FRESNEL      = 10    /**< @brief Fresnel shading. */
+                SM_FRESNEL      = 10,   /**< @brief Fresnel shading. */
+                SM_PBR          = 11    /**< @brief Physically based shading with @ref fMetalness and @ref fRoughness. */
+            };
+
+            /**
+             * @brief   What the alpha channel of the color does.
+             */
+            enum AlphaMode
+            {
+                AM_OPAQUE   = 0,    /**< @brief Nothing. */
+                AM_MASK     = 1,    /**< @brief Pixels with an opacity below @ref fAlphaCutoff are not drawn (alpha test). */
+                AM_BLEND    = 2     /**< @brief The color is blended with what is behind it, see @ref BlendMode. */
             };
 
             /**
@@ -762,7 +792,11 @@ namespace Synesthesia3D
             ShadingModel                eShadingModel;      /**< @brief The shading model to use for rendering the mesh. */
             bool                        bEnableWireframe;   /**< @brief Specifies whether this mesh should be rendered in wireframe mode. */
             BlendMode                   eBlendMode;         /**< @brief Defines how the final color value is computed. */
-            float                       fOpacity;           /**< @brief The opacity of the material (i.e. if alpha testing is enabled). */
+            float                       fOpacity;           /**< @brief The opacity of the material, multiplied with that of its textures. */
+            AlphaMode                   eAlphaMode;         /**< @brief Whether the opacity is ignored, used for an alpha test or for blending. */
+            float                       fAlphaCutoff;       /**< @brief The smallest opacity that @ref AM_MASK draws. */
+            float                       fMetalness;         /**< @brief 0 for a dielectric, 1 for a metal. */
+            float                       fRoughness;         /**< @brief 0 for a smooth surface, 1 for a rough one. */
             float                       fBumpScaling;       /**< @brief Scale value for normals. */
             float                       fShininess;         /**< @brief Shininess of a phong-shaded material (i.e. the exponent of the phong specular equation). */
             float                       fReflectivity;      /**< @brief Reflectivity of the material. */

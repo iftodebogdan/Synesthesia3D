@@ -592,7 +592,7 @@ Stream operators are in `src/core/ResourceSerialization.cpp`; loading is in `Res
 | Field | Size | `.s3dtex` | `.s3dmdl` |
 |---|---|---|---|
 | magic | 11 bytes | `S3D_TEXTURE_FILE_HEADER` (`\x89S3DTEX\r\n\x1a\n`) | `S3D_MODEL_FILE_HEADER` (`\x89S3DMDL\r\n\x1a\n`) |
-| version | u32 | `S3D_TEXTURE_FILE_VERSION` = 2 | `S3D_MODEL_FILE_VERSION` = 2 |
+| version | u32 | `S3D_TEXTURE_FILE_VERSION` = 2 | `S3D_MODEL_FILE_VERSION` = 3 |
 | payload | the rest | one LZ4 frame | one LZ4 frame |
 
 A file that is damaged or manipulated is not loaded. The reason goes to the debugger's output window, and Debug builds assert.
@@ -623,7 +623,7 @@ Sampler settings and the source path are not stored. Deserialization ends by cal
    - `VertexBuffer`: `Buffer` block;
    - material index.
 3. Material count.
-4. For each `Model::Material`: name, `bTwoSided`, `eShadingModel`, `bEnableWireframe`, `eBlendMode`, six floats (opacity, bump scaling, shininess, reflectivity, shininess strength, refraction index), six `glm::vec3` colors (diffuse, ambient, specular, emissive, transparent, reflective), texture count, then each `Model::TextureDesc`: file path, type, stack index, UV channel, blend op, mapping, blend factor, map mode U, map mode V.
+4. For each `Model::Material`: name, `bTwoSided`, `eShadingModel`, `bEnableWireframe`, `eBlendMode`, opacity, `eAlphaMode`, alpha cutoff, metalness, roughness, five more floats (bump scaling, shininess, reflectivity, shininess strength, refraction index), six `glm::vec3` colors (diffuse, ambient, specular, emissive, transparent, reflective), texture count, then each `Model::TextureDesc`: file path, type, channel, stack index, UV channel, blend op, mapping, blend factor, map mode U, map mode V.
 
 Loading a mesh creates and binds the three resources through the `ResourceManager`. Each mesh needs a material.
 
@@ -697,7 +697,18 @@ The `-d` and `-log` directories are created if they do not exist.
 3. A 16-bit index buffer, or 32-bit above 65535 indices. Faces that are not triangles are skipped with a warning.
 4. Material properties and texture references are copied. **Textures are not converted**: run `TextureCompiler` on each one. The client looks for `<model directory>/<texture path with .s3dtex extension>`.
 
-Material enum values are cast directly from Assimp's, so `Model::Material` and `Model::TextureDesc` enums must stay in Assimp's order. Only texture types are translated, in `ModelCompiler::GetTextureType()`, because Assimp has more of them. Those without a counterpart become `TT_UNKNOWN`.
+Material enum values are cast directly from Assimp's, so `Model::Material` and `Model::TextureDesc` enums must stay in Assimp's order. Only texture types are translated, in `ModelCompiler::GetTextureType()`, because Assimp has more of them. Those without a counterpart become `TT_UNKNOWN`. Ask `aiMaterial::Get()` for enums as `int`: with their own type, it only finds those that an importer has stored as raw bytes.
+
+`ModelCompiler::CompleteMaterial()` sets what depends on the textures:
+
+| | Rule |
+|---|---|
+| `fMetalness`, `fRoughness` | the file's value, which is multiplied with the texture. Without one, the metalness is 1 if there is a texture for it, otherwise 0, and the roughness is 1 |
+| `eShadingModel` | `SM_PBR` if the file has a value or a texture for either of them, unless it says that the material is not lit |
+| `eAlphaMode` | `AM_MASK` with an opacity texture, `AM_BLEND` without one and an opacity below 1, otherwise `AM_OPAQUE` |
+| `eChannel` | `TC_ALPHA` if the opacity texture is also the color texture, otherwise `TC_ALL` |
+
+A Wavefront material (`.mtl`) has physically based values as `Pm` and `Pr`, and the textures as `map_Pm`, `map_Pr`, `norm` and `map_d`.
 
 ### TextureCompiler pipeline
 

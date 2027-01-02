@@ -318,6 +318,18 @@ namespace Synesthesia3D
         // opacity
         output_out.write((const char*)&mat_in.fOpacity, sizeof(float));
 
+        // alpha mode
+        output_out.write((const char*)&mat_in.eAlphaMode, sizeof(Model::Material::AlphaMode));
+
+        // alpha cutoff
+        output_out.write((const char*)&mat_in.fAlphaCutoff, sizeof(float));
+
+        // metalness
+        output_out.write((const char*)&mat_in.fMetalness, sizeof(float));
+
+        // roughness
+        output_out.write((const char*)&mat_in.fRoughness, sizeof(float));
+
         // bump scaling
         output_out.write((const char*)&mat_in.fBumpScaling, sizeof(float));
 
@@ -366,10 +378,14 @@ namespace Synesthesia3D
     {
         Read(s_in, mat_out.szName);
         Read(s_in, mat_out.bTwoSided);
-        ReadEnum(s_in, mat_out.eShadingModel, Model::Material::SM_FLAT, Model::Material::SM_FRESNEL);
+        ReadEnum(s_in, mat_out.eShadingModel, Model::Material::SM_FLAT, Model::Material::SM_PBR);
         Read(s_in, mat_out.bEnableWireframe);
         ReadEnum(s_in, mat_out.eBlendMode, Model::Material::BM_DEFAULT, Model::Material::BM_ADDITIVE);
         Read(s_in, mat_out.fOpacity);
+        ReadEnum(s_in, mat_out.eAlphaMode, Model::Material::AM_OPAQUE, Model::Material::AM_BLEND);
+        Read(s_in, mat_out.fAlphaCutoff);
+        Read(s_in, mat_out.fMetalness);
+        Read(s_in, mat_out.fRoughness);
         Read(s_in, mat_out.fBumpScaling);
         Read(s_in, mat_out.fShininess);
         Read(s_in, mat_out.fReflectivity);
@@ -404,6 +420,9 @@ namespace Synesthesia3D
         // texture type
         output_out.write((const char*)&tex_in.eTexType, sizeof(Model::TextureDesc::TextureType));
 
+        // texture channel
+        output_out.write((const char*)&tex_in.eChannel, sizeof(Model::TextureDesc::TextureChannel));
+
         // texture index
         output_out.write((const char*)&tex_in.nTexIndex, sizeof(unsigned int));
 
@@ -432,6 +451,7 @@ namespace Synesthesia3D
     {
         Read(s_in, tex_out.szFilePath);
         ReadEnum(s_in, tex_out.eTexType, Model::TextureDesc::TT_NONE, Model::TextureDesc::TT_UNKNOWN);
+        ReadEnum(s_in, tex_out.eChannel, Model::TextureDesc::TC_ALL, Model::TextureDesc::TC_ALPHA);
         Read(s_in, tex_out.nTexIndex);
         Read(s_in, tex_out.nUVChannel);
         ReadEnum(s_in, tex_out.eTexOp, Model::TextureDesc::TO_MULTIPLY, Model::TextureDesc::TO_SIGNEDADD);

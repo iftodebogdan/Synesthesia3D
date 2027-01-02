@@ -14,6 +14,7 @@ namespace
         std::vector<size_t> arrNumbers; // the positions of those that have to be checked
 
         void WriteUnchecked(const unsigned int number) { stream.write((const char*)&number, sizeof(number)); }
+        void WriteUnchecked(const float number) { stream.write((const char*)&number, sizeof(number)); }
 
         void Write(const unsigned int number)
         {
@@ -128,20 +129,26 @@ protected:
         contents.Write(1); // materials
         contents.Write("material");
         contents.stream.put(0); // two-sided
-        contents.Write(Model::Material::SM_PHONG);
+        contents.Write(Model::Material::SM_PBR);
         contents.stream.put(1); // wireframe
         contents.Write(Model::Material::BM_ADDITIVE);
-        for (unsigned int i = 0; i < 6 + 6 * 3; i++) // floats and colors
-            contents.WriteUnchecked(0x3f800000);
+        contents.WriteUnchecked(1.f); // opacity
+        contents.Write(Model::Material::AM_MASK);
+        contents.WriteUnchecked(0.25f); // alpha cutoff
+        contents.WriteUnchecked(0.5f); // metalness
+        contents.WriteUnchecked(0.75f); // roughness
+        for (unsigned int i = 0; i < 5 + 6 * 3; i++) // other floats, and colors
+            contents.WriteUnchecked(1.f);
 
         contents.Write(1); // textures
         contents.Write("texture.tga");
         contents.Write(Model::TextureDesc::TT_NORMALS);
-        contents.WriteUnchecked(0); // index
+        contents.Write(Model::TextureDesc::TC_ALPHA);
+        contents.WriteUnchecked(0u); // index
         contents.WriteUnchecked(~0u); // UV channel
         contents.Write(Model::TextureDesc::TO_ADD);
         contents.Write(Model::TextureDesc::TM_UV);
-        contents.WriteUnchecked(0); // blend factor
+        contents.WriteUnchecked(1.f); // blend factor
         contents.Write(Model::TextureDesc::TMM_MIRROR);
         contents.Write(Model::TextureDesc::TMM_CLAMP);
         return contents;
@@ -233,11 +240,16 @@ TEST_F(FileTest, LoadsModel)
     EXPECT_EQ(material.szName, "material");
     EXPECT_FALSE(material.bTwoSided);
     EXPECT_TRUE(material.bEnableWireframe);
-    EXPECT_EQ(material.eShadingModel, Model::Material::SM_PHONG);
+    EXPECT_EQ(material.eShadingModel, Model::Material::SM_PBR);
+    EXPECT_EQ(material.eAlphaMode, Model::Material::AM_MASK);
+    EXPECT_EQ(material.fAlphaCutoff, 0.25f);
+    EXPECT_EQ(material.fMetalness, 0.5f);
+    EXPECT_EQ(material.fRoughness, 0.75f);
     EXPECT_EQ(material.vColorReflective, glm::vec3(1.f));
     ASSERT_EQ(material.arrTexture.size(), 1u);
     EXPECT_EQ(material.arrTexture[0]->szFilePath, "texture.tga");
     EXPECT_EQ(material.arrTexture[0]->eTexType, Model::TextureDesc::TT_NORMALS);
+    EXPECT_EQ(material.arrTexture[0]->eChannel, Model::TextureDesc::TC_ALPHA);
     EXPECT_EQ(material.arrTexture[0]->eTexMapModeV, Model::TextureDesc::TMM_CLAMP);
 }
 
